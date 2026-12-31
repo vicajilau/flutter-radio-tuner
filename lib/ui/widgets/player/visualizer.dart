@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/illustration.dart';
 
-/// Animated widget displaying wave visualizers indicating whether audio is playing.
+/// Decorative waves that move while audio is playing.
 class Visualizer extends StatefulWidget {
   const Visualizer({
     super.key,
@@ -79,8 +79,8 @@ class _VisualizerState extends State<Visualizer>
   }
 }
 
-/// Custom painter that draws multiple layered, glowing sine waves
-/// representing changing audio levels.
+/// Paints three overlapping sine waves that move while the radio plays, and a
+/// nearly flat line otherwise. They are decorative: the audio is not measured.
 class WaveformPainter extends CustomPainter {
   WaveformPainter({
     required this.animationValue,

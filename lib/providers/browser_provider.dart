@@ -23,7 +23,7 @@ part 'browser_provider.g.dart';
 /// and displaying radio stations from the repository (Single Responsibility Principle).
 ///
 /// **Key Responsibilities:**
-/// 1. Queries the [StationRepository] for popular stations, category tags, and countries.
+/// 1. Queries the [StationRepository] for popular stations, searches and category tags.
 /// 2. Manages search queries and tag filtering logic in the exploration section.
 /// 3. Maintains the loaded list of historical stations locally logged.
 /// 4. Exposes state flags such as initialization status, active loadings, or API error messages.
@@ -83,10 +83,10 @@ class Browser extends _$Browser {
 
     // 2. Fetch fresh data from network in background
     try {
-      // Connect to the API server and establish connectivity checks
+      // Find out which API servers are active.
       await _repository.initialize();
 
-      // Fetch popular stations (will use Dio memory caching internally)
+      // The API service answers from its cache while it is fresh.
       final popular = await _repository.getPopularStations();
 
       // Fetch popular tags (with static fallback in case of server failure)

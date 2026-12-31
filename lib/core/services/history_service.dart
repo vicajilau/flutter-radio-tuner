@@ -5,7 +5,7 @@ import '../../models/station_model.dart';
 import 'hive_service.dart';
 
 /// Interface for the playback history service.
-/// Declares methods to retrieve, add, and clear recently played stations.
+/// Declares methods to retrieve, add and replace recently played stations.
 abstract class HistoryService {
   Future<List<Station>> getHistory();
   Future<void> addHistory(Station station);

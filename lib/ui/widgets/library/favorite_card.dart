@@ -7,9 +7,7 @@ import '../../../providers/playback_provider.dart';
 import '../common/playback_badge.dart';
 import '../common/station_logo.dart';
 
-/// Grid item / card widget displaying a favorited radio station.
-/// Renders the station favicon, name, country, and responds to tap actions
-/// to trigger instant audio playback.
+/// Card of a favorite station, with its logo and name. Tapping it plays it.
 class FavoriteCard extends ConsumerWidget {
   const FavoriteCard({super.key, required this.station});
 

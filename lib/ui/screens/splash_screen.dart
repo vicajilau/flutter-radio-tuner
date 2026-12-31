@@ -69,7 +69,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _leave() async {
-    // Give the splash screen animations time to run, and wait for RadioProvider initialization
+    // Give the splash screen animations time to run, and wait for the first stations to load
     await Future.wait([
       Future<void>.delayed(const Duration(milliseconds: 2200)),
       _waitForInitialization(),

@@ -5,7 +5,7 @@ import '../../models/station_model.dart';
 import 'hive_service.dart';
 
 /// Interface for the favorites local storage service.
-/// Declares methods to retrieve, add, remove, and check favorite radio stations.
+/// Declares methods to retrieve, add, remove and reorder favorite stations.
 abstract class FavoritesService {
   Future<List<Station>> getFavorites();
   Future<void> addFavorite(Station station);

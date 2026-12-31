@@ -7,7 +7,7 @@ import '../services/settings_service.dart';
 
 /// Interface for the radio station repository.
 /// Defines the data access contract for fetching popular stations,
-/// filtering tags, and managing playback history and favorites.
+/// tags and countries, and managing history, favorites and settings.
 abstract class StationRepository {
   Future<void> initialize();
   Future<List<Station>> getPopularStations({bool forceRefresh});
@@ -32,8 +32,8 @@ abstract class StationRepository {
 }
 
 /// Concrete implementation of [StationRepository].
-/// Coordinates data retrieval from [ApiService], [FavoritesService],
-/// and [HistoryService].
+/// Coordinates [ApiService], [FavoritesService], [HistoryService] and
+/// [SettingsService].
 class StationRepositoryImpl implements StationRepository {
   StationRepositoryImpl(
     this._apiService,

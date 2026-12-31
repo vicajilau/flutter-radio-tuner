@@ -18,9 +18,8 @@ import '../widgets/player/stream_details.dart';
 import '../widgets/player/visualizer.dart';
 import '../widgets/player/volume_control.dart';
 
-/// Detailed audio player screen displaying album art/station favicon,
-/// buffering loaders, real-time waveform visualizer, sleep timer trigger,
-/// volume slider, and sharing capabilities.
+/// Full screen player: the logo and what is playing, with the volume, the sleep
+/// timer and the playback controls.
 class PlayerScreen extends ConsumerWidget {
   const PlayerScreen({super.key});
 

@@ -14,9 +14,7 @@ void main() async {
   runApp(const ProviderScope(child: RadioApp()));
 }
 
-/// The main entry point class of the application (RadioApp).
-/// Configures the dependency injection tree, initializes state providers,
-/// and defines the visual theme and the initial screen of the app.
+/// The app: its themes, its languages and the first screen.
 class RadioApp extends StatelessWidget {
   const RadioApp({super.key});
 

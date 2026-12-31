@@ -40,7 +40,7 @@ class BrowserState {
   /// Loaded list of popular category tags (e.g. Pop, Rock, Jazz).
   final List<String> tags;
 
-  /// True if initial station discovery, countries, and tags are loaded successfully.
+  /// True if the stations and tags have been loaded.
   final bool isInitialized;
 
   /// True if an active API query or filter is fetching data in the background.

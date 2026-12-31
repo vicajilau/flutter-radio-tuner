@@ -7,9 +7,6 @@ enum PlaybackError {
 
   /// The audio stream URL failed to load (offline or invalid node).
   streamOffline,
-
-  /// General playback engine or volume service exception.
-  playbackError,
 }
 
 /// Immutable state representing the active audio player session.
