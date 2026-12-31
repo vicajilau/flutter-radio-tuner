@@ -47,10 +47,10 @@ void main() {
 
     playback.become(isPlaying: true);
     await tester.pump();
-    // One croaks while the other takes a breath, with a note each.
+    // One croaks while the other listens.
     expect(_picture('frog_sing'), findsOneWidget);
     expect(_picture('frog_sit'), findsOneWidget);
-    expect(find.byIcon(Icons.music_note_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.music_note_rounded), findsOneWidget);
     expect(find.text('z'), findsNothing);
     expect(tester.hasRunningAnimations, isTrue);
 
