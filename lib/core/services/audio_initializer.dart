@@ -21,7 +21,11 @@ class AudioInitializer {
       await JustAudioBackground.init(
         androidNotificationChannelId: 'com.vicajilau.lasfuesas.channel.audio',
         androidNotificationChannelName: 'Las Fuesas',
-        androidNotificationOngoing: true,
+        // Android 12+ does not allow restarting a foreground service from the
+        // background, so keep it while paused: playback resumes on its own
+        // after a network drop. An ongoing notification requires stopping the
+        // service on pause, so it cannot be enabled together with this.
+        androidStopForegroundOnPause: false,
       );
     } catch (e) {
       debugPrint('JustAudioBackground init failed: $e');
