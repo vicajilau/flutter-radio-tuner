@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../models/station_model.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/playback_provider.dart';
@@ -8,6 +9,7 @@ import '../../core/extensions/context_l10n.dart';
 import '../widgets/app_annotated_region.dart';
 import '../widgets/visualizer.dart';
 import '../widgets/sleep_timer_sheet.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 /// Detailed audio player screen displaying album art/station favicon,

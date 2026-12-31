@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A wrapper widget that animates its child with a subtle, continuous oscillation
 /// (jiggling) simulating the iOS App Library edit mode.
