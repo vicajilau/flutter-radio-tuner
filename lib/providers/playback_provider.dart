@@ -165,6 +165,8 @@ class Playback extends _$Playback {
   /// Play session that is waiting to reconnect, if any.
   int? _recoveringSession;
 
+  /// Runs while the stream plays without interruption, and resets [_reconnects]
+  /// when it completes.
   Timer? _stableTimer;
 
   /// Exposed getter to access the raw [AudioPlayer] if direct controller hooks are needed.
