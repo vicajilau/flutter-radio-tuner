@@ -209,4 +209,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get soundOwls => 'Búhos';
+
+  @override
+  String get lastMix => 'Como la última vez';
+
+  @override
+  String get saveMix => 'Guardar mezcla';
+
+  @override
+  String mixNumber(int number) {
+    return 'Mezcla $number';
+  }
+
+  @override
+  String get mixOptions => 'Opciones de la mezcla';
+
+  @override
+  String get renameMix => 'Cambiar nombre';
+
+  @override
+  String get replaceMix => 'Guardar aquí lo que suena';
+
+  @override
+  String get deleteMix => 'Borrar';
+
+  @override
+  String get save => 'Guardar';
 }

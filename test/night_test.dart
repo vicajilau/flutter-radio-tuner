@@ -12,6 +12,27 @@ import 'support/fake_platforms.dart';
 
 class _Settings implements SettingsService {
   final volumes = <String, double>{'wind': 0.3};
+  var mix = <String>{};
+  Duration? timer;
+  var mixes = <SavedMix>[];
+
+  @override
+  List<SavedMix> getSavedMixes() => mixes;
+
+  @override
+  Future<void> saveSavedMixes(List<SavedMix> saved) async => mixes = saved;
+
+  @override
+  Set<String> getNightMix() => mix;
+
+  @override
+  Future<void> saveNightMix(Set<String> names) async => mix = names;
+
+  @override
+  Duration? getNightTimer() => timer;
+
+  @override
+  Future<void> saveNightTimer(Duration duration) async => timer = duration;
 
   @override
   Country? getSelectedCountry() => null;
@@ -111,11 +132,101 @@ void main() {
 
     night().setVolume(NightSound.rain, 0.5);
     await night().saveVolume(NightSound.rain);
-    await settle();
+    await Future<void>.delayed(Night.fadeIn + const Duration(seconds: 1));
 
     expect(settings.volumes['rain'], 0.5);
-    expect(audio.players.map((player) => player.volume), contains(0.5));
-    expect(audio.players.map((player) => player.volume), contains(0.3));
+    final volumes = audio.players.map((player) => player.volume);
+    expect(volumes, contains(0.5 * NightSound.rain.gain));
+    expect(volumes, contains(0.3 * NightSound.wind.gain));
+  });
+
+  test('brings the sounds in and out little by little', () async {
+    night().toggle(NightSound.rain);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final rain = audio.players.last;
+    expect(rain.volume, inExclusiveRange(0, NightSound.rain.gain));
+
+    await Future<void>.delayed(Night.fadeIn);
+    expect(rain.volume, closeTo(NightSound.rain.gain, 0.001));
+
+    night().toggle(NightSound.rain);
+    await Future<void>.delayed(Night.fadeOut + const Duration(seconds: 1));
+    expect(rain.volume, 0);
+  });
+
+  test('remembers what was heard, and the timer', () async {
+    night().toggle(NightSound.rain);
+    night().toggle(NightSound.owls);
+    night().toggle(NightSound.wind);
+    night().toggle(NightSound.wind);
+    night().setTimer(null);
+    await night().leave();
+
+    expect(settings.mix, {'rain', 'owls'});
+    expect(settings.timer, Duration.zero);
+
+    await night().enter(title: 'Night');
+    night().playLastMix();
+    await settle();
+    expect(heard().sounds, {NightSound.rain, NightSound.owls});
+    expect(heard().secondsLeft, 0);
+  });
+
+  test('brings the radio back even if reopened while leaving', () async {
+    night().toggle(NightSound.rain);
+    await settle();
+
+    final leaving = night().leave();
+    await night().enter(title: 'Night');
+    await leaving;
+    expect(radio().isPlaying, isFalse);
+
+    await night().leave();
+    await settle();
+    expect(radio().isPlaying, isTrue);
+  });
+
+  test('saves mixes with their volumes, and plays them', () async {
+    night().toggle(NightSound.rain);
+    night().setVolume(NightSound.rain, 0.4);
+    night().toggle(NightSound.owls);
+    night().setTimer(const Duration(minutes: 15));
+    night().saveMix();
+    final mix = heard().mixes.single;
+    expect(mix.number, 1);
+    expect(heard().isPlayingMix(mix), isTrue);
+
+    night().toggle(NightSound.owls);
+    night().toggle(NightSound.stream);
+    night().setVolume(NightSound.rain, 1);
+    night().setTimer(null);
+    expect(heard().isPlayingMix(mix), isFalse);
+
+    night().playMix(mix);
+    await settle();
+    expect(heard().sounds, {NightSound.rain, NightSound.owls});
+    expect(heard().volumeOf(NightSound.rain), 0.4);
+    expect(settings.volumes['rain'], 0.4);
+    expect(heard().secondsLeft, 15 * 60);
+  });
+
+  test('renames, overwrites and deletes mixes', () async {
+    night().toggle(NightSound.rain);
+    night().saveMix();
+    night().saveMix();
+    expect(settings.mixes.map((mix) => mix.number), [1, 2]);
+
+    night().renameMix(1, 'Siesta');
+    night().toggle(NightSound.wind);
+    night().replaceMix(1);
+    expect(settings.mixes.first.name, 'Siesta');
+    expect(settings.mixes.first.volumes.keys, {
+      NightSound.rain,
+      NightSound.wind,
+    });
+
+    night().deleteMix(1);
+    expect(settings.mixes.single.number, 2);
   });
 
   test('stops everything when the time is up, radio included', () async {

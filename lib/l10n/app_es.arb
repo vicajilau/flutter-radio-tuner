@@ -88,5 +88,20 @@
   "soundCrickets": "Grillos",
   "soundLevels": "Volumen de cada sonido",
   "soundThunder": "Truenos",
-  "soundOwls": "Búhos"
+  "soundOwls": "Búhos",
+  "lastMix": "Como la última vez",
+  "saveMix": "Guardar mezcla",
+  "mixNumber": "Mezcla {number}",
+  "mixOptions": "Opciones de la mezcla",
+  "renameMix": "Cambiar nombre",
+  "replaceMix": "Guardar aquí lo que suena",
+  "deleteMix": "Borrar",
+  "save": "Guardar",
+  "@mixNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }

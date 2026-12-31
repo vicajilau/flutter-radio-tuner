@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import '../../models/country.dart';
+import '../../models/saved_mix.dart';
 import 'hive_service.dart';
 
 /// Choices of the user that are remembered between launches.
@@ -14,6 +17,22 @@ abstract class SettingsService {
   double? getSoundVolume(String name);
 
   Future<void> saveSoundVolume(String name, double volume);
+
+  /// The names of the sounds that were last heard together.
+  Set<String> getNightMix();
+
+  Future<void> saveNightMix(Set<String> names);
+
+  /// The chosen time until the sounds stop, zero for never. Null if none was
+  /// ever chosen.
+  Duration? getNightTimer();
+
+  Future<void> saveNightTimer(Duration duration);
+
+  /// The mixes of sounds the user keeps.
+  List<SavedMix> getSavedMixes();
+
+  Future<void> saveSavedMixes(List<SavedMix> mixes);
 }
 
 /// [SettingsService] on top of Hive.
@@ -46,4 +65,40 @@ class HiveSettingsService implements SettingsService {
   @override
   Future<void> saveSoundVolume(String name, double volume) =>
       _hiveService.putCacheValue('volume_$name', '$volume');
+
+  @override
+  Set<String> getNightMix() =>
+      _hiveService.getCacheValue('night_mix')?.split(',').toSet() ?? const {};
+
+  @override
+  Future<void> saveNightMix(Set<String> names) =>
+      _hiveService.putCacheValue('night_mix', names.join(','));
+
+  @override
+  Duration? getNightTimer() {
+    final seconds = int.tryParse(
+      _hiveService.getCacheValue('night_timer') ?? '',
+    );
+    return seconds == null ? null : Duration(seconds: seconds);
+  }
+
+  @override
+  Future<void> saveNightTimer(Duration duration) =>
+      _hiveService.putCacheValue('night_timer', '${duration.inSeconds}');
+
+  @override
+  List<SavedMix> getSavedMixes() {
+    final value = _hiveService.getCacheValue('saved_mixes');
+    if (value == null) return const [];
+    final Object? json = jsonDecode(value);
+    if (json is! List<Object?>) return const [];
+    return [for (final item in json) ?SavedMix.fromJson(item)];
+  }
+
+  @override
+  Future<void> saveSavedMixes(List<SavedMix> mixes) =>
+      _hiveService.putCacheValue(
+        'saved_mixes',
+        jsonEncode([for (final mix in mixes) mix.toJson()]),
+      );
 }
