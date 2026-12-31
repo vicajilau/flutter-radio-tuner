@@ -70,7 +70,10 @@ class _JiggleWidgetState extends State<JiggleWidget>
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
-        return Transform.rotate(angle: _animation.value, child: child);
+        // At rest the controller sits at the start of the oscillation, which
+        // is already tilted.
+        final angle = _controller.isAnimating ? _animation.value : 0.0;
+        return Transform.rotate(angle: angle, child: child);
       },
       child: widget.child,
     );

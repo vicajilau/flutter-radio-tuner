@@ -141,8 +141,24 @@ class FakeJustAudio extends JustAudioPlatform with MockPlatformInterfaceMixin {
 }
 
 class FakeRepository extends Fake implements StationRepository {
+  final history = <Station>[];
+
   @override
-  Future<void> addHistory(Station station) async {}
+  Future<void> addHistory(Station station) async => history.insert(0, station);
+  @override
+  Future<List<Station>> getHistory() async => List.of(history);
+
+  @override
+  Future<void> initialize() async {}
+  @override
+  Future<List<Station>> getCachedPopularStations() async => [];
+  @override
+  Future<List<String>> getCachedPopularTags() async => [];
+  @override
+  Future<List<Station>> getPopularStations({bool forceRefresh = false}) async =>
+      [];
+  @override
+  Future<List<String>> getPopularTags({bool forceRefresh = false}) async => [];
 }
 
 final testStation = Station.fromJson({

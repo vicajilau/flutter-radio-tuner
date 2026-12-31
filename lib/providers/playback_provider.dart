@@ -13,6 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/di/di_providers.dart';
 import '../core/services/reconnect_policy.dart';
 import '../models/station_model.dart';
+import 'history_revision_provider.dart';
 import '../core/repositories/station_repository.dart';
 
 part 'playback_provider.g.dart';
@@ -451,8 +452,8 @@ class Playback extends _$Playback {
       currentTrackTitle: () => null,
     );
 
-    // Save playing station to history via the repository
-    _repository.addHistory(station);
+    // Not awaited, so that saving does not delay playback.
+    _saveToHistory(station);
 
     int retries = 0;
     while (retries < 3) {
@@ -525,6 +526,12 @@ class Playback extends _$Playback {
         await Future.delayed(const Duration(seconds: 2));
       }
     }
+  }
+
+  /// Stores [station] as recently played and reports the change.
+  Future<void> _saveToHistory(Station station) async {
+    await _repository.addHistory(station);
+    if (ref.mounted) ref.read(historyRevisionProvider.notifier).bump();
   }
 
   /// Toggle play and pause state for the active station.
