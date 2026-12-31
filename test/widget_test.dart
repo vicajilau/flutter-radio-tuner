@@ -1,10 +1,10 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/models/station_model.dart';
+import 'package:las_fuesas/providers/browser_provider.dart';
 import 'package:las_fuesas/providers/favorites_provider.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
-import 'package:las_fuesas/providers/browser_provider.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
 
 import 'support/fake_repository.dart';
 
@@ -81,9 +81,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(favoritesProvider.notifier);
 
@@ -144,9 +142,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(favoritesProvider.notifier);
       await Future.delayed(Duration.zero);
@@ -170,9 +166,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(playbackProvider.notifier);
 
@@ -191,9 +185,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(playbackProvider.notifier);
 
@@ -234,11 +226,9 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
-      int elapsed = 0;
+      var elapsed = 0;
       while (!container.read(browserProvider).isInitialized && elapsed < 1000) {
         await Future.delayed(const Duration(milliseconds: 10));
         elapsed += 10;

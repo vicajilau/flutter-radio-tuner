@@ -6,10 +6,10 @@ import '../common/station_logo.dart';
 
 /// The logo of the station, large.
 class StationArtwork extends StatelessWidget {
+  const StationArtwork({super.key, required this.station, required this.size});
+
   final Station station;
   final double size;
-
-  const StationArtwork({super.key, required this.station, required this.size});
 
   @override
   Widget build(BuildContext context) {

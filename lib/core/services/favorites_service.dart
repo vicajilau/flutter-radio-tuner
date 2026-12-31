@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../models/json.dart';
 import '../../models/station_model.dart';
 import 'hive_service.dart';
 
@@ -7,7 +8,6 @@ import 'hive_service.dart';
 /// Declares methods to retrieve, add, remove, and check favorite radio stations.
 abstract class FavoritesService {
   Future<List<Station>> getFavorites();
-  Future<bool> isFavorite(String stationuuid);
   Future<void> addFavorite(Station station);
   Future<void> removeFavorite(String stationuuid);
   Future<void> saveFavorites(List<Station> stations);
@@ -16,9 +16,9 @@ abstract class FavoritesService {
 /// Hive-backed implementation of [FavoritesService]
 /// for persistent storage of user's favorite radio stations.
 class HiveFavoritesService implements FavoritesService {
-  final HiveService _hiveService;
-
   HiveFavoritesService(this._hiveService);
+
+  final HiveService _hiveService;
 
   /// Get the list of saved favorite stations.
   @override
@@ -27,20 +27,13 @@ class HiveFavoritesService implements FavoritesService {
         .getFavoritesValues()
         .map((jsonStr) {
           try {
-            final Map<String, dynamic> decoded = jsonDecode(jsonStr);
-            return Station.fromJson(decoded);
+            return Station.fromJson(jsonDecode(jsonStr) as JsonMap);
           } catch (_) {
             return null;
           }
         })
         .whereType<Station>()
         .toList();
-  }
-
-  /// Check if a station is in favorites.
-  @override
-  Future<bool> isFavorite(String stationuuid) async {
-    return _hiveService.favoritesContainKey(stationuuid);
   }
 
   /// Add a station to favorites.

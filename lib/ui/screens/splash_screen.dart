@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../providers/browser_provider.dart';
 import '../../core/theme/illustration.dart';
+import '../../providers/browser_provider.dart';
 import '../widgets/splash/loading_pill.dart';
 import '../widgets/splash/splash_scene.dart';
 import '../widgets/splash/splash_title.dart';
@@ -88,7 +88,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _waitForInitialization() async {
     if (ref.read(browserProvider).isInitialized) return;
     // Wait until initialized or times out
-    int elapsed = 0;
+    var elapsed = 0;
     while (!ref.read(browserProvider).isInitialized && elapsed < 8000) {
       await Future.delayed(const Duration(milliseconds: 100));
       elapsed += 100;

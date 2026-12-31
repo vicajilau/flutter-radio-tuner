@@ -8,10 +8,10 @@ part 'favorites_provider.g.dart';
 
 /// State class containing the favorites data and loading indicator.
 class FavoritesState {
+  const FavoritesState({required this.favorites, required this.isLoading});
+
   final List<Station> favorites;
   final bool isLoading;
-
-  const FavoritesState({required this.favorites, required this.isLoading});
 
   FavoritesState copyWith({List<Station>? favorites, bool? isLoading}) {
     return FavoritesState(
@@ -31,7 +31,7 @@ class Favorites extends _$Favorites {
   FavoritesState build() {
     _repository = ref.watch(stationRepositoryProvider);
     // Load favorites from local storage
-    Future.microtask(() => loadFavorites());
+    Future.microtask(loadFavorites);
     return const FavoritesState(favorites: [], isLoading: true);
   }
 
@@ -53,7 +53,7 @@ class Favorites extends _$Favorites {
 
   /// Toggle favorite status of a station.
   Future<void> toggleFavorite(Station station) async {
-    final bool favorited = isFavorite(station.stationuuid);
+    final favorited = isFavorite(station.stationuuid);
     if (favorited) {
       final updatedList = state.favorites
           .where((s) => s.stationuuid != station.stationuuid)
@@ -70,7 +70,7 @@ class Favorites extends _$Favorites {
   /// Reorders favorite stations in-memory and persists the new order.
   Future<void> reorderFavorites(int oldIndex, int newIndex) async {
     final currentList = List<Station>.from(state.favorites);
-    final Station movedStation = currentList.removeAt(oldIndex);
+    final movedStation = currentList.removeAt(oldIndex);
     currentList.insert(newIndex, movedStation);
 
     state = state.copyWith(favorites: currentList);

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Helper class to initialize and configure system-level audio properties.
 /// Sets up the [AudioSession] configuration for media playback and integrates

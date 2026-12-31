@@ -10,16 +10,16 @@ import '../common/surface_card.dart';
 
 /// Field to search stations by name, once the user stops typing.
 class StationSearchBar extends ConsumerStatefulWidget {
-  final TextEditingController controller;
-
-  /// Clears the search and the filters.
-  final VoidCallback onReset;
-
   const StationSearchBar({
     super.key,
     required this.controller,
     required this.onReset,
   });
+
+  final TextEditingController controller;
+
+  /// Clears the search and the filters.
+  final VoidCallback onReset;
 
   @override
   ConsumerState<StationSearchBar> createState() => _StationSearchBarState();

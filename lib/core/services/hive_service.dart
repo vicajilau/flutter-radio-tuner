@@ -29,12 +29,6 @@ class HiveService {
     return Hive.box<String>(favoritesBoxName).values.toList();
   }
 
-  /// Checks if a station exists in favorites.
-  bool favoritesContainKey(String key) {
-    if (!Hive.isBoxOpen(favoritesBoxName)) return false;
-    return Hive.box<String>(favoritesBoxName).containsKey(key);
-  }
-
   /// Puts a station into the favorites box.
   Future<void> putFavorite(String key, String value) async {
     if (!Hive.isBoxOpen(favoritesBoxName)) return;
@@ -65,12 +59,6 @@ class HiveService {
   Future<void> putHistoryValue(String key, String value) async {
     if (!Hive.isBoxOpen(historyBoxName)) return;
     await Hive.box<String>(historyBoxName).put(key, value);
-  }
-
-  /// Deletes a value from the history box.
-  Future<void> deleteHistoryValue(String key) async {
-    if (!Hive.isBoxOpen(historyBoxName)) return;
-    await Hive.box<String>(historyBoxName).delete(key);
   }
 
   // --- Cache Box Operations ---

@@ -18,7 +18,6 @@ abstract class StationRepository {
   });
   Future<List<Country>> getCountries();
   Future<List<Station>> getFavorites();
-  Future<bool> isFavorite(String stationuuid);
   Future<void> addFavorite(Station station);
   Future<void> removeFavorite(String stationuuid);
   Future<void> saveFavorites(List<Station> stations);
@@ -33,15 +32,15 @@ abstract class StationRepository {
 /// Coordinates data retrieval from [ApiService], [FavoritesService],
 /// and [HistoryService].
 class StationRepositoryImpl implements StationRepository {
-  final ApiService _apiService;
-  final FavoritesService _favoritesService;
-  final HistoryService _historyService;
-
   StationRepositoryImpl(
     this._apiService,
     this._favoritesService,
     this._historyService,
   );
+
+  final ApiService _apiService;
+  final FavoritesService _favoritesService;
+  final HistoryService _historyService;
 
   @override
   Future<void> initialize() async {
@@ -78,19 +77,13 @@ class StationRepositoryImpl implements StationRepository {
     final countries = await _apiService.getTopCountries(limit: 300);
     return [
       for (final country in countries)
-        if ((country['code'] ?? '').length == 2)
-          Country(name: country['name']!, code: country['code']!),
+        if (country.code.length == 2) country,
     ];
   }
 
   @override
   Future<List<Station>> getFavorites() async {
     return _favoritesService.getFavorites();
-  }
-
-  @override
-  Future<bool> isFavorite(String stationuuid) async {
-    return _favoritesService.isFavorite(stationuuid);
   }
 
   @override

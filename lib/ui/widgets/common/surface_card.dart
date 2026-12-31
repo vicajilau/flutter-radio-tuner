@@ -4,16 +4,6 @@ import '../../../core/theme/app_theme.dart';
 
 /// Opaque rounded surface with a soft shadow, the base of chips and panels.
 class SurfaceCard extends StatelessWidget {
-  final Widget child;
-  final Color? color;
-  final BorderRadiusGeometry borderRadius;
-  final EdgeInsetsGeometry padding;
-  final double? width;
-  final Border? border;
-
-  /// Lifts the surface off the content that passes below it.
-  final bool floating;
-
   const SurfaceCard({
     super.key,
     required this.child,
@@ -24,6 +14,16 @@ class SurfaceCard extends StatelessWidget {
     this.border,
     this.floating = false,
   });
+
+  final Widget child;
+  final Color? color;
+  final BorderRadiusGeometry borderRadius;
+  final EdgeInsetsGeometry padding;
+  final double? width;
+  final Border? border;
+
+  /// Lifts the surface off the content that passes below it.
+  final bool floating;
 
   @override
   Widget build(BuildContext context) {

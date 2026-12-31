@@ -7,10 +7,10 @@ import '../../extensions/country_l10n.dart';
 /// What is playing: the song and its artist when the station sends them, with
 /// the station below. Otherwise, the station itself.
 class NowPlayingTitles extends StatelessWidget {
+  const NowPlayingTitles({super.key, required this.station, this.trackTitle});
+
   final Station station;
   final String? trackTitle;
-
-  const NowPlayingTitles({super.key, required this.station, this.trackTitle});
 
   @override
   Widget build(BuildContext context) {

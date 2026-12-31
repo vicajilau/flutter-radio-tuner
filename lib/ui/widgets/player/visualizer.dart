@@ -7,16 +7,16 @@ import '../../../core/theme/illustration.dart';
 
 /// Animated widget displaying wave visualizers indicating whether audio is playing.
 class Visualizer extends StatefulWidget {
-  final bool isPlaying;
-  final double height;
-  final double width;
-
   const Visualizer({
     super.key,
     required this.isPlaying,
     this.height = 120.0,
     this.width = double.infinity,
   });
+
+  final bool isPlaying;
+  final double height;
+  final double width;
 
   @override
   State<Visualizer> createState() => _VisualizerState();
@@ -82,14 +82,6 @@ class _VisualizerState extends State<Visualizer>
 /// Custom painter that draws multiple layered, glowing sine waves
 /// representing dynamic frequency audio levels.
 class WaveformPainter extends CustomPainter {
-  final double animationValue;
-  final bool isPlaying;
-
-  /// Colors of the three waves.
-  final Color front;
-  final Color middle;
-  final Color back;
-
   WaveformPainter({
     required this.animationValue,
     required this.isPlaying,
@@ -98,28 +90,36 @@ class WaveformPainter extends CustomPainter {
     required this.back,
   });
 
+  final double animationValue;
+  final bool isPlaying;
+
+  /// Colors of the three waves.
+  final Color front;
+  final Color middle;
+  final Color back;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final double midY = size.height / 2;
-    final double width = size.width;
+    final midY = size.height / 2;
+    final width = size.width;
 
     // Draw background subtle glow
-    final Paint glowPaint = Paint()
+    final glowPaint = Paint()
       ..color = front.withValues(alpha: 0.02)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glowPaint);
 
     // If not playing, draw a simple straight line with tiny noise
     if (!isPlaying) {
-      final Paint flatPaint = Paint()
+      final flatPaint = Paint()
         ..color = front.withValues(alpha: 0.3)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0;
 
-      final Path path = Path();
+      final path = Path();
       path.moveTo(0, midY);
       for (double x = 0; x <= width; x += 5) {
-        final double y = midY + 1.5 * math.sin(x * 0.05);
+        final y = midY + 1.5 * math.sin(x * 0.05);
         path.lineTo(x, y);
       }
       canvas.drawPath(path, flatPaint);
@@ -152,13 +152,13 @@ class WaveformPainter extends CustomPainter {
     ];
 
     for (var wave in waves) {
-      final Paint paint = Paint()
+      final paint = Paint()
         ..color = wave.color
         ..style = PaintingStyle.stroke
         ..strokeWidth = wave.strokeWidth
         ..strokeCap = StrokeCap.round;
 
-      final Path path = Path();
+      final path = Path();
 
       // Start path
       path.moveTo(0, midY);
@@ -166,9 +166,9 @@ class WaveformPainter extends CustomPainter {
       // Draw sine wave across width
       for (double x = 0; x <= width; x += 2) {
         // Fade out amplitude at the edges for a clean look
-        final double edgeFade = math.sin((x / width) * math.pi);
+        final edgeFade = math.sin((x / width) * math.pi);
 
-        final double y =
+        final y =
             midY +
             wave.amplitude *
                 math.sin(x * wave.frequency + wave.phaseShift) *
@@ -179,7 +179,7 @@ class WaveformPainter extends CustomPainter {
 
       // Draw glowing shadow under the wave
       if (wave.strokeWidth > 2.0) {
-        final Paint shadowPaint = Paint()
+        final shadowPaint = Paint()
           ..color = wave.color.withValues(alpha: 0.15)
           ..style = PaintingStyle.stroke
           ..strokeWidth = wave.strokeWidth * 4
@@ -203,12 +203,6 @@ class WaveformPainter extends CustomPainter {
 
 /// Internal data model parameterizing a single sine wave's height, density, and speed.
 class _WaveParam {
-  final double amplitude;
-  final double frequency;
-  final double phaseShift;
-  final Color color;
-  final double strokeWidth;
-
   _WaveParam({
     required this.amplitude,
     required this.frequency,
@@ -216,4 +210,10 @@ class _WaveParam {
     required this.color,
     required this.strokeWidth,
   });
+
+  final double amplitude;
+  final double frequency;
+  final double phaseShift;
+  final Color color;
+  final double strokeWidth;
 }

@@ -1,25 +1,25 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../providers/browser_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/browser_provider.dart';
 import '../widgets/common/app_annotated_region.dart';
-import '../widgets/home/mini_player.dart';
+import '../widgets/common/landscape.dart';
 import '../widgets/home/browser_error_banner.dart';
+import '../widgets/home/explore_stations.dart';
+import '../widgets/home/genre_selector.dart';
+import '../widgets/home/mini_player.dart';
 import '../widgets/home/station_search_bar.dart';
 import '../widgets/home/status_bar_scrim.dart';
 import '../widgets/library/library_sections.dart';
-import '../widgets/common/landscape.dart';
-import '../widgets/home/genre_selector.dart';
-import '../widgets/home/explore_stations.dart';
 
 /// Main landing screen of the application containing the dashboard,
 /// search bar, popular genres, recently played list, and stations list.
 class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key, this.showHeader = true});
+
   /// False while the loading illustration is still on its way to the header.
   final bool showHeader;
-
-  const HomeScreen({super.key, this.showHeader = true});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../models/json.dart';
 import '../../models/station_model.dart';
 import 'hive_service.dart';
 
@@ -14,23 +15,23 @@ abstract class HistoryService {
 /// Hive-backed implementation of [HistoryService]
 /// for persistent storage of user's recently played radio stations.
 class HiveHistoryService implements HistoryService {
+  HiveHistoryService(this._hiveService);
+
   static const String _historyKey = 'history_list';
   static const int _maxHistoryCount = 15;
 
   final HiveService _hiveService;
 
-  HiveHistoryService(this._hiveService);
-
   /// Get the list of recently played stations.
   @override
   Future<List<Station>> getHistory() async {
-    final String? historyJsonStr = _hiveService.getHistoryValue(_historyKey);
+    final historyJsonStr = _hiveService.getHistoryValue(_historyKey);
     if (historyJsonStr == null) return [];
 
     try {
-      final List decodedList = jsonDecode(historyJsonStr) as List;
+      final decodedList = jsonDecode(historyJsonStr) as List<Object?>;
       return decodedList
-          .map((json) => Station.fromJson(json as Map<String, dynamic>))
+          .map((json) => Station.fromJson(json! as JsonMap))
           .toList();
     } catch (_) {
       return [];
@@ -59,7 +60,7 @@ class HiveHistoryService implements HistoryService {
   /// Replace the whole history, most recent first.
   @override
   Future<void> saveHistory(List<Station> stations) async {
-    final String encoded = jsonEncode(stations.map((s) => s.toJson()).toList());
+    final encoded = jsonEncode(stations.map((s) => s.toJson()).toList());
     await _hiveService.putHistoryValue(_historyKey, encoded);
   }
 }

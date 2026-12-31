@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 
 /// A wrapper around [AnnotatedRegion<SystemUiOverlayStyle>] that automatically
 /// configures system status bar transparency and icon brightness based on current theme.
 class AppAnnotatedRegion extends StatelessWidget {
-  final Widget child;
-
   const AppAnnotatedRegion({super.key, required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {

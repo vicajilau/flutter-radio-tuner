@@ -5,16 +5,16 @@ import '../../../core/theme/illustration.dart';
 
 /// The illustration of the village: by day in light theme, by night in dark.
 class Landscape extends StatelessWidget {
-  final Alignment alignment;
-
-  /// Blends the lower part into the background of the screen.
-  final bool fadeOut;
-
   const Landscape({
     super.key,
     this.alignment = Alignment.center,
     this.fadeOut = false,
   });
+
+  final Alignment alignment;
+
+  /// Blends the lower part into the background of the screen.
+  final bool fadeOut;
 
   /// How the header of the home screen frames the illustration.
   static const headerAlignment = Alignment(0, 0.36);

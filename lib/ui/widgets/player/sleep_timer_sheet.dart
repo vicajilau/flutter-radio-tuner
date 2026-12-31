@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../providers/playback_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../providers/playback_provider.dart';
 import '../../extensions/context_l10n.dart';
-import '../common/surface_card.dart';
 import '../common/sheet_handle.dart';
+import '../common/surface_card.dart';
 
 /// Bottom sheet widget allowing users to select or cancel a sleep timer duration.
 /// Schedules automatic playback stoppage based on chosen presets.

@@ -42,12 +42,8 @@ class FakeRepository implements StationRepository {
   Future<List<Station>> getFavorites() async => List.of(favorites);
 
   @override
-  Future<bool> isFavorite(String stationuuid) async =>
-      favorites.any((s) => s.stationuuid == stationuuid);
-
-  @override
   Future<void> addFavorite(Station station) async {
-    if (!await isFavorite(station.stationuuid)) favorites.add(station);
+    if (!favorites.contains(station)) favorites.add(station);
   }
 
   @override

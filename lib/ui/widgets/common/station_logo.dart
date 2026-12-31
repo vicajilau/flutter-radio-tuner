@@ -6,16 +6,16 @@ import '../../../models/station_model.dart';
 /// The logo of a station. Stations without one, or whose logo cannot be
 /// loaded, show [placeholder] instead.
 class StationLogo extends StatelessWidget {
-  final Station station;
-  final Widget placeholder;
-  final double? size;
-
   const StationLogo({
     super.key,
     required this.station,
     required this.placeholder,
     this.size,
   });
+
+  final Station station;
+  final Widget placeholder;
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +32,12 @@ class StationLogo extends StatelessWidget {
 
 /// A radio drawn where the logo should be.
 class RadioPlaceholder extends StatelessWidget {
+  const RadioPlaceholder({super.key, required this.iconSize, this.color});
+
   final double iconSize;
 
   /// Color of the icon, muted by default.
   final Color? color;
-
-  const RadioPlaceholder({super.key, required this.iconSize, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -56,16 +56,16 @@ class RadioPlaceholder extends StatelessWidget {
 
 /// The first letter of the name, drawn where the logo should be.
 class InitialPlaceholder extends StatelessWidget {
-  final Station station;
-  final double fontSize;
-  final Color color;
-
   const InitialPlaceholder({
     super.key,
     required this.station,
     required this.fontSize,
     required this.color,
   });
+
+  final Station station;
+  final double fontSize;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {

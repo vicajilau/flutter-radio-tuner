@@ -1,21 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-import 'package:audio_session/audio_session.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/repositories/station_repository.dart';
 import '../core/services/reconnect_policy.dart';
 import '../models/station_model.dart';
 import 'history_revision_provider.dart';
 import 'playback_state.dart';
-import '../core/repositories/station_repository.dart';
 
 export 'playback_state.dart';
 
@@ -297,7 +297,7 @@ class Playback extends _$Playback {
       // Hide the OS volume bar overlay since we display a custom volume slider in UI
       await FlutterVolumeController.updateShowSystemUI(false);
 
-      final double? systemVolume = await FlutterVolumeController.getVolume();
+      final systemVolume = await FlutterVolumeController.getVolume();
       if (systemVolume != null) {
         state = state.copyWith(volume: systemVolume);
         _player.setVolume(systemVolume);
@@ -350,7 +350,7 @@ class Playback extends _$Playback {
 
     _userWantsToPlay = true;
     _activePlayCount++;
-    final int myPlaySession = _activePlayCount;
+    final myPlaySession = _activePlayCount;
     _loadingSession = myPlaySession;
 
     await _player.setVolume(state.volume);
@@ -365,7 +365,7 @@ class Playback extends _$Playback {
     // Not awaited, so that saving does not delay playback.
     _saveToHistory(station);
 
-    int retries = 0;
+    var retries = 0;
     while (retries < 3) {
       if (!_userWantsToPlay || myPlaySession != _activePlayCount) {
         return;
@@ -378,7 +378,7 @@ class Playback extends _$Playback {
 
         await _player.setVolume(state.volume);
 
-        final String streamUrl = station.urlResolved.isNotEmpty
+        final streamUrl = station.urlResolved.isNotEmpty
             ? station.urlResolved
             : station.url;
 
@@ -531,11 +531,11 @@ class Playback extends _$Playback {
       _activePlayCount++; // Invalidate any running retry loops
 
       // Fade-out volume control
-      const int steps = 10;
-      final double initialPlayerVolume = _player.volume;
-      final double stepVolume = initialPlayerVolume / steps;
+      const steps = 10;
+      final initialPlayerVolume = _player.volume;
+      final stepVolume = initialPlayerVolume / steps;
 
-      for (int i = 1; i <= steps; i++) {
+      for (var i = 1; i <= steps; i++) {
         await Future.delayed(const Duration(milliseconds: 150));
         await _player.setVolume(
           (initialPlayerVolume - (stepVolume * i)).clamp(0.0, 1.0),

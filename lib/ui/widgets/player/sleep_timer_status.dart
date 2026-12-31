@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../providers/playback_provider.dart';
+import '../../extensions/context_l10n.dart';
 
 /// Time left before the sleep timer stops the radio, while it is running.
 class SleepTimerStatus extends ConsumerWidget {

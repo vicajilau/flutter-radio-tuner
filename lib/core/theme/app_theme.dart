@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Context extension for quick access to theme extension colors and system UI overlay styles.
 extension ThemeContext on BuildContext {
@@ -26,16 +26,6 @@ extension ThemeContext on BuildContext {
 /// Custom ThemeExtension defining the colors of the design system.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
-  final Color background;
-  final Color surface;
-  final Color surfaceLight;
-  final Color primary;
-  final Color secondary;
-  final Color accent;
-  final Color textPrimary;
-  final Color textSecondary;
-  final Color textMuted;
-
   const AppColors({
     required this.background,
     required this.surface,
@@ -47,6 +37,16 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textSecondary,
     required this.textMuted,
   });
+
+  final Color background;
+  final Color surface;
+  final Color surfaceLight;
+  final Color primary;
+  final Color secondary;
+  final Color accent;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textMuted;
 
   @override
   AppColors copyWith({

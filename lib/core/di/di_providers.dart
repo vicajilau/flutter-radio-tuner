@@ -1,10 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../repositories/station_repository.dart';
 import '../services/api_service.dart';
 import '../services/favorites_service.dart';
 import '../services/history_service.dart';
 import '../services/hive_service.dart';
-import '../repositories/station_repository.dart';
 import '../services/reconnect_policy.dart';
 
 part 'di_providers.g.dart';
