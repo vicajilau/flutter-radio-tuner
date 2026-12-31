@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -169,6 +170,9 @@ class Playback extends _$Playback {
   /// when it completes.
   Timer? _stableTimer;
 
+  /// Notifies when the user returns to the app.
+  AppLifecycleListener? _lifecycleListener;
+
   /// Exposed getter to access the raw [AudioPlayer] if direct controller hooks are needed.
   AudioPlayer get player => _player;
 
@@ -187,6 +191,7 @@ class Playback extends _$Playback {
       _sleepTimer?.cancel();
       _countdownTimer?.cancel();
       _stableTimer?.cancel();
+      _lifecycleListener?.dispose();
       _player.dispose();
     });
 
@@ -196,6 +201,9 @@ class Playback extends _$Playback {
       _initPlayerListeners();
       _initConnectivityListener();
       _initVolumeController();
+      // The system can cut the network to the app without reporting the change
+      // when it is restored, so it is checked again on return.
+      _lifecycleListener = AppLifecycleListener(onResume: _retryIfOffline);
     });
 
     return PlaybackState();
@@ -262,6 +270,13 @@ class Playback extends _$Playback {
     ]);
 
     _player.setVolume(state.volume);
+  }
+
+  /// Reloads the station if it was left waiting for a connection.
+  void _retryIfOffline() {
+    if (_userWantsToPlay && state.error == PlaybackError.noInternet) {
+      playStation(state.currentStation!, forceReload: true);
+    }
   }
 
   /// Forgets past reconnections once the stream has played steadily for a while.
@@ -518,8 +533,8 @@ class Playback extends _$Playback {
       return;
     }
 
-    if (state.error == PlaybackError.streamOffline) {
-      // The stream was given up on, so it has to be loaded again.
+    if (state.error != null) {
+      // Loading again also checks whether the connection is back.
       playStation(state.currentStation!, forceReload: true);
     } else if (state.isPlaying) {
       _userWantsToPlay = false;
