@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/di/di_providers.dart';
 import 'core/services/audio_initializer.dart';
 import 'core/services/hive_service.dart';
 import 'core/theme/app_theme.dart';
@@ -10,8 +11,13 @@ import 'ui/screens/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HiveService().initialize();
-  await AudioInitializer.initialize();
-  runApp(const ProviderScope(child: RadioApp()));
+  final audioHandler = await AudioInitializer.initialize();
+  runApp(
+    ProviderScope(
+      overrides: [radioAudioHandlerProvider.overrideWithValue(audioHandler)],
+      child: const RadioApp(),
+    ),
+  );
 }
 
 /// The app: its themes, its languages and the first screen.
