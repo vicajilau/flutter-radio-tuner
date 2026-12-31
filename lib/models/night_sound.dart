@@ -1,4 +1,7 @@
 /// A sound to fall asleep to. They can sound together.
+///
+/// The order is the one they are listed in, and that in which their areas of
+/// the scene are stacked: the owls go over the tree of the wind.
 enum NightSound {
   rain(gain: 0.56),
   thunder,

@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/providers/night_provider.dart';
 import 'package:las_fuesas/ui/screens/night_screen.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_settings.dart';
 
 class _Night extends Night {
   final toggled = <NightSound>[];
@@ -12,16 +15,6 @@ class _Night extends Night {
 
   @override
   void playMix(SavedMix mix) => played.add(mix.number);
-
-  @override
-  void saveMix() => state = state.copyWith(
-    mixes: [
-      SavedMix(
-        number: 1,
-        volumes: {for (final sound in state.sounds) sound: 1},
-      ),
-    ],
-  );
 
   @override
   NightState build() => const NightState();
@@ -41,7 +34,10 @@ void main() {
     final night = _Night();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [nightProvider.overrideWith(() => night)],
+        overrides: [
+          nightProvider.overrideWith(() => night),
+          settingsServiceProvider.overrideWithValue(FakeSettings()),
+        ],
         child: MaterialApp(
           theme: AppTheme.darkTheme,
           locale: const Locale('es'),

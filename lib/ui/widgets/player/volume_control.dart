@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../providers/playback_provider.dart';
+import '../../../providers/volume_provider.dart';
 
 /// Volume slider, with buttons to mute and to turn it up.
 class VolumeControl extends ConsumerWidget {
@@ -10,7 +10,7 @@ class VolumeControl extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final radioState = ref.watch(playbackProvider);
+    final volume = ref.watch(volumeProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -18,10 +18,10 @@ class VolumeControl extends ConsumerWidget {
         children: [
           IconButton(
             icon: Icon(
-              radioState.isMuted ? Icons.volume_off : Icons.volume_down,
+              volume.isMuted ? Icons.volume_off : Icons.volume_down,
               color: context.colors.textSecondary,
             ),
-            onPressed: () => ref.read(playbackProvider.notifier).toggleMute(),
+            onPressed: () => ref.read(volumeProvider.notifier).toggleMute(),
           ),
           Expanded(
             child: SliderTheme(
@@ -36,17 +36,15 @@ class VolumeControl extends ConsumerWidget {
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
               ),
               child: Slider(
-                value: radioState.volume,
-                onChanged: (val) =>
-                    ref.read(playbackProvider.notifier).setVolume(val),
+                value: volume.level,
+                onChanged: (val) => ref.read(volumeProvider.notifier).set(val),
               ),
             ),
           ),
           IconButton(
             icon: Icon(Icons.volume_up, color: context.colors.textSecondary),
-            onPressed: () => ref
-                .read(playbackProvider.notifier)
-                .setVolume(radioState.volume + 0.1),
+            onPressed: () =>
+                ref.read(volumeProvider.notifier).set(volume.level + 0.1),
           ),
         ],
       ),

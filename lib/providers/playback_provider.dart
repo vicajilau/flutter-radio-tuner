@@ -1,21 +1,21 @@
 import 'dart:async';
 
 import 'package:audio_session/audio_session.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/services/network_status.dart';
 import '../core/services/radio_audio_handler.dart';
 import '../core/services/reconnector.dart';
 import '../core/services/sleep_timer.dart';
 import '../core/services/station_audio_source.dart';
-import '../core/services/system_volume.dart';
 import '../models/station_model.dart';
 import 'history_provider.dart';
 import 'playback_state.dart';
+import 'volume_provider.dart';
 
 export 'playback_state.dart';
 
@@ -31,7 +31,7 @@ part 'playback_provider.g.dart';
 /// **Key Responsibilities:**
 /// 1. Orchestrates the physical [AudioPlayer] instance (`just_audio`) to stream radio URLs.
 /// 2. Listens to live stream metadata (ICY metadata) and exposes the song/track title.
-/// 3. Synchronizes system and application volume using `flutter_volume_controller`.
+/// 3. Keeps the player at the volume of the device, see [Volume].
 /// 4. Manages progressive sleep timers (fading out volume before pausing).
 /// 5. Automatically pauses audio on internet loss and resumes playing upon recovery.
 ///
@@ -47,9 +47,9 @@ class Playback extends _$Playback {
   final AudioPlayer _player = AudioPlayer();
 
   final SleepTimer _sleepTimer = SleepTimer();
-  late final SystemVolume _systemVolume;
+  final NetworkStatus _network = NetworkStatus();
   late final RadioAudioHandler _audioHandler;
-  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  StreamSubscription<bool>? _connectivitySubscription;
   final List<StreamSubscription<Object?>> _playerSubscriptions = [];
 
   /// Track whether the user wants the radio to play.
@@ -84,7 +84,6 @@ class Playback extends _$Playback {
   @override
   PlaybackState build() {
     _reconnector = Reconnector(ref.watch(reconnectPolicyProvider));
-    _systemVolume = ref.watch(systemVolumeProvider);
     _audioHandler = ref.watch(radioAudioHandlerProvider)..attach(_player);
 
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
@@ -94,19 +93,22 @@ class Playback extends _$Playback {
         subscription.cancel();
       }
       _sleepTimer.cancel();
-      _systemVolume.stopFollowing();
       _reconnector.dispose();
       _lifecycleListener?.dispose();
       _audioHandler.detach();
       _player.dispose();
     });
 
+    ref.listen(
+      volumeProvider,
+      (_, volume) => unawaited(_player.setVolume(volume.level)),
+    );
+
     // Defer synchronous stream listening and listeners setup to run immediately
     // after the initial PlaybackState is successfully registered in the ProviderScope.
     Future.microtask(() {
       _initPlayerListeners();
       _initConnectivityListener();
-      unawaited(_followSystemVolume());
       // The system can cut the network to the app without reporting the change
       // when it is restored, so it is checked again on return.
       _lifecycleListener = AppLifecycleListener(onResume: _retryIfOffline);
@@ -177,8 +179,10 @@ class Playback extends _$Playback {
       ),
     );
 
-    unawaited(_player.setVolume(state.volume));
+    unawaited(_player.setVolume(_volume));
   }
+
+  double get _volume => ref.read(volumeProvider).level;
 
   /// Reloads the station if it was left waiting for a connection.
   void _retryIfOffline() {
@@ -200,10 +204,8 @@ class Playback extends _$Playback {
   /// Bind listener to network connectivity changes.
   /// Performs auto-pausing on disconnect and automatic re-buffering once connection returns.
   void _initConnectivityListener() {
-    _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
-      (List<ConnectivityResult> results) async {
-        final hasConnection = !results.contains(ConnectivityResult.none);
-
+    _connectivitySubscription = _network.changes.listen(
+      (hasConnection) async {
         if (!hasConnection) {
           // If internet connection is lost, pause if we were trying to play
           if (_userWantsToPlay) {
@@ -242,11 +244,6 @@ class Playback extends _$Playback {
     );
   }
 
-  Future<void> _followSystemVolume() => _systemVolume.follow((volume) {
-    state = state.copyWith(volume: volume);
-    unawaited(_player.setVolume(volume));
-  });
-
   /// Play a selected radio station.
   ///
   /// Loads the audio stream URL, configures lock screen metadata/background tasks,
@@ -255,7 +252,7 @@ class Playback extends _$Playback {
   Future<void> playStation(Station station, {bool forceReload = false}) async {
     _reconnector.reset();
 
-    if (!await _isOnline()) {
+    if (!await _network.isOnline()) {
       _activePlayCount++; // Invalidate any running retry
       _waitForNetwork(station);
       return;
@@ -272,7 +269,7 @@ class Playback extends _$Playback {
     final session = ++_activePlayCount;
     _connectingSession = session;
 
-    await _player.setVolume(state.volume);
+    await _player.setVolume(_volume);
 
     state = state.copyWith(
       currentStation: () => station,
@@ -290,11 +287,6 @@ class Playback extends _$Playback {
   /// True once the user has paused, stopped or chosen something else.
   bool _isStale(int session) =>
       !_userWantsToPlay || session != _activePlayCount;
-
-  Future<bool> _isOnline() async {
-    final results = await Connectivity().checkConnectivity();
-    return !results.contains(ConnectivityResult.none);
-  }
 
   /// Leaves [station] ready to play by itself when the connection is back.
   void _waitForNetwork(Station station) {
@@ -314,7 +306,7 @@ class Playback extends _$Playback {
     try {
       final audioSession = await AudioSession.instance;
       await audioSession.setActive(true);
-      await _player.setVolume(state.volume);
+      await _player.setVolume(_volume);
       if (_isStale(session)) return;
 
       debugPrint('Loading live radio stream: ${station.name}');
@@ -353,7 +345,7 @@ class Playback extends _$Playback {
       return;
     }
 
-    if (!await _isOnline()) {
+    if (!await _network.isOnline()) {
       _waitForNetwork(station);
       return;
     }
@@ -419,24 +411,6 @@ class Playback extends _$Playback {
     await playStation(station, forceReload: true);
   }
 
-  /// Set the system and player volume level.
-  void setVolume(double val) {
-    final volume = val.clamp(0.0, 1.0);
-    state = state.copyWith(volume: volume);
-    unawaited(_systemVolume.set(volume));
-    unawaited(_player.setVolume(volume));
-  }
-
-  /// Mute or restore volume levels.
-  void toggleMute() {
-    if (state.isMuted) {
-      setVolume(state.previousVolume > 0.0 ? state.previousVolume : 0.8);
-    } else {
-      state = state.copyWith(previousVolume: state.volume);
-      setVolume(0.0);
-    }
-  }
-
   /// Stops the radio after [duration], lowering the volume little by little.
   void startSleepTimer(Duration duration) {
     _sleepTimer.start(
@@ -453,18 +427,7 @@ class Playback extends _$Playback {
     _resumesAfterSuspension = false;
     _activePlayCount++; // Invalidate any running retry loops
 
-    const steps = 10;
-    final initialVolume = _player.volume;
-    for (var step = 1; step <= steps; step++) {
-      await Future<void>.delayed(const Duration(milliseconds: 150));
-      await _player.setVolume(
-        (initialVolume * (1 - step / steps)).clamp(0.0, 1.0),
-      );
-    }
-
-    unawaited(_player.pause());
-    // The next playback starts at the volume it had.
-    await _player.setVolume(initialVolume);
+    await fadeOutAndPause(_player);
   }
 
   /// Cancel any active sleep timers and reset countdown seconds.

@@ -5,21 +5,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../providers/night_provider.dart';
+import '../../../providers/saved_mixes_provider.dart';
 import '../../extensions/context_l10n.dart';
 import '../common/sheet_handle.dart';
 import '../common/surface_card.dart';
 
 /// The row of mixes to start with one touch, and the button to save what is
 /// playing as a new one.
-class SavedMixes extends ConsumerWidget {
-  const SavedMixes({super.key});
+class MixBar extends ConsumerWidget {
+  const MixBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final night = ref.watch(nightProvider);
     final notifier = ref.read(nightProvider.notifier);
+    final mixes = ref.watch(savedMixListProvider);
     final l10n = context.l10n;
-    final isSaved = night.mixes.any(night.isPlayingMix);
+    final isSaved = mixes.any(night.isPlayingMix);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -32,7 +34,7 @@ class SavedMixes extends ConsumerWidget {
               label: l10n.lastMix,
               onTap: notifier.playLastMix,
             ),
-          for (final mix in night.mixes)
+          for (final mix in mixes)
             _Pill(
               label: [
                 mix.name.isEmpty ? l10n.mixNumber(mix.number) : mix.name,
@@ -46,7 +48,9 @@ class SavedMixes extends ConsumerWidget {
             _Pill(
               icon: Icons.add_rounded,
               label: l10n.saveMix,
-              onTap: notifier.saveMix,
+              onTap: () => ref
+                  .read(savedMixListProvider.notifier)
+                  .add(night.heard, timer: night.timer),
             ),
         ],
       ),
@@ -138,7 +142,7 @@ class _MixOptions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final night = ref.watch(nightProvider);
-    final notifier = ref.read(nightProvider.notifier);
+    final mixes = ref.read(savedMixListProvider.notifier);
     final l10n = context.l10n;
 
     Widget option(IconData icon, String label, VoidCallback onTap) => ListTile(
@@ -164,16 +168,16 @@ class _MixOptions extends ConsumerWidget {
                 builder: (context) => _NameDialog(name: mix.name),
               );
               if (!context.mounted) return;
-              if (name != null) notifier.renameMix(mix.number, name);
+              if (name != null) mixes.rename(mix.number, name);
               Navigator.pop(context);
             }),
             if (night.sounds.isNotEmpty && !night.isPlayingMix(mix))
               option(Icons.save_rounded, l10n.replaceMix, () {
-                notifier.replaceMix(mix.number);
+                mixes.replace(mix.number, night.heard, timer: night.timer);
                 Navigator.pop(context);
               }),
             option(Icons.delete_outline_rounded, l10n.deleteMix, () {
-              notifier.deleteMix(mix.number);
+              mixes.delete(mix.number);
               Navigator.pop(context);
             }),
           ],

@@ -13,12 +13,40 @@ class HiveService {
   /// Name of the box storing cached API responses.
   static const String cacheBoxName = 'radio_api_cache';
 
+  /// Name of the box storing the choices of the user.
+  static const String settingsBoxName = 'settings';
+
   /// Initializes the Hive database and opens the default storage boxes.
   Future<void> initialize() async {
     await Hive.initFlutter();
     await Hive.openBox<String>(favoritesBoxName);
     await Hive.openBox<String>(historyBoxName);
     await Hive.openBox<String>(cacheBoxName);
+    await Hive.openBox<String>(settingsBoxName);
+    await moveSettingsOutOfCache();
+  }
+
+  /// Choices used to be kept among the cached responses, where emptying the
+  /// cache would have lost them.
+  Future<void> moveSettingsOutOfCache() async {
+    const keys = {
+      'selected_country',
+      'night_mix',
+      'night_timer',
+      'saved_mixes',
+    };
+    final cache = Hive.box<String>(cacheBoxName);
+    final settings = Hive.box<String>(settingsBoxName);
+    final moved = [
+      for (final key in cache.keys.whereType<String>())
+        if (keys.contains(key) || key.startsWith('volume_')) key,
+    ];
+    for (final key in moved) {
+      if (cache.get(key) case final value? when !settings.containsKey(key)) {
+        await settings.put(key, value);
+      }
+      await cache.delete(key);
+    }
   }
 
   // --- Favorites Box Operations ---
@@ -73,5 +101,19 @@ class HiveService {
   Future<void> putCacheValue(String key, String value) async {
     if (!Hive.isBoxOpen(cacheBoxName)) return;
     await Hive.box<String>(cacheBoxName).put(key, value);
+  }
+
+  // --- Settings Box Operations ---
+
+  /// Gets a value from the settings box.
+  String? getSettingValue(String key) {
+    if (!Hive.isBoxOpen(settingsBoxName)) return null;
+    return Hive.box<String>(settingsBoxName).get(key);
+  }
+
+  /// Puts a value into the settings box.
+  Future<void> putSettingValue(String key, String value) async {
+    if (!Hive.isBoxOpen(settingsBoxName)) return;
+    await Hive.box<String>(settingsBoxName).put(key, value);
   }
 }
