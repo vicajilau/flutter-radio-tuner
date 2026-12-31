@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../models/country.dart';
 import '../models/station_model.dart';
+import '../core/services/hive_service.dart';
 import '../core/repositories/station_repository.dart';
 import 'history_revision_provider.dart';
 
@@ -67,6 +69,9 @@ class BrowserState {
   /// The active text search query. Empty string if no text is queried.
   final String searchQuery;
 
+  /// The country filter. Null to show stations from anywhere.
+  final Country? country;
+
   /// Failure of the last load, search or refresh. Null if it succeeded.
   final BrowserError? error;
 
@@ -82,6 +87,7 @@ class BrowserState {
     this.isLoadingData = false,
     this.selectedTag = '',
     this.searchQuery = '',
+    this.country,
     this.error,
   });
 
@@ -97,6 +103,7 @@ class BrowserState {
     bool? isLoadingData,
     String? selectedTag,
     String? searchQuery,
+    Country? Function()? country,
     BrowserError? Function()? error,
   }) {
     return BrowserState(
@@ -108,6 +115,7 @@ class BrowserState {
       isLoadingData: isLoadingData ?? this.isLoadingData,
       selectedTag: selectedTag ?? this.selectedTag,
       searchQuery: searchQuery ?? this.searchQuery,
+      country: country != null ? country() : this.country,
       error: error != null ? error() : this.error,
     );
   }
@@ -118,6 +126,8 @@ class BrowserState {
 class Browser extends _$Browser {
   late final StationRepository _repository;
 
+  late final HiveService _hiveService;
+
   /// Identifies the latest search, so that late responses from older ones are
   /// discarded.
   int _latestSearch = 0;
@@ -126,6 +136,7 @@ class Browser extends _$Browser {
   BrowserState build() {
     // Resolve the station repository singleton via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
+    _hiveService = ref.watch(hiveServiceProvider);
 
     ref.listen(historyRevisionProvider, (_, _) => loadHistory());
 
@@ -134,7 +145,12 @@ class Browser extends _$Browser {
       _initData();
     });
 
-    return BrowserState();
+    final stored = _hiveService.getSelectedCountry();
+    return BrowserState(
+      country: stored == null
+          ? null
+          : Country(code: stored.code, name: stored.name),
+    );
   }
 
   /// Initial setup fetching popular stations, tags, and local history.
@@ -161,7 +177,7 @@ class Browser extends _$Browser {
                   'Metal',
                   'Lounge',
                 ],
-          stations: List.from(cachedPopular),
+          stations: state.country == null ? List.from(cachedPopular) : [],
           historyStations: history,
           isInitialized: true,
           isLoadingData: true, // Mark that we are still updating in background
@@ -212,6 +228,7 @@ class Browser extends _$Browser {
         isLoadingData: false,
         error: () => null, // Clear any previous error
       );
+      if (state.country != null) await search();
     } catch (e) {
       debugPrint('Initialization error: $e');
       // If we don't even have cached data, show error
@@ -289,6 +306,7 @@ class Browser extends _$Browser {
         isLoadingData: false,
         error: () => null,
       );
+      if (state.country != null || state.isFiltering) await search();
     } catch (e) {
       debugPrint('Error refreshing data from network: $e');
       state = state.copyWith(
@@ -325,12 +343,14 @@ class Browser extends _$Browser {
 
     try {
       List<Station> results = [];
-      if (currentQuery.isEmpty && currentTag.isEmpty) {
+      final country = state.country;
+      if (currentQuery.isEmpty && currentTag.isEmpty && country == null) {
         results = List.from(state.popularStations);
       } else {
         results = await _repository.searchStations(
           query: currentQuery.isNotEmpty ? currentQuery : null,
           tag: currentTag.isNotEmpty ? currentTag : null,
+          countryCode: country?.code,
         );
       }
       if (search != _latestSearch) return;
@@ -346,22 +366,19 @@ class Browser extends _$Browser {
     }
   }
 
-  /// Clear all active search terms, tag filters, and restore initial popular stations.
-  Future<void> clearFilters() async {
-    _latestSearch++;
-    state = state.copyWith(
-      searchQuery: '',
-      selectedTag: '',
-      isLoadingData: true,
-      error: () => null,
+  /// Shows stations of [country] only, or from anywhere if null. The choice is
+  /// remembered.
+  Future<void> selectCountry(Country? country) async {
+    state = state.copyWith(country: () => country);
+    await _hiveService.putSelectedCountry(
+      country == null ? null : (code: country.code, name: country.name),
     );
-    try {
-      state = state.copyWith(
-        stations: List.from(state.popularStations),
-        isLoadingData: false,
-      );
-    } catch (_) {
-      state = state.copyWith(isLoadingData: false);
-    }
+    await search();
+  }
+
+  /// Clears the search and the genre filter. The country stays.
+  Future<void> clearFilters() async {
+    state = state.copyWith(searchQuery: '', selectedTag: '');
+    await search();
   }
 }

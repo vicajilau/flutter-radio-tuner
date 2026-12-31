@@ -76,7 +76,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Classic rock'), findsOneWidget);
+    expect(find.text('Pop'), findsOneWidget);
     expect(find.text('123456'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

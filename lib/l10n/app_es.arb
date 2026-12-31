@@ -72,5 +72,8 @@
   "appTitle": "Las Fuesas",
   "noInternet": "Sin conexión a internet",
   "reconnecting": "Reconectando...",
-  "streamOffline": "No se puede reproducir esta emisora. La transmisión podría estar fuera de línea."
+  "streamOffline": "No se puede reproducir esta emisora. La transmisión podría estar fuera de línea.",
+  "wholeWorld": "Todo el mundo",
+  "searchCountry": "Buscar país",
+  "countriesUnavailable": "No se ha podido cargar la lista de países"
 }

@@ -199,5 +199,8 @@
   "streamOffline": "Unable to play this station. The stream may be offline.",
   "@streamOffline": {
     "description": "Error message when radio stream fails to load"
-  }
+  },
+  "wholeWorld": "Worldwide",
+  "searchCountry": "Search country",
+  "countriesUnavailable": "Could not load the list of countries"
 }

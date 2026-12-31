@@ -26,8 +26,11 @@ class _FakeRepository extends Fake implements StationRepository {
   Future<List<Station>> getHistory() async => [];
 
   @override
-  Future<List<Station>> searchStations({String? query, String? tag}) =>
-      (requests[query!] = Completer()).future;
+  Future<List<Station>> searchStations({
+    String? query,
+    String? tag,
+    String? countryCode,
+  }) => (requests[query!] = Completer()).future;
 }
 
 Station _station(String name) =>

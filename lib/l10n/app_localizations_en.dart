@@ -156,4 +156,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get streamOffline =>
       'Unable to play this station. The stream may be offline.';
+
+  @override
+  String get wholeWorld => 'Worldwide';
+
+  @override
+  String get searchCountry => 'Search country';
+
+  @override
+  String get countriesUnavailable => 'Could not load the list of countries';
 }
