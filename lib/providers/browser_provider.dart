@@ -102,6 +102,10 @@ class BrowserState {
 class Browser extends _$Browser {
   late final StationRepository _repository;
 
+  /// Identifies the latest search, so that late responses from older ones are
+  /// discarded.
+  int _latestSearch = 0;
+
   @override
   BrowserState build() {
     // Resolve the station repository singleton via Riverpod DI
@@ -281,7 +285,8 @@ class Browser extends _$Browser {
   /// Updates search filters in the state and performs repository queries.
   /// If filters are completely empty, falls back to the popular stations list.
   Future<void> search({String? query, String? tag}) async {
-    state = state.copyWith(isLoadingData: true);
+    final search = ++_latestSearch;
+    state = state.copyWith(isLoadingData: true, errorMessage: () => null);
 
     String currentQuery = state.searchQuery;
     String currentTag = state.selectedTag;
@@ -310,9 +315,11 @@ class Browser extends _$Browser {
           tag: currentTag.isNotEmpty ? currentTag : null,
         );
       }
+      if (search != _latestSearch) return;
       state = state.copyWith(stations: results, isLoadingData: false);
     } catch (e) {
       debugPrint('Search error: $e');
+      if (search != _latestSearch) return;
       state = state.copyWith(
         errorMessage: () => 'Search failed. Please try again.',
         stations: [],
@@ -323,10 +330,12 @@ class Browser extends _$Browser {
 
   /// Clear all active search terms, tag filters, and restore initial popular stations.
   Future<void> clearFilters() async {
+    _latestSearch++;
     state = state.copyWith(
       searchQuery: '',
       selectedTag: '',
       isLoadingData: true,
+      errorMessage: () => null,
     );
     try {
       state = state.copyWith(
