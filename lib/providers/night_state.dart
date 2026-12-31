@@ -1,4 +1,5 @@
 import '../models/night_sound.dart';
+import '../models/saved_mix.dart';
 
 /// What is heard on the night screen.
 class NightState {
@@ -7,6 +8,9 @@ class NightState {
     this.isPaused = false,
     this.secondsLeft = 0,
     this.volumes = const {},
+    this.lastMix = const {},
+    this.mixes = const [],
+    this.timer = Duration.zero,
   });
 
   /// The sounds turned on.
@@ -21,6 +25,25 @@ class NightState {
   /// Volume of each sound that is not at full, from 0 to 1.
   final Map<NightSound, double> volumes;
 
+  /// The sounds that were last heard together, to bring them back at once.
+  final Set<NightSound> lastMix;
+
+  /// The mixes the user keeps.
+  final List<SavedMix> mixes;
+
+  /// The chosen time until everything stops, zero for never.
+  final Duration timer;
+
+  /// Whether what is turned on is [mix], volumes and timer included.
+  bool isPlayingMix(SavedMix mix) =>
+      timer == mix.timer &&
+      sounds.length == mix.volumes.length &&
+      mix.volumes.entries.every(
+        (entry) =>
+            sounds.contains(entry.key) &&
+            (volumeOf(entry.key) - entry.value).abs() < 0.01,
+      );
+
   double volumeOf(NightSound sound) => volumes[sound] ?? 1;
 
   bool get isSounding => sounds.isNotEmpty && !isPaused;
@@ -30,10 +53,16 @@ class NightState {
     bool? isPaused,
     int? secondsLeft,
     Map<NightSound, double>? volumes,
+    Set<NightSound>? lastMix,
+    List<SavedMix>? mixes,
+    Duration? timer,
   }) => NightState(
     sounds: sounds ?? this.sounds,
     isPaused: isPaused ?? this.isPaused,
     secondsLeft: secondsLeft ?? this.secondsLeft,
     volumes: volumes ?? this.volumes,
+    lastMix: lastMix ?? this.lastMix,
+    mixes: mixes ?? this.mixes,
+    timer: timer ?? this.timer,
   );
 }

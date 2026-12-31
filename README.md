@@ -24,7 +24,7 @@ A Flutter app for Android and iOS to discover and listen to live radio stations 
 *   Sleep timer (5 to 60 minutes) that fades the volume out.
 *   Recovery after network drops and stream failures.
 *   An illustrated design, by day in the light theme and by night in the dark one.
-*   Night screen to fall asleep to: rain, thunder, campfire, stream, wind, frogs, crickets and owls, combined at the volume you give each one. The landscape itself is the control, and the moon sets the timer. The radio stays silent while it is open.
+*   Night screen to fall asleep to: rain, thunder, campfire, stream, wind, frogs, crickets and owls, combined at the volume you give each one. The landscape itself is the control, and the moon sets the timer. Mixes can be saved, with their volumes, and named; the last one and the timer are remembered; sounds fade in and out. The radio stays silent while it is open.
 *   Frogs by day and crickets by night that sing while the radio plays and sleep while it does not.
 *   English and Spanish.
 

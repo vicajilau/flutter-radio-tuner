@@ -396,7 +396,8 @@ class Playback extends _$Playback {
 
   /// Silences the radio while something else sounds, keeping the station.
   Future<void> suspend() async {
-    _resumesAfterSuspension = _userWantsToPlay;
+    // It may still be due from a previous suspension.
+    _resumesAfterSuspension = _resumesAfterSuspension || _userWantsToPlay;
     _userWantsToPlay = false;
     _activePlayCount++; // Invalidate any running retry loops
     state = state.copyWith(

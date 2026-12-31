@@ -209,5 +209,20 @@
   "soundCrickets": "Crickets",
   "soundLevels": "Volume of each sound",
   "soundThunder": "Thunder",
-  "soundOwls": "Owls"
+  "soundOwls": "Owls",
+  "lastMix": "Same as last time",
+  "saveMix": "Save mix",
+  "mixNumber": "Mix {number}",
+  "mixOptions": "Mix options",
+  "renameMix": "Rename",
+  "replaceMix": "Save what is playing here",
+  "deleteMix": "Delete",
+  "save": "Save",
+  "@mixNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }

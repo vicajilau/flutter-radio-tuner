@@ -460,6 +460,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Owls'**
   String get soundOwls;
+
+  /// No description provided for @lastMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as last time'**
+  String get lastMix;
+
+  /// No description provided for @saveMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Save mix'**
+  String get saveMix;
+
+  /// No description provided for @mixNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix {number}'**
+  String mixNumber(int number);
+
+  /// No description provided for @mixOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix options'**
+  String get mixOptions;
+
+  /// No description provided for @renameMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameMix;
+
+  /// No description provided for @replaceMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Save what is playing here'**
+  String get replaceMix;
+
+  /// No description provided for @deleteMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteMix;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
 }
 
 class _AppLocalizationsDelegate

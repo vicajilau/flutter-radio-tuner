@@ -12,6 +12,7 @@ import '../widgets/night/night_layout.dart';
 import '../widgets/night/night_mixer_sheet.dart';
 import '../widgets/night/night_storm.dart';
 import '../widgets/night/night_weather.dart';
+import '../widgets/night/saved_mixes.dart';
 import '../widgets/player/sleep_timer_sheet.dart';
 
 /// Opens the night screen, with the radio silent for as long as it is open.
@@ -271,7 +272,9 @@ class _NightScreenState extends ConsumerState<NightScreen>
                               ),
                             ),
                           ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
+                        const SavedMixes(),
+                        const SizedBox(height: 8),
                       ],
                     ),
                   ),
