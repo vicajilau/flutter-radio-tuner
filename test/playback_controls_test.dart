@@ -55,4 +55,17 @@ void main() {
     // The next playback starts at the volume it had.
     expect(audio.players.last.volume, 1.0);
   });
+
+  test('leaves the loudness to the volume of the device', () async {
+    final (:container, :audio, connectivity: _) = await startPlayback();
+
+    container.read(volumeProvider.notifier).set(0.4);
+    await container
+        .read(playbackProvider.notifier)
+        .playStation(testStation, forceReload: true);
+    await settle();
+
+    // Lowering the player too would apply it twice.
+    expect(audio.players.last.volume, 1.0);
+  });
 }
