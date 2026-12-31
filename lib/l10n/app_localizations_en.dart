@@ -141,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streamWorldsMusic => 'Stream the world\'s music';
 
   @override
-  String get appTitle => 'Radio Tuner';
+  String get appTitle => 'Las Fuesas';
 
   @override
   String get noInternet => 'No internet connection';

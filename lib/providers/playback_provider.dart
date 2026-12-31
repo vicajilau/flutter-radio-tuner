@@ -403,7 +403,7 @@ class Playback extends _$Playback {
               id: station.stationuuid,
               album: station.country.isNotEmpty
                   ? station.country
-                  : 'Radio Tuner',
+                  : 'Las Fuesas',
               title: station.name,
               artUri: station.favicon.isNotEmpty
                   ? Uri.tryParse(station.favicon)

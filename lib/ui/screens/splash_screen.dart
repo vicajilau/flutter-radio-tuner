@@ -186,7 +186,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     child: Column(
                       children: [
                         Text(
-                          'LABHOUSE FM',
+                          'LAS FUESAS',
                           style: Theme.of(context).textTheme.displayLarge
                               ?.copyWith(
                                 fontSize: 26,

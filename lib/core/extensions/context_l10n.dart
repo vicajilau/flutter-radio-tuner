@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_radio_tuner/l10n/app_localizations.dart';
+import 'package:las_fuesas/l10n/app_localizations.dart';
 
 /// Shortcut extension on BuildContext to get AppLocalizations easily.
 extension LocalizedBuildContext on BuildContext {

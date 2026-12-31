@@ -19,8 +19,8 @@ class AudioInitializer {
     // Configure just_audio_background
     try {
       await JustAudioBackground.init(
-        androidNotificationChannelId: 'com.vicajilau.radio_tuner.channel.audio',
-        androidNotificationChannelName: 'Radio Tuner Playback',
+        androidNotificationChannelId: 'com.vicajilau.lasfuesas.channel.audio',
+        androidNotificationChannelName: 'Las Fuesas',
         androidNotificationOngoing: true,
       );
     } catch (e) {
