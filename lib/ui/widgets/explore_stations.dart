@@ -33,14 +33,17 @@ class ExploreSectionTitle extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  hasFilter
-                      ? context.l10n.searchResults
-                      : context.l10n.recommendedStations,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.textPrimary,
+                // Wraps instead of overflowing with long titles or large text.
+                Expanded(
+                  child: Text(
+                    hasFilter
+                        ? context.l10n.searchResults
+                        : context.l10n.recommendedStations,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: context.colors.textPrimary,
+                    ),
                   ),
                 ),
                 if (hasFilter)
