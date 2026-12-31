@@ -75,11 +75,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
                         child: Row(
                           children: [
-                            Image.asset(
-                              'assets/icon/app_icon_transparent.png',
-                              width: 40,
-                              height: 40,
-                              fit: BoxFit.contain,
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.asset(
+                                'assets/icon/app_icon.png',
+                                width: 40,
+                                height: 40,
+                                cacheWidth:
+                                    (40 *
+                                            MediaQuery.devicePixelRatioOf(
+                                              context,
+                                            ))
+                                        .round(),
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(

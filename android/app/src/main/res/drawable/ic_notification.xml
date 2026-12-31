@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon of the playback notification: a radio tower. Android only
+     uses its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,6.5a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z" />
+    <path
+        android:pathData="M12,10L7,22M12,10L17,22M9,17.5L15,17.5M10,15L15.6,19.5M14,15L8.4,19.5"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M7.8,5.3a4.5,4.5 0,0 0,0 6.4M16.2,5.3a4.5,4.5 0,0 1,0 6.4M5,2.6a8.4,8.4 0,0 0,0 11.8M19,2.6a8.4,8.4 0,0 1,0 11.8"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

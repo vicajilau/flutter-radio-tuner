@@ -112,7 +112,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bufferingStream => 'Búfer de transmisión...';
 
   @override
-  String get resolvingNodes => 'Resolviendo nodos de radio...';
+  String get resolvingNodes => 'Sintonizando...';
 
   @override
   String get connectionError => 'Error de conexión';
@@ -144,9 +144,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reset => 'Restablecer';
-
-  @override
-  String get appTagline => 'SINTONIZADOR DE RADIO PREMIUM';
 
   @override
   String get appTitle => 'Las Fuesas';
