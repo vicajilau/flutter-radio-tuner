@@ -45,7 +45,7 @@ class GenreSelector extends ConsumerWidget {
                 child: SurfaceCard(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   borderRadius: BorderRadius.circular(14),
-                  color: isSelected ? colors.primaryStart : colors.surface,
+                  color: isSelected ? colors.primary : colors.surface,
                   child: Center(
                     widthFactor: 1,
                     child: Text(

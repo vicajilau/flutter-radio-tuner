@@ -47,7 +47,7 @@ class FavoriteCard extends ConsumerWidget {
                         ? BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: context.colors.primaryStart,
+                              color: context.colors.primary,
                               width: 3,
                             ),
                           )
