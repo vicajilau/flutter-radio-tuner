@@ -167,4 +167,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchWorldwide => 'Buscar en todo el mundo';
+
+  @override
+  String get addToFavorites => 'Añadir a favoritas';
+
+  @override
+  String get removeFromFavorites => 'Quitar de favoritas';
+
+  @override
+  String get removeFromRecent => 'Quitar de recientes';
 }

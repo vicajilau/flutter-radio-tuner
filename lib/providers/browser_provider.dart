@@ -280,6 +280,20 @@ class Browser extends _$Browser {
     }
   }
 
+  /// Takes one station out of the recently played ones.
+  Future<void> removeFromHistory(Station station) async {
+    final history = [
+      for (final s in state.historyStations)
+        if (s.stationuuid != station.stationuuid) s,
+    ];
+    state = state.copyWith(historyStations: history);
+    try {
+      await _repository.saveHistory(history);
+    } catch (e) {
+      debugPrint('Error saving history: $e');
+    }
+  }
+
   /// Reloads fresh data from the network (bypassing caches), but preserves current playback.
   Future<void> refreshData() async {
     state = state.copyWith(isLoadingData: true);

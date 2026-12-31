@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,9 +7,10 @@ import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
 import 'surface_card.dart';
 import 'playback_badge.dart';
+import 'recent_station_sheet.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
-/// Features a leading logo and the station name, and handles tap to resume playback.
+/// Tapping it resumes playback; holding it shows what else can be done.
 class HistoryTile extends ConsumerWidget {
   final Station station;
 
@@ -27,6 +29,7 @@ class HistoryTile extends ConsumerWidget {
       padding: const EdgeInsets.only(right: 8.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
+        onLongPress: () => _showOptions(context),
         child: SurfaceCard(
           padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
           borderRadius: BorderRadius.circular(14),
@@ -83,6 +86,15 @@ class HistoryTile extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showOptions(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => RecentStationSheet(station: station),
     );
   }
 }

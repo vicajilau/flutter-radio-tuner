@@ -86,6 +86,13 @@ class MockStationRepository implements StationRepository {
   }
 
   @override
+  Future<void> saveHistory(List<Station> stations) async {
+    history
+      ..clear()
+      ..addAll(stations);
+  }
+
+  @override
   Future<void> addHistory(Station station) async {
     history.removeWhere((s) => s.stationuuid == station.stationuuid);
     history.insert(0, station);

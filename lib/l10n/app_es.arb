@@ -74,5 +74,8 @@
   "wholeWorld": "Todo el mundo",
   "searchCountry": "Buscar país",
   "countriesUnavailable": "No se ha podido cargar la lista de países",
-  "searchWorldwide": "Buscar en todo el mundo"
+  "searchWorldwide": "Buscar en todo el mundo",
+  "addToFavorites": "Añadir a favoritas",
+  "removeFromFavorites": "Quitar de favoritas",
+  "removeFromRecent": "Quitar de recientes"
 }

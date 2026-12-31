@@ -24,6 +24,7 @@ abstract class StationRepository {
   Future<void> saveFavorites(List<Station> stations);
   Future<List<Station>> getHistory();
   Future<void> addHistory(Station station);
+  Future<void> saveHistory(List<Station> stations);
   Future<List<Station>> getCachedPopularStations();
   Future<List<String>> getCachedPopularTags();
 }
@@ -115,6 +116,11 @@ class StationRepositoryImpl implements StationRepository {
   @override
   Future<void> addHistory(Station station) async {
     await _historyService.addHistory(station);
+  }
+
+  @override
+  Future<void> saveHistory(List<Station> stations) async {
+    await _historyService.saveHistory(stations);
   }
 
   @override
