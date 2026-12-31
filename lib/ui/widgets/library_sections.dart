@@ -30,6 +30,7 @@ class LibrarySections extends ConsumerWidget {
             height: MediaQuery.textScalerOf(context).scale(13) * 1.5 + 26,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               itemCount: history.length,

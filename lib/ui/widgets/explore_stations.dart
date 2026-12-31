@@ -161,11 +161,11 @@ class ExploreStationsList extends ConsumerWidget {
       );
     } else {
       return SliverPadding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           20,
           0,
           20,
-          100,
+          100 + MediaQuery.paddingOf(context).bottom,
         ), // Extra space for mini player
         sliver: SliverList(
           delegate: SliverChildBuilderDelegate((context, index) {

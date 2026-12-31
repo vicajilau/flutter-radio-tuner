@@ -8,13 +8,16 @@ class AmbientGlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Light backgrounds wash the colors out.
+    final strength = Theme.of(context).brightness == Brightness.dark ? 1 : 1.3;
+
     Widget glow(Alignment center, Color color, double alpha) => DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           center: center,
           radius: 0.9,
           colors: [
-            color.withValues(alpha: alpha),
+            color.withValues(alpha: alpha * strength),
             color.withValues(alpha: 0),
           ],
         ),
@@ -25,9 +28,9 @@ class AmbientGlow extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          glow(const Alignment(-1.2, -1), context.colors.primaryStart, 0.28),
-          glow(const Alignment(1.3, -0.1), context.colors.primaryEnd, 0.2),
-          glow(const Alignment(-1, 0.9), context.colors.primaryStart, 0.16),
+          glow(const Alignment(-1.2, -1), context.colors.primaryStart, 0.36),
+          glow(const Alignment(1.3, -0.1), context.colors.primaryEnd, 0.28),
+          glow(const Alignment(-1, 0.9), context.colors.primaryStart, 0.24),
         ],
       ),
     );

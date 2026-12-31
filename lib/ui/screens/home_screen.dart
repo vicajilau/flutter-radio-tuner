@@ -55,6 +55,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             // Main Layout
             SafeArea(
+              // The list runs under the navigation bar, so that it can be seen
+              // through the mini player instead of ending in a hard line.
+              bottom: false,
               child: RefreshIndicator(
                 onRefresh: () async {
                   await ref.read(browserProvider.notifier).refreshData();
@@ -203,8 +206,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Expanded(
                                     child: Text(
                                       error.message(context.l10n),
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: context.colors.textPrimary,
                                         fontSize: 13,
                                       ),
                                     ),

@@ -37,6 +37,7 @@ class _FavoritesDeckState extends ConsumerState<FavoritesDeck> {
           height: MediaQuery.textScalerOf(context).scale(12) * 1.5 + 114,
           child: ReorderableListView.builder(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: favorites.length,
