@@ -17,7 +17,6 @@ class FavoriteCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    debugPrint("Building FavoriteCard");
     final bool isCurrent = ref.watch(
       playbackProvider.select(
         (p) => p.currentStation?.stationuuid == station.stationuuid,

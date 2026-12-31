@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/favorites_provider.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
@@ -11,10 +10,6 @@ import 'support/fake_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
-  });
 
   group('Station Model Tests', () {
     test('Should parse Station from JSON correctly', () {

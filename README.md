@@ -42,7 +42,7 @@ On boot the app asks `https://all.api.radio-browser.info/json/servers` for the a
 | [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Detecting network loss and recovery |
 | [hive_ce](https://pub.dev/packages/hive_ce) | Favorites, history and API cache |
 | [material_ui](https://pub.dev/packages/material_ui) | Material widgets |
-| [google_fonts](https://pub.dev/packages/google_fonts) | Outfit and Inter typefaces |
+| [google_fonts](https://pub.dev/packages/google_fonts) | Fredoka and Nunito typefaces |
 | [shimmer](https://pub.dev/packages/shimmer) | Loading placeholders |
 | [url_launcher](https://pub.dev/packages/url_launcher) | Opening a station's website |
 
@@ -59,17 +59,21 @@ lib/
 ├── main.dart           # Initialization and app entry point
 ├── core/
 │   ├── di/             # Riverpod providers for services and repositories
-│   ├── extensions/     # BuildContext helpers
 │   ├── repositories/   # Station repository (API and local data)
 │   ├── services/       # API, audio setup, storage and reconnect policy
-│   └── theme/          # Colors and typography
+│   └── theme/          # Colors, typography and the illustration
 ├── l10n/               # Translations (ARB files and generated code)
 ├── models/             # Station model
 ├── providers/          # Playback, browsing and favorites state
 └── ui/
-    ├── extensions/     # Translated error messages
+    ├── extensions/     # Translations of errors, countries and BuildContext
     ├── screens/        # Splash, home and player
-    └── widgets/        # Reusable widgets
+    └── widgets/
+        ├── common/     # Shared by several screens
+        ├── home/       # Search, filters, station list and mini player
+        ├── library/    # Favorites and recently played
+        ├── player/     # Parts of the full screen player
+        └── splash/     # Loading screen
 ```
 
 ---

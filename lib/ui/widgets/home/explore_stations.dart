@@ -18,7 +18,6 @@ class ExploreSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint("Building ExploreSectionTitle");
     return SliverToBoxAdapter(
       child: Consumer(
         builder: (context, ref, child) {

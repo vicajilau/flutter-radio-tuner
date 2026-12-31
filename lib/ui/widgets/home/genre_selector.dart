@@ -13,7 +13,6 @@ class GenreSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    debugPrint("Building GenreSelector");
     final tags = ref.watch(browserProvider.select((p) => p.tags));
     final selectedTag = ref.watch(browserProvider.select((p) => p.selectedTag));
 

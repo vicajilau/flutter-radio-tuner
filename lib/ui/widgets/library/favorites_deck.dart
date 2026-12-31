@@ -22,7 +22,6 @@ class _FavoritesDeckState extends ConsumerState<FavoritesDeck> {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint("Building FavoritesDeck");
     final favorites = ref.watch(favoritesProvider.select((s) => s.favorites));
 
     if (favorites.isEmpty) {
