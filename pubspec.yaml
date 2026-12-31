@@ -90,8 +90,11 @@ flutter:
   assets:
     - assets/cricket_rest.png
     - assets/cricket_sing.png
+    - assets/cricket_sleep.png
     - assets/frog_jump.png
+    - assets/frog_sing.png
     - assets/frog_sit.png
+    - assets/frog_sleep.png
     - assets/landscape.jpg
     - assets/landscape_night.jpg
     - assets/splash.jpg

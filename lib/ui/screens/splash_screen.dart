@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/illustration.dart';
 import '../../providers/browser_provider.dart';
-import '../widgets/splash/crickets.dart';
+import '../widgets/common/glowing_cricket.dart';
+import '../widgets/home/header_animals.dart';
 import '../widgets/splash/frogs.dart';
 import '../widgets/splash/loading_pill.dart';
 import '../widgets/splash/splash_scene.dart';
@@ -83,8 +84,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     for (final animal in const [
       Frogs.sitting,
       Frogs.jumping,
-      Crickets.resting,
-      Crickets.singing,
+      GlowingCricket.resting,
+      GlowingCricket.singing,
+      HeaderAnimals.sleepingFrog,
+      HeaderAnimals.singingFrog,
+      HeaderAnimals.sleepingCricket,
     ]) {
       precacheImage(AssetImage(animal), context);
     }

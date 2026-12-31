@@ -24,6 +24,7 @@ A Flutter app for Android and iOS to discover and listen to live radio stations 
 *   Sleep timer (5 to 60 minutes) that fades the volume out.
 *   Recovery after network drops and stream failures.
 *   An illustrated design, by day in the light theme and by night in the dark one.
+*   Frogs by day and crickets by night that sing while the radio plays and sleep while it does not.
 *   English and Spanish.
 
 ### Data Fetching

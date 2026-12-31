@@ -17,7 +17,7 @@ class Landscape extends StatelessWidget {
   final bool fadeOut;
 
   /// How the header of the home screen frames the illustration.
-  static const headerAlignment = Alignment(0, 0.36);
+  static const headerAlignment = Alignment(0, 0.75);
 
   static double headerHeight(BuildContext context) =>
       MediaQuery.paddingOf(context).top + 110;
@@ -42,7 +42,7 @@ class Landscape extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: const [0.6, 1],
+                stops: const [0.78, 1],
                 colors: [background.withValues(alpha: 0), background],
               ),
             ),
