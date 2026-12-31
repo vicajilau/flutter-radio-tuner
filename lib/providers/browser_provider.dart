@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/di/di_providers.dart';
 import '../models/station_model.dart';
 import '../core/repositories/station_repository.dart';
+import 'history_revision_provider.dart';
 
 part 'browser_provider.g.dart';
 
@@ -122,6 +123,8 @@ class Browser extends _$Browser {
   BrowserState build() {
     // Resolve the station repository singleton via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
+
+    ref.listen(historyRevisionProvider, (_, _) => loadHistory());
 
     // Defer initial data load so it runs after the provider is fully built
     Future.microtask(() {
