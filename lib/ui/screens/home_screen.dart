@@ -106,7 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               top: 0,
               left: 0,
               right: 0,
-              height: MediaQuery.paddingOf(context).top + 24,
+              height: StatusBarScrim.height(context),
               child: const StatusBarScrim(),
             ),
 

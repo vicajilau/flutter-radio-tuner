@@ -5,6 +5,7 @@ import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/ui/screens/home_screen.dart';
 import 'package:las_fuesas/ui/screens/splash_screen.dart';
+import 'package:las_fuesas/ui/widgets/home/status_bar_scrim.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_repository.dart';
@@ -45,6 +46,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(picture('splash'), findsOneWidget);
     expect(picture('landscape'), findsNWidgets(2));
+    // The shade of the status bar comes along, so it does not pop in later.
+    expect(find.byType(StatusBarScrim), findsNWidgets(2));
 
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
