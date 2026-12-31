@@ -31,10 +31,10 @@ class NowPlayingTitles extends StatelessWidget {
         Text(
           song.isEmpty ? station.name.trim() : song,
           textAlign: TextAlign.center,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontSize: 28,
+            fontSize: 22,
             fontWeight: FontWeight.bold,
             color: context.colors.textPrimary,
           ),

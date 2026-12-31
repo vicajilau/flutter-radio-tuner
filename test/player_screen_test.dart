@@ -32,8 +32,12 @@ class _FakePlayback extends Playback {
 }
 
 void main() {
-  Future<void> show(WidgetTester tester, {String? track}) async {
-    tester.view.physicalSize = const Size(320, 640);
+  Future<void> show(
+    WidgetTester tester, {
+    String? track,
+    Size size = const Size(320, 640),
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -82,5 +86,20 @@ void main() {
     expect(find.text('Pulse 102.7 FM (The Hits)'), findsOneWidget);
     expect(find.text('España'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps the controls on screen with a long title', (tester) async {
+    // A tall phone, without what the status and navigation bars take.
+    await show(
+      tester,
+      size: const Size(393, 790),
+      track: 'A very long title that does not fit on a single line at all',
+    );
+
+    final button = find.ancestor(
+      of: find.byIcon(Icons.play_arrow),
+      matching: find.byType(Container),
+    );
+    expect(tester.getBottomLeft(button.first).dy, lessThanOrEqualTo(790));
   });
 }

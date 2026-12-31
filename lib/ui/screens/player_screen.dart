@@ -44,11 +44,11 @@ class PlayerScreen extends ConsumerWidget {
       (s) => s.stationuuid == station.stationuuid,
     );
 
-    // As large as the width allows, leaving room for the controls below.
+    // Bounded by both sides, so that the controls below stay on screen.
     final screen = MediaQuery.sizeOf(context);
     final artworkSize = math.min(
-      math.min(screen.width - 96, screen.height * 0.36),
-      320.0,
+      math.min(screen.width * 0.56, screen.height * 0.26),
+      240.0,
     );
 
     return AppAnnotatedRegion(
@@ -226,7 +226,7 @@ class PlayerScreen extends ConsumerWidget {
                               ),
                             ),
 
-                            const SizedBox(height: 28),
+                            const SizedBox(height: 24),
 
                             Padding(
                               padding: const EdgeInsets.symmetric(
@@ -376,7 +376,7 @@ class PlayerScreen extends ConsumerWidget {
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 20.0,
-                                vertical: 24.0,
+                                vertical: 8.0,
                               ),
                               child: Row(
                                 mainAxisAlignment:
@@ -560,7 +560,7 @@ class PlayerScreen extends ConsumerWidget {
                               ),
                             ),
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 16),
                           ],
                         ),
                       ),
