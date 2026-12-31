@@ -293,6 +293,24 @@ abstract class AppLocalizations {
   /// **'Connection Error'**
   String get connectionError;
 
+  /// Initial station data could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load initial radio data. Please check your connection.'**
+  String get loadFailed;
+
+  /// Station search request failed
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed. Please try again.'**
+  String get searchFailed;
+
+  /// Refresh failed and cached data is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh. Showing cached data.'**
+  String get refreshFailed;
+
   /// General empty state message when list is empty
   ///
   /// In en, this message translates to:

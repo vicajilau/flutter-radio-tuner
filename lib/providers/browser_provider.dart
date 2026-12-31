@@ -28,6 +28,18 @@ part 'browser_provider.g.dart';
 /// from triggering rebuilds of the active audio player screen or player controls.
 /// ============================================================================
 
+/// Failures the browser can report. The UI provides the translated message.
+enum BrowserError {
+  /// The initial station data could not be loaded.
+  loadFailed,
+
+  /// The search request failed.
+  searchFailed,
+
+  /// Fresh data could not be fetched, so the cached one is still shown.
+  refreshFailed,
+}
+
 /// Immutable state containing loaded list data and active search filters.
 class BrowserState {
   /// The current list of search results or recommended popular stations.
@@ -54,8 +66,8 @@ class BrowserState {
   /// The active text search query. Empty string if no text is queried.
   final String searchQuery;
 
-  /// Error message string in case the API search or tag listing fails.
-  final String? errorMessage;
+  /// Failure of the last load, search or refresh. Null if it succeeded.
+  final BrowserError? error;
 
   BrowserState({
     this.stations = const [],
@@ -66,12 +78,12 @@ class BrowserState {
     this.isLoadingData = false,
     this.selectedTag = '',
     this.searchQuery = '',
-    this.errorMessage,
+    this.error,
   });
 
   /// Create a copy of the state with modified fields.
-  /// Nullable [errorMessage] utilizes a generator function `Value? Function()?`
-  /// to support explicitly resetting the error message back to null.
+  /// Nullable [error] utilizes a generator function `Value? Function()?`
+  /// to support explicitly resetting the error back to null.
   BrowserState copyWith({
     List<Station>? stations,
     List<Station>? popularStations,
@@ -81,7 +93,7 @@ class BrowserState {
     bool? isLoadingData,
     String? selectedTag,
     String? searchQuery,
-    String? Function()? errorMessage,
+    BrowserError? Function()? error,
   }) {
     return BrowserState(
       stations: stations ?? this.stations,
@@ -92,7 +104,7 @@ class BrowserState {
       isLoadingData: isLoadingData ?? this.isLoadingData,
       selectedTag: selectedTag ?? this.selectedTag,
       searchQuery: searchQuery ?? this.searchQuery,
-      errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+      error: error != null ? error() : this.error,
     );
   }
 }
@@ -192,14 +204,14 @@ class Browser extends _$Browser {
         stations: List.from(popular),
         isInitialized: true,
         isLoadingData: false,
-        errorMessage: () => null, // Clear any previous error
+        error: () => null, // Clear any previous error
       );
     } catch (e) {
       debugPrint('Initialization error: $e');
       // If we don't even have cached data, show error
       if (state.popularStations.isEmpty) {
         state = state.copyWith(
-          errorMessage: () => 'Failed to load initial radio data. Please check your connection.',
+          error: () => BrowserError.loadFailed,
           stations: [],
           isLoadingData: false,
         );
@@ -269,13 +281,13 @@ class Browser extends _$Browser {
         stations: List.from(popular),
         isInitialized: true,
         isLoadingData: false,
-        errorMessage: () => null,
+        error: () => null,
       );
     } catch (e) {
       debugPrint('Error refreshing data from network: $e');
       state = state.copyWith(
         isLoadingData: false,
-        errorMessage: () => 'Failed to refresh. Showing cached data.',
+        error: () => BrowserError.refreshFailed,
       );
     }
   }
@@ -286,7 +298,7 @@ class Browser extends _$Browser {
   /// If filters are completely empty, falls back to the popular stations list.
   Future<void> search({String? query, String? tag}) async {
     final search = ++_latestSearch;
-    state = state.copyWith(isLoadingData: true, errorMessage: () => null);
+    state = state.copyWith(isLoadingData: true, error: () => null);
 
     String currentQuery = state.searchQuery;
     String currentTag = state.selectedTag;
@@ -321,7 +333,7 @@ class Browser extends _$Browser {
       debugPrint('Search error: $e');
       if (search != _latestSearch) return;
       state = state.copyWith(
-        errorMessage: () => 'Search failed. Please try again.',
+        error: () => BrowserError.searchFailed,
         stations: [],
         isLoadingData: false,
       );
@@ -335,7 +347,7 @@ class Browser extends _$Browser {
       searchQuery: '',
       selectedTag: '',
       isLoadingData: true,
-      errorMessage: () => null,
+      error: () => null,
     );
     try {
       state = state.copyWith(

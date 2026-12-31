@@ -152,6 +152,18 @@
   "@connectionError": {
     "description": "Error message when radio server is offline"
   },
+  "loadFailed": "Failed to load initial radio data. Please check your connection.",
+  "@loadFailed": {
+    "description": "Initial station data could not be loaded"
+  },
+  "searchFailed": "Search failed. Please try again.",
+  "@searchFailed": {
+    "description": "Station search request failed"
+  },
+  "refreshFailed": "Failed to refresh. Showing cached data.",
+  "@refreshFailed": {
+    "description": "Refresh failed and cached data is shown"
+  },
   "noStationsFound": "No Stations Found",
   "@noStationsFound": {
     "description": "General empty state message when list is empty"

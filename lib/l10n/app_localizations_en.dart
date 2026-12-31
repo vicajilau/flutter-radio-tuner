@@ -119,6 +119,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionError => 'Connection Error';
 
   @override
+  String get loadFailed =>
+      'Failed to load initial radio data. Please check your connection.';
+
+  @override
+  String get searchFailed => 'Search failed. Please try again.';
+
+  @override
+  String get refreshFailed => 'Failed to refresh. Showing cached data.';
+
+  @override
   String get noStationsFound => 'No Stations Found';
 
   @override

@@ -121,6 +121,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectionError => 'Error de conexión';
 
   @override
+  String get loadFailed =>
+      'No se han podido cargar las radios. Comprueba tu conexión.';
+
+  @override
+  String get searchFailed => 'La búsqueda ha fallado. Inténtalo de nuevo.';
+
+  @override
+  String get refreshFailed =>
+      'No se ha podido actualizar. Se muestran los datos guardados.';
+
+  @override
   String get noStationsFound => 'No se encontraron emisoras';
 
   @override
