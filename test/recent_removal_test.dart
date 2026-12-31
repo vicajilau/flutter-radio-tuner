@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/station_model.dart';
@@ -19,9 +18,7 @@ void main() {
   Future<void> pumpLibrary(WidgetTester tester) async {
     repository = FakeRepository()
       ..history.addAll([_station('One'), _station('Two'), _station('Three')]);
-    final container = ProviderContainer(
-      overrides: [stationRepositoryProvider.overrideWithValue(repository)],
-    );
+    final container = ProviderContainer(overrides: dataOverrides(repository));
     addTearDown(container.dispose);
 
     await tester.pumpWidget(

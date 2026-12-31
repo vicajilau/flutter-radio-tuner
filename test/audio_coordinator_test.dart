@@ -2,7 +2,7 @@ import 'package:audio_service/audio_service.dart' as service;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
-import 'package:las_fuesas/core/services/radio_audio_handler.dart';
+import 'package:las_fuesas/core/services/audio_coordinator.dart';
 import 'package:las_fuesas/core/services/reconnect_policy.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
 
@@ -13,7 +13,7 @@ void main() {
 
   late FakeJustAudio audio;
   late ProviderContainer container;
-  late RadioAudioHandler handler;
+  late AudioCoordinator handler;
 
   PlaybackState state() => container.read(playbackProvider);
   // The state of audio_service is also called PlaybackState.
@@ -25,7 +25,7 @@ void main() {
     );
     container = playback.container;
     audio = playback.audio;
-    handler = container.read(radioAudioHandlerProvider);
+    handler = container.read(audioCoordinatorProvider);
   });
 
   test('tells the system what is playing', () {

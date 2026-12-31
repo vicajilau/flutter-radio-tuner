@@ -1,16 +1,23 @@
+import 'package:flutter_riverpod/misc.dart';
+import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/core/repositories/station_repository.dart';
+import 'package:las_fuesas/core/services/favorites_service.dart';
+import 'package:las_fuesas/core/services/history_service.dart';
 import 'package:las_fuesas/models/country.dart';
 import 'package:las_fuesas/models/station_model.dart';
 
-/// A repository kept in memory. Tests fill in the lists they need, and override
-/// the methods whose behaviour they care about.
-class FakeRepository implements StationRepository {
+import 'fake_settings.dart';
+
+/// The stations, favorites and history, kept in memory. Tests fill in the lists
+/// they need, and override the methods whose behaviour they care about.
+class FakeRepository
+    implements StationRepository, FavoritesService, HistoryService {
   var favorites = <Station>[];
   var history = <Station>[];
   var popular = <Station>[];
   var tags = <String>[];
   var countries = <Country>[];
-  Country? selectedCountry;
+  final settings = FakeSettings();
 
   @override
   Future<void> initialize() async {}
@@ -67,11 +74,16 @@ class FakeRepository implements StationRepository {
   @override
   Future<void> saveHistory(List<Station> stations) async =>
       history = List.of(stations);
-
-  @override
-  Country? getSelectedCountry() => selectedCountry;
-
-  @override
-  Future<void> saveSelectedCountry(Country? country) async =>
-      selectedCountry = country;
 }
+
+/// Puts [repository] in place of everything that is stored or downloaded. Leave
+/// [settings] out to override them apart.
+List<Override> dataOverrides(
+  FakeRepository repository, {
+  bool settings = true,
+}) => [
+  stationRepositoryProvider.overrideWithValue(repository),
+  favoritesServiceProvider.overrideWithValue(repository),
+  historyServiceProvider.overrideWithValue(repository),
+  if (settings) settingsServiceProvider.overrideWithValue(repository.settings),
+];

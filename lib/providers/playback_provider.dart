@@ -7,8 +7,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/services/audio_coordinator.dart';
 import '../core/services/network_status.dart';
-import '../core/services/radio_audio_handler.dart';
 import '../core/services/reconnector.dart';
 import '../core/services/sleep_timer.dart';
 import '../core/services/station_audio_source.dart';
@@ -43,12 +43,12 @@ part 'playback_provider.g.dart';
 
 /// Notifier managing system volume controls, sleep timer schedules, and audio playback streams.
 @Riverpod(keepAlive: true)
-class Playback extends _$Playback {
+class Playback extends _$Playback implements RadioControls {
   final AudioPlayer _player = AudioPlayer();
 
   final SleepTimer _sleepTimer = SleepTimer();
   final NetworkStatus _network = NetworkStatus();
-  late final RadioAudioHandler _audioHandler;
+  late final AudioCoordinator _audio;
   StreamSubscription<bool>? _connectivitySubscription;
   final List<StreamSubscription<Object?>> _playerSubscriptions = [];
 
@@ -57,7 +57,7 @@ class Playback extends _$Playback {
   bool get _userWantsToPlay => _isWanted;
   set _userWantsToPlay(bool value) {
     _isWanted = value;
-    _audioHandler.isWanted = value;
+    _audio.isWanted = value;
   }
 
   bool _isWanted = false;
@@ -84,7 +84,7 @@ class Playback extends _$Playback {
   @override
   PlaybackState build() {
     _reconnector = Reconnector(ref.watch(reconnectPolicyProvider));
-    _audioHandler = ref.watch(radioAudioHandlerProvider)..attach(_player);
+    _audio = ref.watch(audioCoordinatorProvider)..attach(_player, this);
 
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
     ref.onDispose(() {
@@ -95,7 +95,7 @@ class Playback extends _$Playback {
       _sleepTimer.cancel();
       _reconnector.dispose();
       _lifecycleListener?.dispose();
-      _audioHandler.detach();
+      _audio.detach();
       _player.dispose();
     });
 
@@ -300,7 +300,7 @@ class Playback extends _$Playback {
       final audioSession = await AudioSession.instance;
       await audioSession.setActive(true);
       debugPrint('Loading live radio stream: ${station.name}');
-      _audioHandler.show(stationMediaItem(station));
+      _audio.show(stationMediaItem(station));
       await _player.setAudioSource(stationAudioSource(station));
       if (_isStale(session)) return;
 
@@ -376,7 +376,7 @@ class Playback extends _$Playback {
     await _player.stop();
   }
 
-  /// Silences the radio while something else sounds, keeping the station.
+  @override
   Future<void> suspend() async {
     // It may still be due from a previous suspension.
     _resumesAfterSuspension = _resumesAfterSuspension || _userWantsToPlay;
@@ -390,10 +390,10 @@ class Playback extends _$Playback {
     await _player.stop();
   }
 
-  /// Leaves the radio silent when [resume] is called.
+  @override
   void stayQuiet() => _resumesAfterSuspension = false;
 
-  /// Plays again what [suspend] silenced, unless there is a reason not to.
+  @override
   Future<void> resume() async {
     final station = state.currentStation;
     if (!_resumesAfterSuspension || station == null) return;

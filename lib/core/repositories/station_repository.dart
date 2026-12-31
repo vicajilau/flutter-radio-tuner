@@ -1,13 +1,10 @@
 import '../../models/country.dart';
 import '../../models/station_model.dart';
 import '../services/api_service.dart';
-import '../services/favorites_service.dart';
-import '../services/history_service.dart';
-import '../services/settings_service.dart';
 
 /// Interface for the radio station repository.
 /// Defines the data access contract for fetching popular stations,
-/// tags and countries, and managing history, favorites and settings.
+/// searches, tags and countries.
 abstract class StationRepository {
   Future<void> initialize();
   Future<List<Station>> getPopularStations({bool forceRefresh});
@@ -18,34 +15,15 @@ abstract class StationRepository {
     String? countryCode,
   });
   Future<List<Country>> getCountries();
-  Future<List<Station>> getFavorites();
-  Future<void> addFavorite(Station station);
-  Future<void> removeFavorite(String stationuuid);
-  Future<void> saveFavorites(List<Station> stations);
-  Future<List<Station>> getHistory();
-  Future<void> addHistory(Station station);
-  Future<void> saveHistory(List<Station> stations);
   Future<List<Station>> getCachedPopularStations();
   Future<List<String>> getCachedPopularTags();
-  Country? getSelectedCountry();
-  Future<void> saveSelectedCountry(Country? country);
 }
 
-/// Concrete implementation of [StationRepository].
-/// Coordinates [ApiService], [FavoritesService], [HistoryService] and
-/// [SettingsService].
+/// [StationRepository] on top of [ApiService].
 class StationRepositoryImpl implements StationRepository {
-  StationRepositoryImpl(
-    this._apiService,
-    this._favoritesService,
-    this._historyService,
-    this._settingsService,
-  );
+  StationRepositoryImpl(this._apiService);
 
   final ApiService _apiService;
-  final FavoritesService _favoritesService;
-  final HistoryService _historyService;
-  final SettingsService _settingsService;
 
   @override
   Future<void> initialize() async {
@@ -87,41 +65,6 @@ class StationRepositoryImpl implements StationRepository {
   }
 
   @override
-  Future<List<Station>> getFavorites() async {
-    return _favoritesService.getFavorites();
-  }
-
-  @override
-  Future<void> addFavorite(Station station) async {
-    await _favoritesService.addFavorite(station);
-  }
-
-  @override
-  Future<void> removeFavorite(String stationuuid) async {
-    await _favoritesService.removeFavorite(stationuuid);
-  }
-
-  @override
-  Future<void> saveFavorites(List<Station> stations) async {
-    await _favoritesService.saveFavorites(stations);
-  }
-
-  @override
-  Future<List<Station>> getHistory() async {
-    return _historyService.getHistory();
-  }
-
-  @override
-  Future<void> addHistory(Station station) async {
-    await _historyService.addHistory(station);
-  }
-
-  @override
-  Future<void> saveHistory(List<Station> stations) async {
-    await _historyService.saveHistory(stations);
-  }
-
-  @override
   Future<List<Station>> getCachedPopularStations() async {
     return _apiService.getCachedTopStations(limit: 20);
   }
@@ -130,11 +73,4 @@ class StationRepositoryImpl implements StationRepository {
   Future<List<String>> getCachedPopularTags() async {
     return _apiService.getCachedTopTags(limit: 15);
   }
-
-  @override
-  Country? getSelectedCountry() => _settingsService.getSelectedCountry();
-
-  @override
-  Future<void> saveSelectedCountry(Country? country) =>
-      _settingsService.saveSelectedCountry(country);
 }

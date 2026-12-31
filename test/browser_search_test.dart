@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
 
@@ -37,9 +36,7 @@ void main() {
 
   setUp(() async {
     repository = _FakeRepository();
-    container = ProviderContainer(
-      overrides: [stationRepositoryProvider.overrideWithValue(repository)],
-    );
+    container = ProviderContainer(overrides: dataOverrides(repository));
     addTearDown(container.dispose);
     browser = container.read(browserProvider.notifier);
     await pumpEventQueue();

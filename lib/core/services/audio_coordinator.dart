@@ -3,6 +3,18 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 
+/// The radio, as whoever takes its place needs it.
+abstract interface class RadioControls {
+  /// Stops sounding, without forgetting what was on.
+  Future<void> suspend();
+
+  /// Leaves the radio silent when it gets its place back.
+  void stayQuiet();
+
+  /// Plays again what [suspend] stopped, unless there is a reason not to.
+  Future<void> resume();
+}
+
 /// What can borrow the controls of the system from the radio for a while.
 abstract interface class SystemControls {
   void onSystemPlay();
@@ -10,11 +22,14 @@ abstract interface class SystemControls {
   void onSystemStop();
 }
 
-/// What the system sees of the radio: the notification, the lock screen and the
-/// buttons of headphones. It tells them what the player is doing, and passes on
-/// to it what is asked there.
-class RadioAudioHandler extends BaseAudioHandler {
+/// Decides who sounds: the radio, or whoever borrows its place for a while.
+///
+/// It is also what the system sees of the app: the notification, the lock screen
+/// and the buttons of headphones. It tells them what is sounding, and passes on
+/// what is asked there.
+class AudioCoordinator extends BaseAudioHandler {
   AudioPlayer? _player;
+  RadioControls? _radio;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   bool _isWanted = false;
@@ -27,10 +42,11 @@ class RadioAudioHandler extends BaseAudioHandler {
     _broadcast();
   }
 
-  /// Follows [player], which is the one of the radio.
-  void attach(AudioPlayer player) {
+  /// Takes on the radio: [player] to follow, and [radio] to silence it.
+  void attach(AudioPlayer player, RadioControls radio) {
     detach();
     _player = player;
+    _radio = radio;
     _subscriptions
       ..add(player.playbackEventStream.listen((_) => _broadcast()))
       // Pausing and resuming do not always come with a playback event.
@@ -43,6 +59,7 @@ class RadioAudioHandler extends BaseAudioHandler {
     }
     _subscriptions.clear();
     _player = null;
+    _radio = null;
   }
 
   /// Describes what the radio is about to play.
@@ -51,15 +68,22 @@ class RadioAudioHandler extends BaseAudioHandler {
     if (_borrower == null) mediaItem.add(item);
   }
 
-  /// Gives the controls to [borrower], which is playing [item], or has nothing
-  /// to play if not [isActive].
-  void lend(
-    SystemControls borrower,
+  /// Silences the radio and gives its place to [borrower], until [giveBack].
+  Future<void> borrow(SystemControls borrower) async {
+    _borrower = borrower;
+    // Nothing to play until it reports otherwise.
+    playbackState.add(PlaybackState());
+    await _radio?.suspend();
+  }
+
+  /// Shows the system that the borrower is playing [item], or has nothing to
+  /// play if not [isActive].
+  void report(
     MediaItem item, {
     required bool isActive,
     required bool isPlaying,
   }) {
-    _borrower = borrower;
+    if (_borrower == null) return;
     if (mediaItem.value?.id != item.id) mediaItem.add(item);
     playbackState.add(
       PlaybackState(
@@ -76,13 +100,17 @@ class RadioAudioHandler extends BaseAudioHandler {
     );
   }
 
-  /// Takes the controls back for the radio.
-  void giveBack() {
+  /// Leaves the radio silent once it gets its place back.
+  void keepRadioQuiet() => _radio?.stayQuiet();
+
+  /// Returns the place to the radio.
+  Future<void> giveBack() async {
     if (_borrower == null) return;
     _borrower = null;
     final item = _radioItem;
     if (item != null) mediaItem.add(item);
     _broadcast();
+    await _radio?.resume();
   }
 
   void _broadcast() {

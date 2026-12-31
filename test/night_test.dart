@@ -10,6 +10,7 @@ import 'package:las_fuesas/providers/saved_mixes_provider.dart';
 
 import 'support/fake_platforms.dart';
 import 'support/fake_settings.dart';
+import 'support/fake_system_volume.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +26,7 @@ void main() {
   void save() => mixes().add(heard().heard, timer: heard().timer);
   PlaybackState radio() => container.read(playbackProvider);
   service.PlaybackState seen() =>
-      container.read(radioAudioHandlerProvider).playbackState.value;
+      container.read(audioCoordinatorProvider).playbackState.value;
 
   setUp(() async {
     settings = FakeSettings()..volumes['wind'] = 0.3;
@@ -55,6 +56,36 @@ void main() {
     expect(seen().playing, isTrue);
   });
 
+  test(
+    'shows the volume bar of the system, which it has no slider for',
+    () async {
+      final device = container.read(systemVolumeProvider) as FakeSystemVolume;
+      expect(device.isBarShown, isTrue);
+
+      await night().leave();
+
+      expect(device.isBarShown, isFalse);
+    },
+  );
+
+  test('leaves the radio quiet if the system stops the sounds', () async {
+    night().toggle(NightSound.rain);
+    await settle();
+    await container.read(audioCoordinatorProvider).stop();
+    await night().leave();
+    await settle();
+
+    expect(radio().isPlaying, isFalse);
+    expect(radio().currentStation, testStation);
+  });
+
+  test('keeps the buttons of headphones from the radio meanwhile', () async {
+    await container.read(audioCoordinatorProvider).play();
+    await settle();
+
+    expect(radio().isPlaying, isFalse);
+  });
+
   test('combines sounds, and shows them to the system', () async {
     night().toggle(NightSound.rain);
     night().toggle(NightSound.frogs);
@@ -75,7 +106,7 @@ void main() {
   test('pauses and resumes from the notification', () async {
     night().toggle(NightSound.rain);
     await settle();
-    final handler = container.read(radioAudioHandlerProvider);
+    final handler = container.read(audioCoordinatorProvider);
 
     await handler.pause();
     await settle();

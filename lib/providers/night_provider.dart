@@ -5,13 +5,12 @@ import 'package:audio_service/audio_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/services/audio_coordinator.dart';
 import '../core/services/night_player.dart';
-import '../core/services/radio_audio_handler.dart';
 import '../core/services/sleep_timer.dart';
 import '../models/night_sound.dart';
 import '../models/saved_mix.dart';
 import 'night_state.dart';
-import 'playback_provider.dart';
 
 export '../models/night_sound.dart';
 export '../models/saved_mix.dart';
@@ -69,12 +68,16 @@ class Night extends _$Night implements SystemControls {
   Future<void> enter({required String title}) async {
     _visit++;
     _title = title;
-    await ref.read(playbackProvider.notifier).suspend();
+    // Its volume is only changed with the buttons of the device, so the bar of
+    // the system has to show.
+    unawaited(ref.read(systemVolumeProvider).showBar(true));
+    await ref.read(audioCoordinatorProvider).borrow(this);
   }
 
   /// Lets the sounds fade away and brings the radio back.
   Future<void> leave() async {
     final visit = _visit;
+    unawaited(ref.read(systemVolumeProvider).showBar(false));
     _remember();
     state = state.copyWith(sounds: const {}, isPaused: false, secondsLeft: 0);
     // The volume is left as it is, not to get louder just before going.
@@ -84,8 +87,7 @@ class Night extends _$Night implements SystemControls {
     // The screen may have been opened again meanwhile.
     if (visit != _visit) return;
     _player.release();
-    ref.read(radioAudioHandlerProvider).giveBack();
-    await ref.read(playbackProvider.notifier).resume();
+    await ref.read(audioCoordinatorProvider).giveBack();
   }
 
   void toggle(NightSound sound) {
@@ -168,7 +170,7 @@ class Night extends _$Night implements SystemControls {
 
   @override
   void onSystemStop() {
-    ref.read(playbackProvider.notifier).stayQuiet();
+    ref.read(audioCoordinatorProvider).keepRadioQuiet();
     _silence();
     _report();
   }
@@ -204,7 +206,7 @@ class Night extends _$Night implements SystemControls {
           _player.fade = math.min(1, seconds / fadeSeconds);
         },
         onExpired: () {
-          ref.read(playbackProvider.notifier).stayQuiet();
+          ref.read(audioCoordinatorProvider).keepRadioQuiet();
           _silence();
           _report();
         },
@@ -227,9 +229,8 @@ class Night extends _$Night implements SystemControls {
   }
 
   void _report() => ref
-      .read(radioAudioHandlerProvider)
-      .lend(
-        this,
+      .read(audioCoordinatorProvider)
+      .report(
         MediaItem(id: 'night', title: _title, album: 'Las Fuesas'),
         isActive: state.sounds.isNotEmpty,
         isPlaying: state.isSounding,

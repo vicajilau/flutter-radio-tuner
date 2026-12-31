@@ -197,7 +197,7 @@ startPlayback({
 
   final container = ProviderContainer(
     overrides: [
-      stationRepositoryProvider.overrideWithValue(FakeRepository()),
+      ...dataOverrides(FakeRepository(), settings: false),
       reconnectPolicyProvider.overrideWithValue(policy),
       systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
       ...overrides,

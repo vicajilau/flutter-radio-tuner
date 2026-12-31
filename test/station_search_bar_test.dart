@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/station_model.dart';
@@ -33,7 +32,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [stationRepositoryProvider.overrideWithValue(repository)],
+        overrides: dataOverrides(repository),
         child: MaterialApp(
           theme: AppTheme.lightTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
