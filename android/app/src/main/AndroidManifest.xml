@@ -28,11 +28,38 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Only for the Flutter tool, which reads this file to know what to
+                 launch and cannot use an alias that may be disabled. Each build
+                 type removes it, so the launcher shows the aliases alone. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The icons of the launcher, one for each theme of the phone. Only one
+             is enabled at a time, see LauncherIcon. -->
+        <activity-alias
+            android:name=".NightIcon"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/launcher_icon"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".DayIcon"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/launcher_icon_day"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
