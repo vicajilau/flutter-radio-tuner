@@ -139,10 +139,15 @@ class Playback extends _$Playback {
   Timer? _sleepTimer;
   Timer? _countdownTimer;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  final List<StreamSubscription<Object?>> _playerSubscriptions = [];
 
   /// Track whether the user wants the radio to play.
   /// Used to distinguish between a network pause and a user pause/stop.
   bool _userWantsToPlay = false;
+
+  /// True while a pause requested by the connectivity listener is pending, so
+  /// that it is not mistaken for a pause made by the user.
+  bool _pausingForNetwork = false;
 
   /// Counter to track the active async play task, canceling any older retry loops.
   int _activePlayCount = 0;
@@ -158,6 +163,9 @@ class Playback extends _$Playback {
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
     ref.onDispose(() {
       _connectivitySubscription?.cancel();
+      for (final subscription in _playerSubscriptions) {
+        subscription.cancel();
+      }
       _sleepTimer?.cancel();
       _countdownTimer?.cancel();
       _player.dispose();
@@ -176,7 +184,18 @@ class Playback extends _$Playback {
 
   /// Bind listeners to the physical player streams (playback status and ICY metadata).
   void _initPlayerListeners() {
-    _player.playerStateStream.listen(
+    // The player can be paused or resumed from outside the app (notification,
+    // lock screen, incoming call, unplugged headphones), so the user intent has
+    // to follow it. The current value is skipped as it is not a change.
+    final playingSubscription = _player.playingStream.skip(1).listen((playing) {
+      if (!playing && _pausingForNetwork) {
+        _pausingForNetwork = false;
+        return;
+      }
+      _userWantsToPlay = playing;
+    });
+
+    final stateSubscription = _player.playerStateStream.listen(
       (playerState) {
         final isPlaying = playerState.playing;
         final isBuffering =
@@ -211,7 +230,7 @@ class Playback extends _$Playback {
     );
 
     // Listen to ICY Metadata changes to extract current song and artist titles dynamically
-    _player.icyMetadataStream.listen(
+    final metadataSubscription = _player.icyMetadataStream.listen(
       (icyMetadata) {
         final title = icyMetadata?.info?.title;
         debugPrint('Received ICY Metadata: $title');
@@ -221,6 +240,12 @@ class Playback extends _$Playback {
         debugPrint('ICY Metadata stream error: $e');
       },
     );
+
+    _playerSubscriptions.addAll([
+      playingSubscription,
+      stateSubscription,
+      metadataSubscription,
+    ]);
 
     _player.setVolume(state.volume);
   }
@@ -236,6 +261,8 @@ class Playback extends _$Playback {
           // If internet connection is lost, pause if we were trying to play
           if (_userWantsToPlay) {
             debugPrint('Internet connection lost. Pausing playback.');
+            // Pausing a paused player emits nothing to consume the flag.
+            _pausingForNetwork = _player.playing;
             await _player.pause();
             state = state.copyWith(
               isPlaying: false,
