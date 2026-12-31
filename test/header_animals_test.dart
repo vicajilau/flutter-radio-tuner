@@ -41,9 +41,11 @@ void main() {
     final playback = await _pump(tester, AppTheme.lightTheme);
 
     expect(_picture('frog_sleep'), findsNWidgets(2));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('z'), findsNWidgets(4));
     // The snoring ends on its own, so that the screen can rest.
     await tester.pumpAndSettle();
-    expect(find.text('z'), findsNWidgets(4));
+    expect(find.text('z'), findsNothing);
 
     playback.become(isPlaying: true);
     await tester.pump();
@@ -73,8 +75,71 @@ void main() {
     expect(find.byIcon(Icons.music_note_rounded), findsNWidgets(2));
 
     playback.become();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('z'), findsNWidgets(4));
+    await tester.pumpAndSettle();
+    expect(find.text('z'), findsNothing);
     expect(find.byIcon(Icons.music_note_rounded), findsNothing);
+  });
+
+  testWidgets('stops while the app is in the background', (tester) async {
+    final playback = await _pump(tester, AppTheme.lightTheme);
+    playback.become(isPlaying: true);
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue);
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    // One frame to draw them still, and nothing after it.
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  testWidgets('stops while scrolled out of sight', (tester) async {
+    final playback = _Playback();
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [playbackProvider.overrideWith(() => playback)],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              controller: scroll,
+              child: const Column(
+                children: [
+                  SizedBox(height: 110, child: HeaderAnimals()),
+                  SizedBox(height: 2000),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    playback.become(isPlaying: true);
+    await tester.pump();
+
+    scroll.jumpTo(500);
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+
+    scroll.jumpTo(0);
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue);
   });
 }

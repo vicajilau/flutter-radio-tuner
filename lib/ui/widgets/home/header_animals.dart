@@ -37,8 +37,8 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     (Offset(0.78, 0.9), true),
   ];
 
-  /// Times the "z" go up after falling asleep. Then everything stays still, so
-  /// that an app left open does not keep drawing.
+  /// Times the "z" go up after falling asleep. Then they are gone and
+  /// everything stays still, so that an app left open does not keep drawing.
   static const _snores = 3;
 
   /// Length of the song of a frog, as a fraction of a turn of the clock, the
@@ -53,9 +53,20 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   );
   _Mood _mood = _Mood.asleep;
 
+  // Nothing moves while nobody can see it.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onHide: () => _look(isAppShown: false),
+    onShow: () => _look(isAppShown: true),
+  );
+  ScrollPosition? _scroll;
+  double _headerHeight = 0;
+  bool _isAppShown = true;
+  bool _isScrolledAway = false;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle; // Starts listening.
     _mood = _moodOf(ref.read(playbackProvider));
     ref.listenManual(playbackProvider.select(_moodOf), (_, mood) {
       setState(() => _mood = mood);
@@ -66,11 +77,16 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _headerHeight = Landscape.headerHeight(context);
+    _scroll?.removeListener(_onScroll);
+    _scroll = Scrollable.maybeOf(context)?.position?..addListener(_onScroll);
     _animate();
   }
 
   @override
   void dispose() {
+    _scroll?.removeListener(_onScroll);
+    _lifecycle.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -80,12 +96,25 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     return state.isPlaying ? _Mood.playing : _Mood.asleep;
   }
 
+  /// The header is the first thing of the list, so it is out of sight once
+  /// that much has been scrolled.
+  void _onScroll() => _look(isScrolledAway: _scroll!.pixels >= _headerHeight);
+
+  void _look({bool? isAppShown, bool? isScrolledAway}) {
+    final wasSeen = _isAppShown && !_isScrolledAway;
+    _isAppShown = isAppShown ?? _isAppShown;
+    _isScrolledAway = isScrolledAway ?? _isScrolledAway;
+    // Only on a change, not to start over with every step of the scroll.
+    if ((_isAppShown && !_isScrolledAway) != wasSeen) _animate();
+  }
+
   void _animate() {
     _clock
       ..stop()
       ..value = 0;
     // Nothing moves on its own if the device asks for no animations.
     if (MediaQuery.disableAnimationsOf(context)) return;
+    if (!_isAppShown || _isScrolledAway) return;
 
     switch (_mood) {
       case _Mood.playing:
@@ -182,7 +211,8 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
           ),
         ),
       ),
-      if (isAsleep) ..._snoring(ground, width, side, phase),
+      if (isAsleep && _clock.isAnimating)
+        ..._snoring(ground, width, side, phase),
       if (isSinging)
         _note(
           ground: ground,
@@ -232,7 +262,8 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
           ),
         ),
       ),
-      if (isAsleep) ..._snoring(ground, width, side, phase),
+      if (isAsleep && _clock.isAnimating)
+        ..._snoring(ground, width, side, phase),
       if (isPlaying)
         _note(
           ground: ground,
