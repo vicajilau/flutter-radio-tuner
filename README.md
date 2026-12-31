@@ -1,5 +1,11 @@
 <p align="center">
-  <img src=".github/assets/app_icon.png" width="160" alt="Las Fuesas Logo" />
+  <img src=".github/assets/app_icon.png" width="140" alt="Las Fuesas logo" />
+</p>
+
+<h1 align="center">Las Fuesas</h1>
+
+<p align="center">
+  Radio stations from all over the world, and the sounds of a night in the countryside to fall asleep to.
 </p>
 
 <p align="center">
@@ -8,89 +14,50 @@
   </a>
 </p>
 
-# Las Fuesas - Flutter Radio Tuner
+<p align="center">
+  <img src=".github/assets/screenshots/home_day.jpg" width="24%" alt="Home screen by day, with a frog singing" />
+  <img src=".github/assets/screenshots/home_night.jpg" width="24%" alt="Home screen by night, with the crickets asleep" />
+  <img src=".github/assets/screenshots/player.jpg" width="24%" alt="Player screen" />
+  <img src=".github/assets/screenshots/night_sounds.jpg" width="24%" alt="Night screen with rain, campfire, frogs, crickets and owls" />
+</p>
 
-A Flutter app for Android and iOS to discover and listen to live radio stations from around the world, using the community-driven [Radio Browser](https://www.radio-browser.info) directory.
+A free app without ads, written in Flutter. It runs on Android; the iOS project is in place, but it has never been built or tried.
 
 ---
 
-## 📻 Features
+## 📻 Radio
 
-*   Popular stations, search by name, and filters by genre and country.
-*   Favorites with drag-and-drop reordering.
-*   Recently played stations. Hold one to remove it or to mark it as favorite.
-*   Background playback with notification and lock screen controls.
-*   Current song title, when the station sends it.
-*   Sleep timer (5 to 60 minutes) that fades the volume out.
-*   Recovery after network drops and stream failures.
-*   An illustrated design, by day in the light theme and by night in the dark one.
-*   Night screen to fall asleep to: rain, thunder, campfire, stream, wind, frogs, crickets and owls, combined at the volume you give each one. The landscape itself is the control, and the moon sets the timer. Mixes can be saved, with their volumes, and named; the last one and the timer are remembered; sounds fade in and out. The radio stays silent while it is open.
-*   Frogs by day and crickets by night that sing while the radio plays and sleep while it does not.
+*   Popular stations, search by name, and filters by genre and country, from the community-driven [Radio Browser](https://www.radio-browser.info) directory.
+*   Favorites you can drag into your order, and the stations played recently.
+*   Plays in the background, with controls in the notification and on the lock screen.
+*   Shows the current song, when the station sends it.
+*   A sleep timer that fades the volume out.
+*   Gets back on its own after the network drops or a stream fails.
+
+## 🌙 Night
+
+Tap the landscape at the top of the home screen.
+
+*   Rain, thunder, campfire, stream, wind, frogs, crickets and owls, in any combination.
+*   The landscape is the control: touch the fire, the river or the owls to turn their sound on and off.
+*   A volume for each sound.
+*   Save your mixes, with their volumes and timer, and name them if you like.
+*   The moon sets the timer, and everything fades out when it ends.
+*   The radio stays silent meanwhile, and comes back when you leave.
+
+## 🐸 And also
+
+*   Illustrated by day in the light theme and by night in the dark one.
+*   Frogs by day and crickets by night that sing while the radio plays, and sleep while it does not.
 *   English and Spanish.
 
-### Data Fetching
-On boot the app asks `https://all.api.radio-browser.info/json/servers` for the available mirrors and picks one at random, rotating to the next one if a request fails. If the list cannot be fetched, it uses a built-in set of mirrors. Popular stations, genres and countries are cached on the device, so the last results show up right away, and an old copy is used when no mirror answers.
-
 ---
 
-## 📦 Main Dependencies
+## 🛠 Development
 
-| Package | Used for |
-| --- | --- |
-| [just_audio](https://pub.dev/packages/just_audio) | Streaming and playback state |
-| [audio_service](https://pub.dev/packages/audio_service) | Foreground service, notification and lock screen controls |
-| [audio_session](https://pub.dev/packages/audio_session) | Audio focus and interruptions |
-| [flutter_volume_controller](https://pub.dev/packages/flutter_volume_controller) | Keeping the volume slider in sync with the system volume |
-| [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) | State management and dependency injection |
-| [dio](https://pub.dev/packages/dio) | Requests to the Radio Browser API |
-| [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Detecting network loss and recovery |
-| [hive_ce](https://pub.dev/packages/hive_ce) | Favorites, history, settings and API cache |
-| [material_ui](https://pub.dev/packages/material_ui) | Material widgets |
-| [google_fonts](https://pub.dev/packages/google_fonts) | Fredoka and Nunito typefaces |
-| [shimmer](https://pub.dev/packages/shimmer) | Loading placeholders |
-| [url_launcher](https://pub.dev/packages/url_launcher) | Opening a station's website |
+You need the **Flutter SDK** (`>= 3.47.0`, [install it](https://docs.flutter.dev/get-started/install)) and the **Android SDK**; for iOS, **Xcode** and **CocoaPods**.
 
-`flutter_volume_controller` is temporarily overridden with a [fork](https://github.com/vicajilau/flutter_volume_controller) until [this fix](https://github.com/yosemiteyss/flutter_volume_controller/pull/107) is released.
-
----
-
-## 📂 Project Architecture
-
-The app follows the repository pattern, with services injected through Riverpod providers. Widgets talk to providers, providers to the station repository and the services, and only the services know about HTTP and storage. The radio and the night sounds never talk to each other: an audio coordinator decides who sounds, and what the system shows.
-
-```
-lib/
-├── main.dart           # Initialization and app entry point
-├── core/
-│   ├── di/             # Riverpod providers for services and repositories
-│   ├── repositories/   # Stations, tags and countries from the directory
-│   ├── services/       # API, mirrors and cache, storage, audio coordinator, night sounds, volume, network and timers
-│   └── theme/          # Colors, typography and the illustration
-├── l10n/               # Translations (ARB files and generated code)
-├── models/             # Station, country, night sounds, saved mixes and the JSON type
-├── providers/          # Playback, volume, night, browsing and favorites, with their states
-└── ui/
-    ├── extensions/     # Translations of errors, countries and BuildContext
-    ├── screens/        # Splash, home, player and night
-    └── widgets/
-        ├── common/     # Shared by several screens
-        ├── home/       # Search, filters, station list and mini player
-        ├── library/    # Favorites and recently played
-        ├── night/      # Scene, weather, creatures and mixes of the night screen
-        ├── player/     # Parts of the full screen player
-        └── splash/     # Loading screen
-```
-
----
-
-## 🚀 How to Run the Application
-
-### 📋 Prerequisites
-*   **Flutter SDK** (`>= 3.47.0`) - [Install Flutter](https://docs.flutter.dev/get-started/install)
-*   **Android Studio & SDK** for Android builds
-*   **Xcode** and **CocoaPods** for iOS builds
-
-### 📥 Run Commands
+### Run it
 
 ```bash
 git clone https://github.com/vicajilau/flutter-radio-tuner.git
@@ -119,7 +86,7 @@ dart run build_runner build
 flutter gen-l10n
 ```
 
-### 🔐 Signing Android Releases
+### Signing Android releases
 
 Release builds are signed with your own key. Without it they fall back to the debug keys, which stores reject.
 
@@ -141,9 +108,44 @@ Release builds are signed with your own key. Without it they fall back to the de
     flutter build appbundle
     ```
 
+### Architecture
+
+The app follows the repository pattern, with services injected through Riverpod providers. Widgets talk to providers, providers to the station repository and the services, and only the services know about HTTP and storage. The radio and the night sounds never talk to each other: an audio coordinator decides who sounds, and what the system shows.
+
+```
+lib/
+├── main.dart           # Initialization and app entry point
+├── core/
+│   ├── di/             # Riverpod providers for services and repositories
+│   ├── repositories/   # Stations, tags and countries from the directory
+│   ├── services/       # API, mirrors and cache, storage, audio coordinator, night sounds, volume, network and timers
+│   └── theme/          # Colors, typography and the illustration
+├── l10n/               # Translations (ARB files and generated code)
+├── models/             # Station, country, night sounds, saved mixes and the JSON type
+├── providers/          # Playback, volume, night, browsing and favorites, with their states
+└── ui/
+    ├── extensions/     # Translations of errors, countries and BuildContext
+    ├── screens/        # Splash, home, player and night
+    └── widgets/
+        ├── common/     # Shared by several screens
+        ├── home/       # Search, filters, station list and mini player
+        ├── library/    # Favorites and recently played
+        ├── night/      # Scene, weather, creatures and mixes of the night screen
+        ├── player/     # Parts of the full screen player
+        └── splash/     # Loading screen
+```
+
+### Stations data
+
+The app asks `https://all.api.radio-browser.info/json/servers` for the available mirrors and picks one at random, moving to the next one if a request fails. If the list cannot be fetched, it uses a built-in set. Popular stations, genres and countries are cached on the device, so the last results show up right away, and an old copy is used when no mirror answers.
+
+### Dependency override
+
+`flutter_volume_controller` is temporarily overridden with a [fork](https://github.com/vicajilau/flutter_volume_controller) until [this fix](https://github.com/yosemiteyss/flutter_volume_controller/pull/107) is released.
+
 ---
 
-## 🌙 Night Sounds
+## 🎧 Sound Credits
 
 The recordings are from [Freesound](https://freesound.org), all under [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/). They were looped and levelled for the app.
 
@@ -161,5 +163,3 @@ The recordings are from [Freesound](https://freesound.org), all under [Creative 
 ## 📄 License
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
-
-
