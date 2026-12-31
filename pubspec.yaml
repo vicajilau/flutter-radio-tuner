@@ -54,6 +54,14 @@ dependencies:
   material_ui: ^1.14.0
   intl: ^0.20.3
 
+# Temporary, until a release includes the built-in Kotlin fix:
+# https://github.com/yosemiteyss/flutter_volume_controller/pull/107
+dependency_overrides:
+  flutter_volume_controller:
+    git:
+      url: https://github.com/vicajilau/flutter_volume_controller.git
+      ref: 307af1a8e382a2096c0a592ac09a447429015180
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
