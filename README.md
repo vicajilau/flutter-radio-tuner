@@ -37,7 +37,7 @@ On boot the app asks `https://all.api.radio-browser.info/json/servers` for the a
 | Package | Used for |
 | --- | --- |
 | [just_audio](https://pub.dev/packages/just_audio) | Streaming and playback state |
-| [just_audio_background](https://pub.dev/packages/just_audio_background) | Foreground service, notification and lock screen controls |
+| [audio_service](https://pub.dev/packages/audio_service) | Foreground service, notification and lock screen controls |
 | [audio_session](https://pub.dev/packages/audio_session) | Audio focus and interruptions |
 | [flutter_volume_controller](https://pub.dev/packages/flutter_volume_controller) | Keeping the volume slider in sync with the system volume |
 | [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) | State management and dependency injection |

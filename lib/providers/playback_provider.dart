@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/services/radio_audio_handler.dart';
 import '../core/services/reconnector.dart';
 import '../core/services/sleep_timer.dart';
 import '../core/services/station_audio_source.dart';
@@ -47,12 +48,19 @@ class Playback extends _$Playback {
 
   final SleepTimer _sleepTimer = SleepTimer();
   late final SystemVolume _systemVolume;
+  late final RadioAudioHandler _audioHandler;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   final List<StreamSubscription<Object?>> _playerSubscriptions = [];
 
   /// Track whether the user wants the radio to play.
   /// Used to distinguish between a network pause and a user pause/stop.
-  bool _userWantsToPlay = false;
+  bool get _userWantsToPlay => _isWanted;
+  set _userWantsToPlay(bool value) {
+    _isWanted = value;
+    _audioHandler.isWanted = value;
+  }
+
+  bool _isWanted = false;
 
   /// True while a pause requested by the connectivity listener is pending, so
   /// that it is not mistaken for a pause made by the user.
@@ -74,6 +82,7 @@ class Playback extends _$Playback {
   PlaybackState build() {
     _reconnector = Reconnector(ref.watch(reconnectPolicyProvider));
     _systemVolume = ref.watch(systemVolumeProvider);
+    _audioHandler = ref.watch(radioAudioHandlerProvider)..attach(_player);
 
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
     ref.onDispose(() {
@@ -85,6 +94,7 @@ class Playback extends _$Playback {
       _systemVolume.stopFollowing();
       _reconnector.dispose();
       _lifecycleListener?.dispose();
+      _audioHandler.detach();
       _player.dispose();
     });
 
@@ -305,6 +315,7 @@ class Playback extends _$Playback {
       if (_isStale(session)) return;
 
       debugPrint('Loading live radio stream: ${station.name}');
+      _audioHandler.show(stationMediaItem(station));
       await _player.setAudioSource(stationAudioSource(station));
       if (_isStale(session)) return;
 
