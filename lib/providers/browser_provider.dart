@@ -70,6 +70,9 @@ class BrowserState {
   /// Failure of the last load, search or refresh. Null if it succeeded.
   final BrowserError? error;
 
+  /// True while a search or a genre filter is applied.
+  bool get isFiltering => searchQuery.isNotEmpty || selectedTag.isNotEmpty;
+
   BrowserState({
     this.stations = const [],
     this.popularStations = const [],
