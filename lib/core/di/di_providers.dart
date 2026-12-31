@@ -5,6 +5,7 @@ import '../services/favorites_service.dart';
 import '../services/history_service.dart';
 import '../services/hive_service.dart';
 import '../repositories/station_repository.dart';
+import '../services/reconnect_policy.dart';
 
 part 'di_providers.g.dart';
 
@@ -41,4 +42,10 @@ StationRepository stationRepository(Ref ref) {
     ref.watch(favoritesServiceProvider),
     ref.watch(historyServiceProvider),
   );
+}
+
+/// Provider exposing how playback reconnects after a stream failure.
+@Riverpod(keepAlive: true)
+ReconnectPolicy reconnectPolicy(Ref ref) {
+  return const ReconnectPolicy();
 }

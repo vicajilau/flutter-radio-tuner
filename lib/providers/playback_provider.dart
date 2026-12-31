@@ -10,6 +10,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/services/reconnect_policy.dart';
 import '../models/station_model.dart';
 import '../core/repositories/station_repository.dart';
 
@@ -152,6 +153,22 @@ class Playback extends _$Playback {
   /// Counter to track the active async play task, canceling any older retry loops.
   int _activePlayCount = 0;
 
+  late final ReconnectPolicy _reconnectPolicy;
+
+  /// Reconnections attempted since the stream last played steadily.
+  int _reconnects = 0;
+
+  /// Play session that is currently loading a station, if any. Its failures are
+  /// handled by the loading retry loop.
+  int? _loadingSession;
+
+  /// Play session that is waiting to reconnect, if any.
+  int? _recoveringSession;
+
+  /// Runs while the stream plays without interruption, and resets [_reconnects]
+  /// when it completes.
+  Timer? _stableTimer;
+
   /// Exposed getter to access the raw [AudioPlayer] if direct controller hooks are needed.
   AudioPlayer get player => _player;
 
@@ -159,6 +176,7 @@ class Playback extends _$Playback {
   PlaybackState build() {
     // Resolve repository dependency via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
+    _reconnectPolicy = ref.watch(reconnectPolicyProvider);
 
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
     ref.onDispose(() {
@@ -168,6 +186,7 @@ class Playback extends _$Playback {
       }
       _sleepTimer?.cancel();
       _countdownTimer?.cancel();
+      _stableTimer?.cancel();
       _player.dispose();
     });
 
@@ -195,39 +214,33 @@ class Playback extends _$Playback {
       _userWantsToPlay = playing;
     });
 
-    final stateSubscription = _player.playerStateStream.listen(
-      (playerState) {
-        final isPlaying = playerState.playing;
-        final isBuffering =
-            playerState.processingState == ProcessingState.buffering ||
-            playerState.processingState == ProcessingState.loading;
+    final stateSubscription = _player.playerStateStream.listen((playerState) {
+      final processingState = playerState.processingState;
+      final isCompleted = processingState == ProcessingState.completed;
 
-        state = state.copyWith(
-          isPlaying: isPlaying,
-          isBuffering: isBuffering,
-          error: playerState.processingState == ProcessingState.completed
-              ? () => null
-              : null,
-        );
+      state = state.copyWith(
+        isPlaying: playerState.playing && !isCompleted,
+        isBuffering:
+            processingState == ProcessingState.buffering ||
+            processingState == ProcessingState.loading,
+        error: isCompleted ? () => null : null,
+      );
 
-        if (playerState.processingState == ProcessingState.completed) {
-          state = state.copyWith(isPlaying: false);
-        }
-      },
-      onError: (Object e) {
-        debugPrint('Player Stream Error: $e');
-        if (_userWantsToPlay && state.currentStation != null) {
-          debugPrint('Attempting to recover from player stream error...');
-          playStation(state.currentStation!, forceReload: true);
-        } else {
-          state = state.copyWith(
-            error: () => PlaybackError.playbackError,
-            isBuffering: false,
-            isPlaying: false,
-          );
-        }
-      },
-    );
+      _trackStability(
+        playerState.playing && processingState == ProcessingState.ready,
+      );
+
+      // A live stream never ends on its own, so the connection was dropped.
+      if (isCompleted) {
+        _recoverStream();
+      }
+    });
+
+    // Failures while the station is playing, such as the server going away.
+    final errorSubscription = _player.errorStream.listen((error) {
+      debugPrint('Player error: ${error.message}');
+      _recoverStream();
+    });
 
     // Listen to ICY Metadata changes to extract current song and artist titles dynamically
     final metadataSubscription = _player.icyMetadataStream.listen(
@@ -244,10 +257,60 @@ class Playback extends _$Playback {
     _playerSubscriptions.addAll([
       playingSubscription,
       stateSubscription,
+      errorSubscription,
       metadataSubscription,
     ]);
 
     _player.setVolume(state.volume);
+  }
+
+  /// Forgets past reconnections once the stream has played steadily for a while.
+  void _trackStability(bool isSteady) {
+    if (!isSteady) {
+      _stableTimer?.cancel();
+      _stableTimer = null;
+      return;
+    }
+    _stableTimer ??= Timer(
+      _reconnectPolicy.stablePeriod,
+      () => _reconnects = 0,
+    );
+  }
+
+  /// Reloads the current station after its stream fails, giving up and showing
+  /// an error after too many consecutive attempts.
+  Future<void> _recoverStream() async {
+    final station = state.currentStation;
+    final session = _activePlayCount;
+    if (station == null ||
+        !_userWantsToPlay ||
+        _loadingSession == session ||
+        _recoveringSession == session) {
+      return;
+    }
+
+    if (_reconnects >= _reconnectPolicy.maxAttempts) {
+      _userWantsToPlay = false;
+      state = state.copyWith(
+        error: () => PlaybackError.streamOffline,
+        isBuffering: false,
+        isPlaying: false,
+      );
+      await _player.stop();
+      return;
+    }
+
+    _reconnects++;
+    _recoveringSession = session;
+    state = state.copyWith(isBuffering: true);
+    await Future.delayed(_reconnectPolicy.delay);
+    if (!ref.mounted) return;
+    _recoveringSession = null;
+
+    // The user may have paused or changed station in the meantime.
+    if (_userWantsToPlay && session == _activePlayCount) {
+      await _loadStation(station, forceReload: true);
+    }
   }
 
   /// Bind listener to network connectivity changes.
@@ -329,7 +392,12 @@ class Playback extends _$Playback {
   /// Loads the audio stream URL, configures lock screen metadata/background tasks,
   /// saves the station into the local history database, and starts playing.
   /// Retries connection up to 3 times with delays if the initial load fails.
-  Future<void> playStation(Station station, {bool forceReload = false}) async {
+  Future<void> playStation(Station station, {bool forceReload = false}) {
+    _reconnects = 0;
+    return _loadStation(station, forceReload: forceReload);
+  }
+
+  Future<void> _loadStation(Station station, {bool forceReload = false}) async {
     // Check initial connectivity before trying to connect
     final connectivityResults = await Connectivity().checkConnectivity();
     final hasConnection = !connectivityResults.contains(
@@ -357,6 +425,7 @@ class Playback extends _$Playback {
     _userWantsToPlay = true;
     _activePlayCount++;
     final int myPlaySession = _activePlayCount;
+    _loadingSession = myPlaySession;
 
     await _player.setVolume(state.volume);
 
@@ -415,6 +484,7 @@ class Playback extends _$Playback {
         if (!_userWantsToPlay || myPlaySession != _activePlayCount) {
           return;
         }
+        _loadingSession = null;
         _player.play();
         return; // Success!
       } catch (e) {
@@ -448,7 +518,10 @@ class Playback extends _$Playback {
       return;
     }
 
-    if (state.isPlaying) {
+    if (state.error == PlaybackError.streamOffline) {
+      // The stream was given up on, so it has to be loaded again.
+      playStation(state.currentStation!, forceReload: true);
+    } else if (state.isPlaying) {
       _userWantsToPlay = false;
       _activePlayCount++; // Invalidate any running retry loops
       _player.pause();
