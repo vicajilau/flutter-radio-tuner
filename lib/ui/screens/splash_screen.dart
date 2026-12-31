@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/illustration.dart';
 import '../../providers/browser_provider.dart';
+import '../widgets/splash/frogs.dart';
 import '../widgets/splash/loading_pill.dart';
 import '../widgets/splash/splash_scene.dart';
 import '../widgets/splash/splash_title.dart';
@@ -78,6 +79,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       context,
     ).whenComplete(binding.allowFirstFrame);
     precacheImage(AssetImage(Illustration.landscape(context)), context);
+    precacheImage(const AssetImage(Frogs.sitting), context);
+    precacheImage(const AssetImage(Frogs.jumping), context);
   }
 
   Future<void> _leave() async {
