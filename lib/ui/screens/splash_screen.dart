@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,14 +87,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (mounted) setState(() => _done = true);
   }
 
+  /// Until the first stations are loaded, or too long has passed.
   Future<void> _waitForInitialization() async {
     if (ref.read(browserProvider).isInitialized) return;
-    // Wait until initialized or times out
-    var elapsed = 0;
-    while (!ref.read(browserProvider).isInitialized && elapsed < 8000) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      elapsed += 100;
-    }
+
+    final ready = Completer<void>();
+    final subscription = ref.listenManual(
+      browserProvider.select((s) => s.isInitialized),
+      (_, isInitialized) {
+        if (isInitialized && !ready.isCompleted) ready.complete();
+      },
+    );
+    await ready.future.timeout(const Duration(seconds: 8), onTimeout: () {});
+    subscription.close();
   }
 
   @override

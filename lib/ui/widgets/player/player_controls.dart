@@ -127,31 +127,18 @@ class _WebsiteButton extends StatelessWidget {
     return IconButton(
       icon: Icon(Icons.language, color: context.colors.textSecondary, size: 26),
       onPressed: () async {
-        final urlString = station.homepage.trim();
-        if (urlString.isEmpty) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(context.l10n.noWebsite),
-                backgroundColor: context.colors.surfaceLight,
+        final uri = station.webPage;
+        if (uri == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                station.homepage.trim().isEmpty
+                    ? context.l10n.noWebsite
+                    : context.l10n.invalidWebsite,
               ),
-            );
-          }
-          return;
-        }
-
-        final uri = Uri.tryParse(urlString);
-        if (uri == null ||
-            !uri.hasScheme ||
-            (uri.scheme != 'http' && uri.scheme != 'https')) {
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(context.l10n.invalidWebsite),
-                backgroundColor: context.colors.surfaceLight,
-              ),
-            );
-          }
+              backgroundColor: context.colors.surfaceLight,
+            ),
+          );
           return;
         }
 
@@ -161,7 +148,7 @@ class _WebsiteButton extends StatelessWidget {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(context.l10n.couldNotOpen(urlString)),
+                content: Text(context.l10n.couldNotOpen(uri.toString())),
                 backgroundColor: Colors.redAccent,
               ),
             );

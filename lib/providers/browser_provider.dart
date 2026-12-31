@@ -9,7 +9,6 @@ import '../core/repositories/station_repository.dart';
 import '../models/country.dart';
 import '../models/station_model.dart';
 import 'browser_state.dart';
-import 'history_revision_provider.dart';
 
 export 'browser_state.dart';
 
@@ -25,8 +24,7 @@ part 'browser_provider.g.dart';
 /// **Key Responsibilities:**
 /// 1. Queries the [StationRepository] for popular stations, searches and category tags.
 /// 2. Manages search queries and tag filtering logic in the exploration section.
-/// 3. Maintains the loaded list of historical stations locally logged.
-/// 4. Exposes state flags such as initialization status, active loadings, or API error messages.
+/// 3. Exposes state flags such as initialization status, active loadings, or API error messages.
 ///
 /// **Decoupling Rationale:**
 /// Keeps all search query state, text changes, loading flags, and lists isolated.
@@ -34,7 +32,7 @@ part 'browser_provider.g.dart';
 /// from triggering rebuilds of the active audio player screen or player controls.
 /// ============================================================================
 
-/// Notifier managing station searches, category listing, caching, and history lists.
+/// Notifier managing station searches, category listing and caching.
 @Riverpod(keepAlive: true)
 class Browser extends _$Browser {
   late final StationRepository _repository;
@@ -48,8 +46,6 @@ class Browser extends _$Browser {
     // Resolve the station repository singleton via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
 
-    ref.listen(historyRevisionProvider, (_, _) => loadHistory());
-
     // Defer initial data load so it runs after the provider is fully built
     Future.microtask(_initData);
 
@@ -62,7 +58,6 @@ class Browser extends _$Browser {
     try {
       final cachedPopular = await _repository.getCachedPopularStations();
       final cachedTags = await _repository.getCachedPopularTags();
-      final history = await _repository.getHistory();
 
       if (cachedPopular.isNotEmpty || cachedTags.isNotEmpty) {
         // Render cached data immediately so user sees it instantly!
@@ -70,12 +65,9 @@ class Browser extends _$Browser {
           popularStations: cachedPopular,
           tags: cachedTags.isNotEmpty ? cachedTags : defaultTags,
           stations: state.country == null ? List.of(cachedPopular) : [],
-          historyStations: history,
           isInitialized: true,
           isLoadingData: true, // Mark that we are still updating in background
         );
-      } else {
-        state = state.copyWith(historyStations: history);
       }
     } catch (e) {
       debugPrint('Error loading initial offline cache: $e');
@@ -97,9 +89,6 @@ class Browser extends _$Browser {
         debugPrint('Error fetching tags: $e');
         tagsList = state.tags.isNotEmpty ? state.tags : defaultTags;
       }
-
-      // Load local history log
-      await loadHistory();
 
       state = state.copyWith(
         popularStations: popular,
@@ -129,30 +118,6 @@ class Browser extends _$Browser {
   /// Retry initialization if the startup API query fails.
   Future<void> retryInitialization() async {
     await _initData();
-  }
-
-  /// Load recently played stations list from local disk.
-  Future<void> loadHistory() async {
-    try {
-      final history = await _repository.getHistory();
-      state = state.copyWith(historyStations: history);
-    } catch (e) {
-      debugPrint('Error fetching history: $e');
-    }
-  }
-
-  /// Takes one station out of the recently played ones.
-  Future<void> removeFromHistory(Station station) async {
-    final history = [
-      for (final s in state.historyStations)
-        if (s.stationuuid != station.stationuuid) s,
-    ];
-    state = state.copyWith(historyStations: history);
-    try {
-      await _repository.saveHistory(history);
-    } catch (e) {
-      debugPrint('Error saving history: $e');
-    }
   }
 
   /// Reloads fresh data from the network (bypassing caches), but preserves current playback.
