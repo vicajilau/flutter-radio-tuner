@@ -23,8 +23,9 @@ class SplashScreen extends ConsumerStatefulWidget {
 
 /// Animation and initialization logic state for [SplashScreen].
 ///
-/// The home screen is built underneath before leaving: building it takes long
-/// enough to swallow an animation that runs at the same time.
+/// The home screen is built underneath from the start. Building it blocks the
+/// screen for a moment: with the first frame still held, the still launch screen
+/// of the system covers it, while later it would freeze the spinner.
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entrance = AnimationController(
@@ -48,7 +49,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     end: 1.0,
   ).animate(CurvedAnimation(parent: _entrance, curve: Curves.easeOutCubic));
 
-  bool _buildHome = false;
   bool _done = false;
   bool _precached = false;
 
@@ -88,8 +88,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     ]);
     if (!mounted) return;
 
-    setState(() => _buildHome = true);
-    // Time for the home screen to be drawn and to load its pictures.
+    // Time for the home screen to draw what just arrived and load its pictures.
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
@@ -127,7 +126,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (_buildHome) HomeScreen(showHeader: _done),
+        // Screen readers only get what can be seen.
+        ExcludeSemantics(
+          excluding: !_done,
+          child: HomeScreen(showHeader: _done),
+        ),
         if (!_done) _splash(context),
       ],
     );
