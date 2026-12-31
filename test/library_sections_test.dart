@@ -28,8 +28,11 @@ class _FakeRepository extends Fake implements StationRepository {
   @override
   Future<List<Station>> getHistory() async => [_station];
   @override
-  Future<List<Station>> searchStations({String? query, String? tag}) async =>
-      [];
+  Future<List<Station>> searchStations({
+    String? query,
+    String? tag,
+    String? countryCode,
+  }) async => [];
 }
 
 void main() {

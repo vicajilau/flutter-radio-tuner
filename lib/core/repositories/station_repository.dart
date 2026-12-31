@@ -1,3 +1,4 @@
+import '../../models/country.dart';
 import '../../models/station_model.dart';
 import '../services/api_service.dart';
 import '../services/favorites_service.dart';
@@ -10,7 +11,12 @@ abstract class StationRepository {
   Future<void> initialize();
   Future<List<Station>> getPopularStations({bool forceRefresh});
   Future<List<String>> getPopularTags({bool forceRefresh});
-  Future<List<Station>> searchStations({String? query, String? tag});
+  Future<List<Station>> searchStations({
+    String? query,
+    String? tag,
+    String? countryCode,
+  });
+  Future<List<Country>> getCountries();
   Future<List<Station>> getFavorites();
   Future<bool> isFavorite(String stationuuid);
   Future<void> addFavorite(Station station);
@@ -52,8 +58,28 @@ class StationRepositoryImpl implements StationRepository {
   }
 
   @override
-  Future<List<Station>> searchStations({String? query, String? tag}) async {
-    return _apiService.searchStations(name: query, tag: tag, limit: 60);
+  Future<List<Station>> searchStations({
+    String? query,
+    String? tag,
+    String? countryCode,
+  }) async {
+    return _apiService.searchStations(
+      name: query,
+      tag: tag,
+      countryCode: countryCode,
+      limit: 60,
+    );
+  }
+
+  @override
+  Future<List<Country>> getCountries() async {
+    // More than there are countries, to get them all.
+    final countries = await _apiService.getTopCountries(limit: 300);
+    return [
+      for (final country in countries)
+        if ((country['code'] ?? '').length == 2)
+          Country(name: country['name']!, code: country['code']!),
+    ];
   }
 
   @override

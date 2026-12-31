@@ -1,3 +1,4 @@
+import 'package:las_fuesas/models/country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,9 @@ import 'package:las_fuesas/core/repositories/station_repository.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
 
 class MockStationRepository implements StationRepository {
+  @override
+  Future<List<Country>> getCountries() async => [];
+
   List<Station> favorites = [];
   List<Station> history = [];
   List<Station> popular = [];
@@ -41,7 +45,11 @@ class MockStationRepository implements StationRepository {
   }
 
   @override
-  Future<List<Station>> searchStations({String? query, String? tag}) async {
+  Future<List<Station>> searchStations({
+    String? query,
+    String? tag,
+    String? countryCode,
+  }) async {
     return popular;
   }
 

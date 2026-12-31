@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/browser_provider.dart';
 import '../../core/theme/app_theme.dart';
+import 'country_picker.dart';
 import 'glass_container.dart';
 
 /// Horizontal list widget for browsing and filtering radio stations by popular genres.
@@ -24,9 +25,11 @@ class GenreSelector extends ConsumerWidget {
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          itemCount: tags.length,
+          // The country filter goes first.
+          itemCount: tags.length + 1,
           itemBuilder: (context, index) {
-            final tag = tags[index];
+            if (index == 0) return const CountryChip();
+            final tag = tags[index - 1];
             final isSelected = selectedTag == tag;
 
             return Padding(

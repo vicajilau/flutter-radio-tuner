@@ -70,7 +70,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get clearSearchAndFilters => 'Limpiar búsqueda y filtros';
+  String get clearSearchAndFilters => 'Limpiar búsqueda y género';
 
   @override
   String noStationsFoundForQuery(String query) {
@@ -160,4 +160,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get streamOffline =>
       'No se puede reproducir esta emisora. La transmisión podría estar fuera de línea.';
+
+  @override
+  String get wholeWorld => 'Todo el mundo';
+
+  @override
+  String get searchCountry => 'Buscar país';
+
+  @override
+  String get countriesUnavailable =>
+      'No se ha podido cargar la lista de países';
+
+  @override
+  String get searchWorldwide => 'Buscar en todo el mundo';
 }

@@ -14,7 +14,7 @@ abstract class ApiService {
   Future<List<Station>> getTopStations({int limit, bool forceRefresh});
   Future<List<Station>> searchStations({
     String? name,
-    String? country,
+    String? countryCode,
     String? tag,
     String? language,
     int limit,
@@ -237,7 +237,7 @@ class DioApiService implements ApiService {
   @override
   Future<List<Station>> searchStations({
     String? name,
-    String? country,
+    String? countryCode,
     String? tag,
     String? language,
     int limit = 50,
@@ -254,8 +254,8 @@ class DioApiService implements ApiService {
       if (name != null && name.trim().isNotEmpty) {
         queryParameters['name'] = name.trim();
       }
-      if (country != null && country.trim().isNotEmpty) {
-        queryParameters['country'] = country.trim();
+      if (countryCode != null && countryCode.isNotEmpty) {
+        queryParameters['countrycode'] = countryCode;
       }
       if (tag != null && tag.trim().isNotEmpty) {
         queryParameters['tag'] = tag.trim();

@@ -5,6 +5,7 @@ import '../../models/station_model.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../extensions/country_l10n.dart';
 import '../../core/extensions/context_l10n.dart';
 import '../widgets/app_annotated_region.dart';
 import '../widgets/visualizer.dart';
@@ -312,7 +313,10 @@ class PlayerScreen extends ConsumerWidget {
                                   Text(
                                     [
                                       if (station.country.isNotEmpty)
-                                        station.country,
+                                        context.countryName(
+                                          station.countrycode,
+                                          station.country,
+                                        ),
                                       if (station.language.isNotEmpty)
                                         station.language.split(',').first,
                                     ].join(' • '),

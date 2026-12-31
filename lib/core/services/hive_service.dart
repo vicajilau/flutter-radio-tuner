@@ -86,4 +86,22 @@ class HiveService {
     if (!Hive.isBoxOpen(cacheBoxName)) return;
     await Hive.box<String>(cacheBoxName).put(key, value);
   }
+
+  // --- Settings ---
+
+  static const String _countryKey = 'selected_country';
+
+  /// The country chosen as filter, as code and name. Null for all of them.
+  ({String code, String name})? getSelectedCountry() {
+    final value = getCacheValue(_countryKey);
+    if (value == null || value.length < 3) return null;
+    return (code: value.substring(0, 2), name: value.substring(3));
+  }
+
+  /// Stores the country filter. Null removes it.
+  Future<void> putSelectedCountry(({String code, String name})? country) =>
+      putCacheValue(
+        _countryKey,
+        country == null ? '' : '${country.code}:${country.name}',
+      );
 }

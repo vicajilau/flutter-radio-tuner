@@ -206,7 +206,7 @@ abstract class AppLocalizations {
   /// Button text to clear active search query and tags
   ///
   /// In en, this message translates to:
-  /// **'Clear Search & Filters'**
+  /// **'Clear search and genre'**
   String get clearSearchAndFilters;
 
   /// Empty state query match text
@@ -364,6 +364,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to play this station. The stream may be offline.'**
   String get streamOffline;
+
+  /// No description provided for @wholeWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'Worldwide'**
+  String get wholeWorld;
+
+  /// No description provided for @searchCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country'**
+  String get searchCountry;
+
+  /// No description provided for @countriesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the list of countries'**
+  String get countriesUnavailable;
+
+  /// No description provided for @searchWorldwide.
+  ///
+  /// In en, this message translates to:
+  /// **'Search worldwide'**
+  String get searchWorldwide;
 }
 
 class _AppLocalizationsDelegate
