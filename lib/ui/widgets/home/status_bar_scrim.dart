@@ -6,6 +6,9 @@ import '../../../core/theme/app_theme.dart';
 class StatusBarScrim extends StatelessWidget {
   const StatusBarScrim({super.key});
 
+  static double height(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + 24;
+
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(

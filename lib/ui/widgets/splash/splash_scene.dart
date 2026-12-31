@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/illustration.dart';
 import '../common/landscape.dart';
+import '../home/status_bar_scrim.dart';
 
 /// The illustration. On a tall screen it sits at the bottom, a bit wider
 /// than the screen, and its sky carries on into the background above it.
@@ -40,9 +41,10 @@ class SplashScene extends StatelessWidget {
           t,
         )!;
         // The edges dissolve, so that the picture does not end in straight
-        // lines. The upper one is gone by the time it reaches the top.
+        // lines. Both are gone on arrival, to match the home screen exactly:
+        // there the header fades into the background on its own.
         final top = 0.15 * (1 - t);
-        final bottom = 0.45 * min(1.0, t * 4);
+        final bottom = 0.45 * min(min(1.0, t * 4), (1 - t) * 2.5);
 
         return Stack(
           children: [
@@ -82,6 +84,15 @@ class SplashScene extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+            // The home screen shades the status bar over its header, so the
+            // shade arrives with the picture.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: StatusBarScrim.height(context),
+              child: Opacity(opacity: t, child: const StatusBarScrim()),
             ),
           ],
         );
