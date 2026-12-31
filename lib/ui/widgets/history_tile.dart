@@ -1,14 +1,17 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/station_model.dart';
+import '../../providers/browser_provider.dart';
 import '../../providers/playback_provider.dart';
+import '../../core/extensions/context_l10n.dart';
 import '../../core/theme/app_theme.dart';
 import 'surface_card.dart';
 import 'playback_badge.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
-/// Features a leading logo and the station name, and handles tap to resume playback.
+/// Tapping it resumes playback; holding it takes it out of the list.
 class HistoryTile extends ConsumerWidget {
   final Station station;
 
@@ -27,6 +30,7 @@ class HistoryTile extends ConsumerWidget {
       padding: const EdgeInsets.only(right: 8.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
+        onLongPress: () => _remove(context, ref),
         child: SurfaceCard(
           padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
           borderRadius: BorderRadius.circular(14),
@@ -84,5 +88,28 @@ class HistoryTile extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _remove(BuildContext context, WidgetRef ref) {
+    // Read now: this tile is gone by the time undo is pressed.
+    final browser = ref.read(browserProvider.notifier);
+    final previous = ref.read(browserProvider).historyStations;
+    final messenger = ScaffoldMessenger.of(context);
+
+    HapticFeedback.mediumImpact();
+    browser.removeFromHistory(station);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.removedFromRecent(station.name.trim())),
+          duration: const Duration(seconds: 4),
+          persist: false,
+          action: SnackBarAction(
+            label: context.l10n.undo,
+            onPressed: () => browser.restoreHistory(previous),
+          ),
+        ),
+      );
   }
 }

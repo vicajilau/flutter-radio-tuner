@@ -280,6 +280,35 @@ class Browser extends _$Browser {
     }
   }
 
+  /// Takes one station out of the recently played ones.
+  Future<void> removeFromHistory(Station station) => _saveHistory([
+    for (final s in state.historyStations)
+      if (s.stationuuid != station.stationuuid) s,
+  ]);
+
+  /// Empties the recently played stations.
+  Future<void> clearHistory() => _saveHistory(const []);
+
+  /// Brings back the list as it was before a removal, keeping on top anything
+  /// played since then.
+  Future<void> restoreHistory(List<Station> previous) {
+    final known = {for (final s in previous) s.stationuuid};
+    return _saveHistory([
+      for (final s in state.historyStations)
+        if (!known.contains(s.stationuuid)) s,
+      ...previous,
+    ]);
+  }
+
+  Future<void> _saveHistory(List<Station> stations) async {
+    state = state.copyWith(historyStations: stations);
+    try {
+      await _repository.saveHistory(stations);
+    } catch (e) {
+      debugPrint('Error saving history: $e');
+    }
+  }
+
   /// Reloads fresh data from the network (bypassing caches), but preserves current playback.
   Future<void> refreshData() async {
     state = state.copyWith(isLoadingData: true);

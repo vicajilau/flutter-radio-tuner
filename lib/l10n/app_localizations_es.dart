@@ -167,4 +167,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchWorldwide => 'Buscar en todo el mundo';
+
+  @override
+  String get clear => 'Borrar';
+
+  @override
+  String get clearRecentTitle => '¿Borrar las recientes?';
+
+  @override
+  String get clearRecentMessage =>
+      'Se vaciará la lista. Tus favoritas no cambian.';
+
+  @override
+  String removedFromRecent(String station) {
+    return '$station quitada de recientes';
+  }
+
+  @override
+  String get undo => 'Deshacer';
 }

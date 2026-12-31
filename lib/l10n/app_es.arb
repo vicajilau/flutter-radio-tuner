@@ -74,5 +74,17 @@
   "wholeWorld": "Todo el mundo",
   "searchCountry": "Buscar país",
   "countriesUnavailable": "No se ha podido cargar la lista de países",
-  "searchWorldwide": "Buscar en todo el mundo"
+  "searchWorldwide": "Buscar en todo el mundo",
+  "clear": "Borrar",
+  "clearRecentTitle": "¿Borrar las recientes?",
+  "clearRecentMessage": "Se vaciará la lista. Tus favoritas no cambian.",
+  "removedFromRecent": "{station} quitada de recientes",
+  "@removedFromRecent": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Deshacer"
 }

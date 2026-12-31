@@ -195,5 +195,17 @@
   "wholeWorld": "Worldwide",
   "searchCountry": "Search country",
   "countriesUnavailable": "Could not load the list of countries",
-  "searchWorldwide": "Search worldwide"
+  "searchWorldwide": "Search worldwide",
+  "clear": "Clear",
+  "clearRecentTitle": "Clear recent stations?",
+  "clearRecentMessage": "The list will be emptied. Your favorites stay.",
+  "removedFromRecent": "{station} removed from recent",
+  "@removedFromRecent": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo"
 }

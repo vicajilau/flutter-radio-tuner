@@ -8,7 +8,7 @@ import 'hive_service.dart';
 abstract class HistoryService {
   Future<List<Station>> getHistory();
   Future<void> addHistory(Station station);
-  Future<void> clearHistory();
+  Future<void> saveHistory(List<Station> stations);
 }
 
 /// Hive-backed implementation of [HistoryService]
@@ -53,13 +53,13 @@ class HiveHistoryService implements HistoryService {
       history.removeRange(_maxHistoryCount, history.length);
     }
 
-    final String encoded = jsonEncode(history.map((s) => s.toJson()).toList());
-    await _hiveService.putHistoryValue(_historyKey, encoded);
+    await saveHistory(history);
   }
 
-  /// Clear the recently played history.
+  /// Replace the whole history, most recent first.
   @override
-  Future<void> clearHistory() async {
-    await _hiveService.deleteHistoryValue(_historyKey);
+  Future<void> saveHistory(List<Station> stations) async {
+    final String encoded = jsonEncode(stations.map((s) => s.toJson()).toList());
+    await _hiveService.putHistoryValue(_historyKey, encoded);
   }
 }
