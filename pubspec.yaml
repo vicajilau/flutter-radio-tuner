@@ -91,12 +91,17 @@ flutter:
     - assets/cricket_rest.png
     - assets/cricket_sing.png
     - assets/cricket_sleep.png
+    - assets/fire_1.png
+    - assets/fire_2.png
+    - assets/fire_off.png
     - assets/frog_jump.png
     - assets/frog_sing.png
     - assets/frog_sit.png
     - assets/frog_sleep.png
     - assets/landscape.jpg
     - assets/landscape_night.jpg
+    - assets/night_scene.jpg
+    - assets/sounds/
     - assets/splash.jpg
     - assets/splash_night.jpg
 

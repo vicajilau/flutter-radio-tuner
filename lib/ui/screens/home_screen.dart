@@ -10,6 +10,7 @@ import '../widgets/home/explore_stations.dart';
 import '../widgets/home/genre_selector.dart';
 import '../widgets/home/header_animals.dart';
 import '../widgets/home/mini_player.dart';
+import '../widgets/home/night_entrance.dart';
 import '../widgets/home/station_search_bar.dart';
 import '../widgets/home/status_bar_scrim.dart';
 import '../widgets/library/library_sections.dart';
@@ -68,8 +69,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     SliverToBoxAdapter(
                       child: SizedBox(
                         height: Landscape.headerHeight(context),
-                        child: Stack(
-                          fit: StackFit.expand,
+                        child: NightEntrance(
+                          isShown: widget.showHeader,
                           children: [
                             Visibility.maintain(
                               visible: widget.showHeader,

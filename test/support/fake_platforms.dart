@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
@@ -39,6 +40,7 @@ class FakeAudioPlayer extends AudioPlayerPlatform {
   final events = StreamController<PlaybackEventMessage>.broadcast();
   final data = StreamController<PlayerDataMessage>.broadcast();
   int loads = 0;
+  double volume = 1;
 
   /// Simulates the stream failing while it plays.
   void failStream() => events.add(
@@ -91,8 +93,11 @@ class FakeAudioPlayer extends AudioPlayerPlatform {
   @override
   Future<PauseResponse> pause(PauseRequest request) async => PauseResponse();
   @override
-  Future<SetVolumeResponse> setVolume(SetVolumeRequest request) async =>
-      SetVolumeResponse();
+  Future<SetVolumeResponse> setVolume(SetVolumeRequest request) async {
+    volume = request.volume;
+    return SetVolumeResponse();
+  }
+
   @override
   Future<SetSpeedResponse> setSpeed(SetSpeedRequest request) async =>
       SetSpeedResponse();
@@ -168,7 +173,10 @@ Future<
     FakeConnectivity connectivity,
   })
 >
-startPlayback({ReconnectPolicy policy = const ReconnectPolicy()}) async {
+startPlayback({
+  ReconnectPolicy policy = const ReconnectPolicy(),
+  List<Override> overrides = const [],
+}) async {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   for (final name in [
@@ -192,6 +200,7 @@ startPlayback({ReconnectPolicy policy = const ReconnectPolicy()}) async {
       stationRepositoryProvider.overrideWithValue(FakeRepository()),
       reconnectPolicyProvider.overrideWithValue(policy),
       systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

@@ -1,5 +1,7 @@
+import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../models/night_sound.dart';
 import '../repositories/station_repository.dart';
 import '../services/api_service.dart';
 import '../services/favorites_service.dart';
@@ -71,4 +73,10 @@ RadioAudioHandler radioAudioHandler(Ref ref) {
 @Riverpod(keepAlive: true)
 SystemVolume systemVolume(Ref ref) {
   return SystemVolume();
+}
+
+/// Provider exposing where each sound of the night comes from.
+@Riverpod(keepAlive: true)
+AudioSource Function(NightSound) nightSoundSource(Ref ref) {
+  return (sound) => AudioSource.asset(sound.asset);
 }

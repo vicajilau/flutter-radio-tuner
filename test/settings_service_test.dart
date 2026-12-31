@@ -30,4 +30,14 @@ void main() {
     await settings.saveSelectedCountry(null);
     expect(settings.getSelectedCountry(), isNull);
   });
+
+  test('remembers the volume of each sound', () async {
+    final settings = HiveSettingsService(_Disk());
+    expect(settings.getSoundVolume('rain'), isNull);
+
+    await settings.saveSoundVolume('rain', 0.4);
+
+    expect(settings.getSoundVolume('rain'), 0.4);
+    expect(settings.getSoundVolume('wind'), isNull);
+  });
 }

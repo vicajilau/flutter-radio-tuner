@@ -1,21 +1,20 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../providers/playback_provider.dart';
 import '../../extensions/context_l10n.dart';
 import '../common/sheet_handle.dart';
 import '../common/surface_card.dart';
 
 /// Bottom sheet widget allowing users to select or cancel a sleep timer duration.
 /// Schedules automatic playback stoppage based on chosen presets.
-class SleepTimerSheet extends ConsumerWidget {
-  const SleepTimerSheet({super.key});
+class SleepTimerSheet extends StatelessWidget {
+  const SleepTimerSheet({super.key, required this.onSelected});
+
+  /// Called with the chosen time, or null to turn the timer off.
+  final ValueChanged<Duration?> onSelected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(playbackProvider.notifier);
-
+  Widget build(BuildContext context) {
     return SurfaceCard(
       borderRadius: const BorderRadius.only(
         topLeft: Radius.circular(32),
@@ -46,32 +45,12 @@ class SleepTimerSheet extends ConsumerWidget {
             runSpacing: 12,
             alignment: WrapAlignment.center,
             children: [
-              _timerOption(context, context.l10n.cancel, null, notifier),
-              _timerOption(context, '5m', const Duration(minutes: 5), notifier),
-              _timerOption(
-                context,
-                '15m',
-                const Duration(minutes: 15),
-                notifier,
-              ),
-              _timerOption(
-                context,
-                '30m',
-                const Duration(minutes: 30),
-                notifier,
-              ),
-              _timerOption(
-                context,
-                '45m',
-                const Duration(minutes: 45),
-                notifier,
-              ),
-              _timerOption(
-                context,
-                '60m',
-                const Duration(minutes: 60),
-                notifier,
-              ),
+              _timerOption(context, context.l10n.cancel, null),
+              _timerOption(context, '5m', const Duration(minutes: 5)),
+              _timerOption(context, '15m', const Duration(minutes: 15)),
+              _timerOption(context, '30m', const Duration(minutes: 30)),
+              _timerOption(context, '45m', const Duration(minutes: 45)),
+              _timerOption(context, '60m', const Duration(minutes: 60)),
             ],
           ),
         ],
@@ -79,19 +58,10 @@ class SleepTimerSheet extends ConsumerWidget {
     );
   }
 
-  Widget _timerOption(
-    BuildContext context,
-    String label,
-    Duration? duration,
-    Playback notifier,
-  ) {
+  Widget _timerOption(BuildContext context, String label, Duration? duration) {
     return InkWell(
       onTap: () {
-        if (duration == null) {
-          notifier.cancelSleepTimer();
-        } else {
-          notifier.startSleepTimer(duration);
-        }
+        onSelected(duration);
         Navigator.pop(context);
       },
       borderRadius: BorderRadius.circular(16),

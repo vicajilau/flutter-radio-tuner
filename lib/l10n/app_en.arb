@@ -198,5 +198,14 @@
   "searchWorldwide": "Search worldwide",
   "addToFavorites": "Add to favorites",
   "removeFromFavorites": "Remove from favorites",
-  "removeFromRecent": "Remove from recent"
+  "removeFromRecent": "Remove from recent",
+  "nightSounds": "Night sounds",
+  "nightHint": "Tap the scenery to listen",
+  "soundRain": "Rain",
+  "soundCampfire": "Campfire",
+  "soundStream": "Stream",
+  "soundWind": "Wind",
+  "soundFrogs": "Frogs",
+  "soundCrickets": "Crickets",
+  "soundLevels": "Volume of each sound"
 }

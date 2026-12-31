@@ -394,6 +394,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from recent'**
   String get removeFromRecent;
+
+  /// No description provided for @nightSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Night sounds'**
+  String get nightSounds;
+
+  /// No description provided for @nightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the scenery to listen'**
+  String get nightHint;
+
+  /// No description provided for @soundRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get soundRain;
+
+  /// No description provided for @soundCampfire.
+  ///
+  /// In en, this message translates to:
+  /// **'Campfire'**
+  String get soundCampfire;
+
+  /// No description provided for @soundStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream'**
+  String get soundStream;
+
+  /// No description provided for @soundWind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind'**
+  String get soundWind;
+
+  /// No description provided for @soundFrogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Frogs'**
+  String get soundFrogs;
+
+  /// No description provided for @soundCrickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Crickets'**
+  String get soundCrickets;
+
+  /// No description provided for @soundLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of each sound'**
+  String get soundLevels;
 }
 
 class _AppLocalizationsDelegate
