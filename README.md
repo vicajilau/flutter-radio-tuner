@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/app_icon_transparent.png" width="160" alt="Labhouse FM Logo" />
+  <img src=".github/assets/app_icon_transparent.png" width="160" alt="Las Fuesas Logo" />
 </p>
 
 <p align="center">
@@ -8,7 +8,7 @@
   </a>
 </p>
 
-# Labhouse FM - Premium Flutter Radio Tuner
+# Las Fuesas - Flutter Radio Tuner
 
 A state-of-the-art Flutter mobile application for streaming live global radio stations. Built with a high-end dark glassmorphic design, custom canvas animations, and a decoupled architecture that is 100% testable.
 
@@ -16,7 +16,7 @@ A state-of-the-art Flutter mobile application for streaming live global radio st
 
 ## 📻 What the App Does & How It Works
 
-**Labhouse FM** allows users to discover, search, and stream radio stations from around the world.
+**Las Fuesas** allows users to discover, search, and stream radio stations from around the world.
 
 ### Dynamic API Resolution & Data Fetching
 On boot, the app does not rely on a hardcoded server. Instead, it contacts the community-driven **Radio Browser API** resolver at `https://all.api.radio-browser.info/json/servers` to dynamically find the best active, online mirror. Once a base URL is resolved, the app fetches:

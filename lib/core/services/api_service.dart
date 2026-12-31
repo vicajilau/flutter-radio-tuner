@@ -88,9 +88,7 @@ class DioApiService implements ApiService {
         BaseOptions(
           connectTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 10),
-          headers: {
-            'User-Agent': 'FlutterRadioTuner/1.0.0 (com.labhouse.radiotuner)',
-          },
+          headers: {'User-Agent': 'LasFuesas/1.0.0 (com.vicajilau.lasfuesas)'},
         ),
       );
 

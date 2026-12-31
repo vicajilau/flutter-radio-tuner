@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter_radio_tuner/core/di/di_providers.dart';
-import 'package:flutter_radio_tuner/core/repositories/station_repository.dart';
-import 'package:flutter_radio_tuner/models/station_model.dart';
-import 'package:flutter_radio_tuner/providers/browser_provider.dart';
+import 'package:las_fuesas/core/di/di_providers.dart';
+import 'package:las_fuesas/core/repositories/station_repository.dart';
+import 'package:las_fuesas/models/station_model.dart';
+import 'package:las_fuesas/providers/browser_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

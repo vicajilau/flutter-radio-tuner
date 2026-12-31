@@ -338,7 +338,7 @@ abstract class AppLocalizations {
   /// The title of the application
   ///
   /// In en, this message translates to:
-  /// **'Radio Tuner'**
+  /// **'Las Fuesas'**
   String get appTitle;
 
   /// Error message when device has no internet access
