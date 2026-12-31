@@ -7,10 +7,10 @@ import '../../providers/browser_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/extensions/context_l10n.dart';
 import '../widgets/app_annotated_region.dart';
-import '../widgets/glass_container.dart';
+import '../widgets/surface_card.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/library_sections.dart';
-import '../widgets/ambient_glow.dart';
+import '../widgets/landscape.dart';
 import '../widgets/genre_selector.dart';
 import '../widgets/explore_stations.dart';
 import '../extensions/browser_error_l10n.dart';
@@ -18,7 +18,10 @@ import '../extensions/browser_error_l10n.dart';
 /// Main landing screen of the application containing the dashboard,
 /// search bar, popular genres, recently played list, and stations list.
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  /// False while the loading illustration is still on its way to the header.
+  final bool showHeader;
+
+  const HomeScreen({super.key, this.showHeader = true});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -50,13 +53,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-            // Background ambient glows, which give the glass something to blur.
-            const Positioned.fill(child: AmbientGlow()),
-
             // Main Layout
             SafeArea(
-              // The list runs under the navigation bar, so that it can be seen
-              // through the mini player instead of ending in a hard line.
+              // The illustration reaches the top, and the list runs under the
+              // navigation bar instead of ending in a hard line.
+              top: false,
               bottom: false,
               child: RefreshIndicator(
                 onRefresh: () async {
@@ -69,35 +70,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     parent: BouncingScrollPhysics(),
                   ),
                   slivers: [
-                    // App Header
+                    // The village
                     SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.asset(
-                                'assets/icon/app_icon.png',
-                                width: 40,
-                                height: 40,
-                                cacheWidth:
-                                    (40 *
-                                            MediaQuery.devicePixelRatioOf(
-                                              context,
-                                            ))
-                                        .round(),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                context.l10n.appTitle,
-                                style: Theme.of(context).textTheme.displayLarge
-                                    ?.copyWith(fontSize: 28),
-                              ),
-                            ),
-                          ],
+                      child: SizedBox(
+                        height: Landscape.headerHeight(context),
+                        child: Visibility.maintain(
+                          visible: widget.showHeader,
+                          child: const Landscape(
+                            alignment: Landscape.headerAlignment,
+                            fadeOut: true,
+                          ),
                         ),
                       ),
                     ),
@@ -109,10 +91,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           horizontal: 20.0,
                           vertical: 10.0,
                         ),
-                        child: GlassContainer(
-                          padding: EdgeInsets.zero,
-                          opacity: 0.05,
-                          borderRadius: BorderRadius.circular(18),
+                        child: SurfaceCard(
+                          borderRadius: BorderRadius.circular(23),
                           child: TextField(
                             controller: _searchController,
                             focusNode: _searchFocusNode,
@@ -234,6 +214,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // Explore Station List (rebuilds granularly on search query/results change)
                     ExploreStationsList(onReset: _resetSearch),
                   ],
+                ),
+              ),
+            ),
+
+            // Keeps the status bar readable over whatever scrolls below it.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.paddingOf(context).top + 24,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      // Solid enough behind the clock and the icons.
+                      stops: const [0, 0.6, 1],
+                      colors: [
+                        context.colors.background.withValues(alpha: 0.9),
+                        context.colors.background.withValues(alpha: 0.7),
+                        context.colors.background.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

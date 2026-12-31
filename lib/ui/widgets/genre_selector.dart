@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/browser_provider.dart';
 import '../../core/theme/app_theme.dart';
 import 'country_picker.dart';
-import 'glass_container.dart';
+import 'surface_card.dart';
 
 /// Horizontal list widget for browsing and filtering radio stations by popular genres.
 /// Displays interactive chips indicating selection states.
@@ -42,10 +42,10 @@ class GenreSelector extends ConsumerWidget {
               child: GestureDetector(
                 onTap: () =>
                     ref.read(browserProvider.notifier).search(tag: tag),
-                child: GlassContainer(
+                child: SurfaceCard(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  borderRadius: BorderRadius.circular(12),
-                  gradient: isSelected ? colors.primaryGradient : null,
+                  borderRadius: BorderRadius.circular(14),
+                  color: isSelected ? colors.primaryStart : colors.surface,
                   child: Center(
                     widthFactor: 1,
                     child: Text(
@@ -53,7 +53,9 @@ class GenreSelector extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? Colors.white : colors.textPrimary,
+                        color: isSelected
+                            ? colors.background
+                            : colors.textPrimary,
                       ),
                     ),
                   ),

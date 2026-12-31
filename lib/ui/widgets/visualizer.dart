@@ -68,9 +68,9 @@ class _VisualizerState extends State<Visualizer>
           painter: WaveformPainter(
             animationValue: _controller.value,
             isPlaying: widget.isPlaying,
-            primaryStart: colors.primaryStart,
-            primaryEnd: colors.primaryEnd,
-            secondary: colors.secondary,
+            primaryStart: colors.accent,
+            primaryEnd: colors.primaryStart,
+            secondary: const Color(0xFFF9B233),
           ),
         );
       },

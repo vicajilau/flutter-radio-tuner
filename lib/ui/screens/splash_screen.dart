@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/browser_provider.dart';
 import '../../core/extensions/context_l10n.dart';
+import '../widgets/landscape.dart';
 import 'home_screen.dart';
 
 /// Animated entry point screen of the application.
@@ -20,53 +21,71 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 /// Animation and initialization logic state for [SplashScreen].
+///
+/// The home screen is built underneath before leaving: building it takes long
+/// enough to swallow an animation that runs at the same time.
 class _SplashScreenState extends ConsumerState<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _titleScale;
-  late Animation<double> _sceneScale;
+    with TickerProviderStateMixin {
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+  late final AnimationController _exit = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+  late final Animation<double> _titleScale = Tween<double>(
+    begin: 0.4,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _entrance, curve: Curves.elasticOut));
+  late final Animation<double> _sceneScale = Tween<double>(
+    begin: 1.08,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _entrance, curve: Curves.easeOutCubic));
+
+  bool _buildHome = false;
+  bool _done = false;
+  bool _precached = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    );
-
-    _titleScale = Tween<double>(
-      begin: 0.4,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
-    _sceneScale = Tween<double>(
-      begin: 1.08,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-
-    _controller.forward();
-    _navigateToHome();
+    _entrance.forward();
+    _leave();
   }
 
-  Future<void> _navigateToHome() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final suffix = isDark ? '_night' : '';
+    // Holds the first frame until the illustration can be on it.
+    final binding = WidgetsBinding.instance..deferFirstFrame();
+    precacheImage(
+      AssetImage('assets/splash$suffix.jpg'),
+      context,
+    ).whenComplete(binding.allowFirstFrame);
+    precacheImage(AssetImage('assets/landscape$suffix.jpg'), context);
+  }
+
+  Future<void> _leave() async {
     // Give the splash screen animations time to run, and wait for RadioProvider initialization
     await Future.wait([
       Future.delayed(const Duration(milliseconds: 2200)),
       _waitForInitialization(),
     ]);
-
     if (!mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const HomeScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 600),
-      ),
-    );
+    setState(() => _buildHome = true);
+    // Time for the home screen to be drawn and to load its pictures.
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+
+    await _exit.forward();
+    if (mounted) setState(() => _done = true);
   }
 
   Future<void> _waitForInitialization() async {
@@ -81,38 +100,71 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   void dispose() {
-    _controller.dispose();
+    _entrance.dispose();
+    _exit.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // The illustration is always a sunny day, whatever the theme.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (_buildHome) HomeScreen(showHeader: _done),
+        if (!_done) _splash(context),
+      ],
+    );
+  }
+
+  Widget _splash(BuildContext context) {
+    // By day in light theme, by night in dark.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final background = isDark ? _nightSky : _sky;
+    // The title leaves first, then the sky opens onto the home screen.
+    final content = CurvedAnimation(
+      parent: _exit,
+      curve: const Interval(0, 0.3),
+    );
+    final sky = CurvedAnimation(
+      parent: _exit,
+      curve: const Interval(0.1, 0.7, curve: Curves.easeInOut),
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: _sky,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            LayoutBuilder(builder: _scene),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-                child: Column(
-                  children: [
-                    const Spacer(),
-                    ScaleTransition(
-                      scale: _titleScale,
-                      child: const _Title('Las Fuesas'),
+      child: IgnorePointer(
+        ignoring: _exit.isAnimating,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              FadeTransition(
+                opacity: ReverseAnimation(sky),
+                child: ColoredBox(color: background),
+              ),
+              LayoutBuilder(builder: _scene),
+              FadeTransition(
+                opacity: ReverseAnimation(content),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                    child: Column(
+                      children: [
+                        const Spacer(),
+                        ScaleTransition(
+                          scale: _titleScale,
+                          child: const _Title('Las Fuesas'),
+                        ),
+                        const Spacer(flex: 8),
+                        const _LoadingPill(),
+                      ],
                     ),
-                    const Spacer(flex: 8),
-                    const _LoadingPill(),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -120,38 +172,83 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   /// The illustration. On a tall screen it sits at the bottom, a bit wider
   /// than the screen, and its sky carries on into the background above it.
+  /// On the way out it shrinks into the header of the home screen.
   Widget _scene(BuildContext context, BoxConstraints constraints) {
     final width = constraints.maxWidth;
     final height = constraints.maxHeight;
-    final image = ScaleTransition(
-      scale: _sceneScale,
-      alignment: Alignment.bottomCenter,
-      child: Image.asset(
-        'assets/splash.jpg',
-        fit: BoxFit.cover,
-        alignment: const Alignment(0, -0.2),
-      ),
-    );
-    if (width >= height) return image;
-
     final side = max(width, min(width * 1.5, height * 0.72));
-    return Stack(
-      children: [
-        Positioned(
-          left: (width - side) / 2,
-          bottom: 0,
-          width: side,
-          height: side,
-          child: image,
-        ),
-      ],
+    final start = width >= height
+        ? Rect.fromLTWH(0, 0, width, height)
+        : Rect.fromLTWH((width - side) / 2, height - side, side, side);
+    final end = Rect.fromLTWH(0, 0, width, Landscape.headerHeight(context));
+    final suffix = Theme.of(context).brightness == Brightness.dark
+        ? '_night'
+        : '';
+
+    return AnimatedBuilder(
+      animation: _exit,
+      builder: (context, _) {
+        final t = Curves.easeInOutSine.transform(_exit.value);
+        final alignment = Alignment.lerp(
+          const Alignment(0, -0.2),
+          Landscape.headerAlignment,
+          t,
+        )!;
+        // The edges dissolve, so that the picture does not end in straight
+        // lines. The upper one is gone by the time it reaches the top.
+        final top = 0.15 * (1 - t);
+        final bottom = 0.45 * min(1.0, t * 4);
+
+        return Stack(
+          children: [
+            Positioned.fromRect(
+              rect: Rect.lerp(start, end, t)!,
+              child: ScaleTransition(
+                scale: _sceneScale,
+                alignment: Alignment.bottomCenter,
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0, top, 1 - bottom, 1],
+                    colors: [
+                      Colors.black.withValues(alpha: top == 0 ? 1 : 0),
+                      Colors.black,
+                      Colors.black,
+                      Colors.black.withValues(alpha: bottom == 0 ? 1 : 0),
+                    ],
+                  ).createShader(bounds),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        'assets/splash$suffix.jpg',
+                        fit: BoxFit.cover,
+                        alignment: alignment,
+                      ),
+                      // The tower fades away, leaving the village alone.
+                      if (t > 0)
+                        Opacity(
+                          opacity: t,
+                          child: Landscape(alignment: alignment, fadeOut: true),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
 
-/// The color of the sky at the top of the illustration. The native launch
-/// screens use it too.
+/// The colors of the sky at the top of each illustration. The native launch
+/// screens use them too.
 const _sky = Color(0xFF47ACE2);
+const _nightSky = Color(0xFF0E1836);
 
 const _ink = Color(0xFF17406B);
 

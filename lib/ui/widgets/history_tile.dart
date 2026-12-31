@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/station_model.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
-import 'glass_container.dart';
+import 'surface_card.dart';
 import 'playback_badge.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
@@ -27,16 +27,13 @@ class HistoryTile extends ConsumerWidget {
       padding: const EdgeInsets.only(right: 8.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
-        child: GlassContainer(
+        child: SurfaceCard(
           padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
           borderRadius: BorderRadius.circular(14),
-          opacity: isCurrent ? 0.12 : 0.04,
-          border: isCurrent
-              ? Border.all(
-                  color: context.colors.primaryStart.withValues(alpha: 0.3),
-                  width: 1.0,
-                )
-              : null,
+          border: Border.all(
+            color: isCurrent ? context.colors.primaryStart : Colors.transparent,
+            width: 1.5,
+          ),
           child: Row(
             children: [
               PlaybackBadge(

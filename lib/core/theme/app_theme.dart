@@ -37,7 +37,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color textSecondary;
   final Color textMuted;
   final LinearGradient primaryGradient;
-  final LinearGradient glassGradient;
 
   const AppColors({
     required this.background,
@@ -51,7 +50,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textSecondary,
     required this.textMuted,
     required this.primaryGradient,
-    required this.glassGradient,
   });
 
   @override
@@ -67,7 +65,6 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? textSecondary,
     Color? textMuted,
     LinearGradient? primaryGradient,
-    LinearGradient? glassGradient,
   }) {
     return AppColors(
       background: background ?? this.background,
@@ -81,7 +78,6 @@ class AppColors extends ThemeExtension<AppColors> {
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
       primaryGradient: primaryGradient ?? this.primaryGradient,
-      glassGradient: glassGradient ?? this.glassGradient,
     );
   }
 
@@ -104,11 +100,6 @@ class AppColors extends ThemeExtension<AppColors> {
         other.primaryGradient,
         t,
       )!,
-      glassGradient: LinearGradient.lerp(
-        glassGradient,
-        other.glassGradient,
-        t,
-      )!,
     );
   }
 }
@@ -116,51 +107,37 @@ class AppColors extends ThemeExtension<AppColors> {
 /// Central design system class that defines colors, gradients,
 /// typography, and dark/light theme configurations.
 class AppTheme {
-  // Modern ThemeExtension Colors
+  // Colors taken from the illustration of the village.
 
   static const AppColors darkColors = AppColors(
-    background: Color(0xFF070A0F),
-    surface: Color(0xFF0F1524),
-    surfaceLight: Color(0xFF1B2336),
-    primaryStart: Color(0xFF6366F1), // Indigo
-    primaryEnd: Color(0xFF8B5CF6), // Violet
-    secondary: Color(0xFF10B981), // Emerald
-    accent: Color(0xFFF59E0B), // Amber
-    textPrimary: Color(0xFFF9FAFB),
-    textSecondary: Color(0xFF9CA3AF),
-    textMuted: Color(0xFF6B7280),
+    background: Color(0xFF0D141D),
+    surface: Color(0xFF17212D),
+    surfaceLight: Color(0xFF223244),
+    primaryStart: Color(0xFF5BBCEB), // Sky
+    primaryEnd: Color(0xFF5BBCEB),
+    secondary: Color(0xFF6FCF7F), // Grass
+    accent: Color(0xFFF26522), // The orange of the antenna
+    textPrimary: Color(0xFFF2F6FA),
+    textSecondary: Color(0xFF93A4B8),
+    textMuted: Color(0xFF6B7C90),
     primaryGradient: LinearGradient(
-      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    glassGradient: LinearGradient(
-      colors: [Colors.white12, Colors.white24],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
+      colors: [Color(0xFF5BBCEB), Color(0xFF5BBCEB)],
     ),
   );
 
   static const AppColors lightColors = AppColors(
-    background: Color(0xFFF3F4F6),
+    background: Color(0xFFF5F8FB),
     surface: Color(0xFFFFFFFF),
-    surfaceLight: Color(0xFFE5E7EB),
-    primaryStart: Color(0xFF4F46E5), // Indigo (slightly darker for contrast)
-    primaryEnd: Color(0xFF7C3AED), // Violet (slightly darker for contrast)
-    secondary: Color(0xFF059669), // Emerald (slightly darker for contrast)
-    accent: Color(0xFFD97706), // Amber (slightly darker for contrast)
-    textPrimary: Color(0xFF111827),
-    textSecondary: Color(0xFF4B5563),
-    textMuted: Color(0xFF9CA3AF),
+    surfaceLight: Color(0xFFE6EEF5),
+    primaryStart: Color(0xFF1779B5), // Sky
+    primaryEnd: Color(0xFF1779B5),
+    secondary: Color(0xFF2E7D4F), // Grass
+    accent: Color(0xFFF26522), // The orange of the antenna
+    textPrimary: Color(0xFF14263D),
+    textSecondary: Color(0xFF5A6C83),
+    textMuted: Color(0xFF8A9AAE),
     primaryGradient: LinearGradient(
-      colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    glassGradient: LinearGradient(
-      colors: [Colors.black12, Colors.black26],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
+      colors: [Color(0xFF1779B5), Color(0xFF1779B5)],
     ),
   );
 
@@ -179,40 +156,40 @@ class AppTheme {
       ),
       extensions: [darkColors],
       textTheme: TextTheme(
-        displayLarge: GoogleFonts.outfit(
+        displayLarge: GoogleFonts.fredoka(
           fontSize: 32,
           fontWeight: FontWeight.bold,
           color: darkColors.textPrimary,
-          letterSpacing: -0.5,
+          letterSpacing: 0,
         ),
-        headlineMedium: GoogleFonts.outfit(
+        headlineMedium: GoogleFonts.fredoka(
           fontSize: 24,
           fontWeight: FontWeight.w600,
           color: darkColors.textPrimary,
-          letterSpacing: -0.3,
+          letterSpacing: 0,
         ),
-        titleLarge: GoogleFonts.outfit(
+        titleLarge: GoogleFonts.fredoka(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: darkColors.textPrimary,
         ),
-        titleMedium: GoogleFonts.inter(
+        titleMedium: GoogleFonts.nunito(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: darkColors.textPrimary,
         ),
-        bodyLarge: GoogleFonts.inter(
+        bodyLarge: GoogleFonts.nunito(
           fontSize: 15,
           fontWeight: FontWeight.normal,
           color: darkColors.textPrimary,
           height: 1.4,
         ),
-        bodyMedium: GoogleFonts.inter(
+        bodyMedium: GoogleFonts.nunito(
           fontSize: 13,
           fontWeight: FontWeight.normal,
           color: darkColors.textSecondary,
         ),
-        labelLarge: GoogleFonts.inter(
+        labelLarge: GoogleFonts.nunito(
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: darkColors.textMuted,
@@ -241,40 +218,40 @@ class AppTheme {
       ),
       extensions: [lightColors],
       textTheme: TextTheme(
-        displayLarge: GoogleFonts.outfit(
+        displayLarge: GoogleFonts.fredoka(
           fontSize: 32,
           fontWeight: FontWeight.bold,
           color: lightColors.textPrimary,
-          letterSpacing: -0.5,
+          letterSpacing: 0,
         ),
-        headlineMedium: GoogleFonts.outfit(
+        headlineMedium: GoogleFonts.fredoka(
           fontSize: 24,
           fontWeight: FontWeight.w600,
           color: lightColors.textPrimary,
-          letterSpacing: -0.3,
+          letterSpacing: 0,
         ),
-        titleLarge: GoogleFonts.outfit(
+        titleLarge: GoogleFonts.fredoka(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: lightColors.textPrimary,
         ),
-        titleMedium: GoogleFonts.inter(
+        titleMedium: GoogleFonts.nunito(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: lightColors.textPrimary,
         ),
-        bodyLarge: GoogleFonts.inter(
+        bodyLarge: GoogleFonts.nunito(
           fontSize: 15,
           fontWeight: FontWeight.normal,
           color: lightColors.textPrimary,
           height: 1.4,
         ),
-        bodyMedium: GoogleFonts.inter(
+        bodyMedium: GoogleFonts.nunito(
           fontSize: 13,
           fontWeight: FontWeight.normal,
           color: lightColors.textSecondary,
         ),
-        labelLarge: GoogleFonts.inter(
+        labelLarge: GoogleFonts.nunito(
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: lightColors.textMuted,

@@ -180,10 +180,6 @@
   "@reset": {
     "description": "Reset search text button"
   },
-  "appTitle": "Las Fuesas",
-  "@appTitle": {
-    "description": "The title of the application"
-  },
   "noInternet": "No internet connection",
   "@noInternet": {
     "description": "Error message when device has no internet access"

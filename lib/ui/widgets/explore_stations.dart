@@ -162,9 +162,9 @@ class ExploreStationsList extends ConsumerWidget {
     } else {
       return SliverPadding(
         padding: EdgeInsets.fromLTRB(
-          20,
+          12,
           0,
-          20,
+          12,
           100 + MediaQuery.paddingOf(context).bottom,
         ), // Extra space for mini player
         sliver: SliverList(

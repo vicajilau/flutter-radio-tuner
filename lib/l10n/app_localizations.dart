@@ -335,12 +335,6 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get reset;
 
-  /// The title of the application
-  ///
-  /// In en, this message translates to:
-  /// **'Las Fuesas'**
-  String get appTitle;
-
   /// Error message when device has no internet access
   ///
   /// In en, this message translates to:

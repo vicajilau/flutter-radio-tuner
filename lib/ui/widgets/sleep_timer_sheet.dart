@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/extensions/context_l10n.dart';
-import 'glass_container.dart';
+import 'surface_card.dart';
 
 /// Bottom sheet widget allowing users to select or cancel a sleep timer duration.
 /// Schedules automatic playback stoppage based on chosen presets.
@@ -15,14 +15,12 @@ class SleepTimerSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(playbackProvider.notifier);
 
-    return GlassContainer(
+    return SurfaceCard(
       borderRadius: const BorderRadius.only(
         topLeft: Radius.circular(32),
         topRight: Radius.circular(32),
       ),
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
-      opacity: 0.18,
-      borderOpacity: 0.25,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
