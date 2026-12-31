@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../providers/playback_provider.dart';
+import '../../extensions/playback_error_l10n.dart';
 
 /// Tells why the station cannot be heard.
 class PlaybackErrorBanner extends StatelessWidget {
@@ -35,11 +36,7 @@ class PlaybackErrorBanner extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                error == PlaybackError.noInternet
-                    ? context.l10n.noInternet
-                    : (error == PlaybackError.streamOffline
-                          ? context.l10n.streamOffline
-                          : context.l10n.connectionError),
+                error.message(context.l10n),
                 textAlign: TextAlign.left,
                 style: TextStyle(
                   color: context.colors.textPrimary,

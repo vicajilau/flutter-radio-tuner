@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
+import '../common/station_logo.dart';
 
 /// The logo of the station, large.
 class StationArtwork extends StatelessWidget {
@@ -32,21 +33,12 @@ class StationArtwork extends StatelessWidget {
           child: ColoredBox(
             // Many station logos are transparent, and would be lost on the illustration.
             color: Colors.white,
-            child: Image.network(
-              station.favicon,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: context.colors.surfaceLight,
-                  child: Center(
-                    child: Icon(
-                      Icons.radio,
-                      size: 70,
-                      color: context.colors.textMuted,
-                    ),
-                  ),
-                );
-              },
+            child: StationLogo(
+              station: station,
+              placeholder: RadioPlaceholder(
+                iconSize: 70,
+                color: context.colors.textMuted,
+              ),
             ),
           ),
         ),

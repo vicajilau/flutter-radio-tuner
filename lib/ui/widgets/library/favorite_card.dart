@@ -5,6 +5,7 @@ import '../../../models/station_model.dart';
 import '../../../providers/playback_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../common/playback_badge.dart';
+import '../common/station_logo.dart';
 
 /// Grid item / card widget displaying a favorited radio station.
 /// Renders the station favicon, name, country, and responds to tap actions
@@ -54,25 +55,15 @@ class FavoriteCard extends ConsumerWidget {
                         : null,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        station.favicon,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Center(
-                            child: Text(
-                              station.name.isNotEmpty
-                                  ? station.name[0].toUpperCase()
-                                  : 'R',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: context.colors.textSecondary.withValues(
-                                  alpha: 0.6,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                      child: StationLogo(
+                        station: station,
+                        placeholder: InitialPlaceholder(
+                          station: station,
+                          fontSize: 28,
+                          color: context.colors.textSecondary.withValues(
+                            alpha: 0.6,
+                          ),
+                        ),
                       ),
                     ),
                   ),
