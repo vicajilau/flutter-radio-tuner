@@ -16,7 +16,7 @@ import '../splash/picture_rect.dart';
 enum _Mood { playing, waiting, asleep }
 
 /// The animals on the rocks of the header: frogs by day and crickets by night.
-/// They dance or sing while the radio plays and rest while it does not.
+/// They sing while the radio plays and rest while it does not.
 class HeaderAnimals extends ConsumerStatefulWidget {
   const HeaderAnimals({super.key});
 
@@ -40,6 +40,12 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   /// Times the "z" go up after falling asleep. Then everything stays still, so
   /// that an app left open does not keep drawing.
   static const _snores = 3;
+
+  /// Length of the song of a frog, as a fraction of a turn of the clock, the
+  /// croaks in it and how much of each the throat stays full.
+  static const _song = 0.36;
+  static const _croaks = 3;
+  static const _puffed = 0.65;
 
   late final AnimationController _clock = AnimationController(
     vsync: this,
@@ -132,10 +138,16 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   }) {
     final isAsleep = _mood == _Mood.asleep;
     final isPlaying = _mood == _Mood.playing;
-    // Eight steps of the dance in each turn of the clock, and a croak every
-    // other one.
-    final step = math.sin(2 * math.pi * (8 * _clock.value + phase));
-    final isCroaking = isPlaying && (4 * _clock.value + phase) % 1 < 0.5;
+    // They take turns: one croaks a few times while the other listens.
+    final song = (_clock.value - phase) % 1;
+    final isSinging = isPlaying && song < _song;
+    final croak = (song / _song * _croaks) % 1;
+    final isCroaking = isSinging && croak < _puffed;
+    // It swells with each croak, and otherwise just breathes.
+    final swell = isCroaking ? math.sin(math.pi * croak / _puffed) * 0.05 : 0.0;
+    final breath = _mood == _Mood.waiting
+        ? 0.0
+        : math.sin(2 * math.pi * (2 * _clock.value + phase)) * 0.02;
     final side = looksLeft ? -1 : 1;
     // The other drawings are wider than the one sitting. The throat grows to
     // the front, so the back of the frog stays where it was.
@@ -151,10 +163,11 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     return [
       Positioned(
         left: ground.dx + forward - drawn / 2,
-        bottom: bottom - ground.dy + (isPlaying ? step.abs() * 3 : 0),
+        bottom: bottom - ground.dy,
         width: drawn,
-        child: Transform.rotate(
-          angle: isPlaying ? step * 0.12 : 0,
+        child: Transform.scale(
+          scaleX: 1 + swell / 2,
+          scaleY: 1 + swell + breath,
           alignment: Alignment.bottomCenter,
           child: Transform.flip(
             flipX: looksLeft,
@@ -170,12 +183,12 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
         ),
       ),
       if (isAsleep) ..._snoring(ground, width, side, phase),
-      if (isPlaying)
+      if (isSinging)
         _note(
           ground: ground,
           width: width,
           side: side,
-          phase: phase,
+          progress: song / _song,
           color: Illustration.amber,
           outline: Illustration.ink,
         ),
@@ -225,7 +238,7 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
           ground: ground,
           width: width,
           side: side,
-          phase: phase,
+          progress: (3 * _clock.value + phase) % 1,
           color: GlowingCricket.color,
           outline: GlowingCricket.color,
         ),
@@ -260,12 +273,12 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     required Offset ground,
     required double width,
     required int side,
-    required double phase,
+    required double progress,
     required Color color,
     required Color outline,
   }) => RisingMark(
     from: ground + Offset(side * 0.35 * width, -width * 0.7),
-    progress: (3 * _clock.value + phase) % 1,
+    progress: progress,
     rise: width * 0.7,
     drift: side * 0.2 * width,
     size: width * 0.35,
