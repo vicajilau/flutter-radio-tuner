@@ -24,7 +24,7 @@ A Flutter app for Android and iOS to discover and listen to live radio stations 
 *   Sleep timer (5 to 60 minutes) that fades the volume out.
 *   Recovery after network drops and stream failures.
 *   An illustrated design, by day in the light theme and by night in the dark one.
-*   Night screen to fall asleep to: rain, campfire, stream, wind, frogs and crickets, combined at the volume you give each one. The landscape itself is the control, and the moon sets the timer. The radio stays silent while it is open.
+*   Night screen to fall asleep to: rain, thunder, campfire, stream, wind, frogs, crickets and owls, combined at the volume you give each one. The landscape itself is the control, and the moon sets the timer. The radio stays silent while it is open.
 *   Frogs by day and crickets by night that sing while the radio plays and sleep while it does not.
 *   English and Spanish.
 
@@ -149,11 +149,13 @@ The recordings are from [Freesound](https://freesound.org), all under [Creative 
 | Sound | Recording | Author |
 | --- | --- | --- |
 | Rain | [416227](https://freesound.org/s/416227/) | rasunter255 |
+| Thunder | [717845](https://freesound.org/s/717845/) | TRP |
 | Campfire | [729396](https://freesound.org/s/729396/) | HECKFRICKER |
 | Stream | [637977](https://freesound.org/s/637977/) | kyles |
 | Wind | [459981](https://freesound.org/s/459981/) | florianreichelt |
 | Frogs | [687212](https://freesound.org/s/687212/) | Traviow |
 | Crickets | [522299](https://freesound.org/s/522299/) | Defelozedd94 |
+| Owls | [101345](https://freesound.org/s/101345/) | raoul_slayer |
 
 ## 📄 License
 

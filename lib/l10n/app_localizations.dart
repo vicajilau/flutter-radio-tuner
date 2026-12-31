@@ -448,6 +448,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Volume of each sound'**
   String get soundLevels;
+
+  /// No description provided for @soundThunder.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunder'**
+  String get soundThunder;
+
+  /// No description provided for @soundOwls.
+  ///
+  /// In en, this message translates to:
+  /// **'Owls'**
+  String get soundOwls;
 }
 
 class _AppLocalizationsDelegate

@@ -101,7 +101,13 @@ flutter:
     - assets/landscape.jpg
     - assets/landscape_night.jpg
     - assets/night_scene.jpg
+    - assets/owl_sing.png
+    - assets/owl_sleep.png
+    - assets/owlet_sing.png
+    - assets/owlet_sleep.png
     - assets/sounds/
+    - assets/storm_cloud.png
+    - assets/storm_cloud_lit.png
     - assets/splash.jpg
     - assets/splash_night.jpg
 

@@ -207,5 +207,7 @@
   "soundWind": "Wind",
   "soundFrogs": "Frogs",
   "soundCrickets": "Crickets",
-  "soundLevels": "Volume of each sound"
+  "soundLevels": "Volume of each sound",
+  "soundThunder": "Thunder",
+  "soundOwls": "Owls"
 }
