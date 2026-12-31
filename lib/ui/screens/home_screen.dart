@@ -232,12 +232,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      context.l10n.recentlyPlayed,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        color: context.colors.textPrimary,
+                                    Expanded(
+                                      child: Text(
+                                        context.l10n.recentlyPlayed,
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: context.colors.textPrimary,
+                                        ),
                                       ),
                                     ),
                                     TextButton(
