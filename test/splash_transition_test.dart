@@ -7,7 +7,7 @@ import 'package:las_fuesas/ui/screens/home_screen.dart';
 import 'package:las_fuesas/ui/screens/splash_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/fake_platforms.dart';
+import 'support/fake_repository.dart';
 
 void main() {
   testWidgets('the loading illustration flies into the home header', (

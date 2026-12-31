@@ -3,26 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
-import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/ui/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_platforms.dart';
 
-class _LibraryRepository extends FakeRepository {
-  @override
-  Future<List<Station>> getPopularStations({bool forceRefresh = false}) async =>
-      [testStation];
-  @override
-  Future<List<String>> getPopularTags({bool forceRefresh = false}) async => [
-    'pop',
-    'rock',
-  ];
-  @override
-  Future<List<Station>> getFavorites() async => [testStation];
-  @override
-  Future<List<Station>> getHistory() async => [testStation];
-}
+import 'support/fake_repository.dart';
 
 /// The color of every text and icon on screen, in paint order.
 List<String> _colors(WidgetTester tester) => [
@@ -36,7 +22,11 @@ void main() {
       tester,
     ) async {
       final to = from == Brightness.dark ? Brightness.light : Brightness.dark;
-      final repository = _LibraryRepository();
+      final repository = FakeRepository()
+        ..popular = [testStation]
+        ..tags = ['pop', 'rock']
+        ..favorites = [testStation]
+        ..history = [testStation];
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
       Future<void> open(Brightness brightness, Key key) async {

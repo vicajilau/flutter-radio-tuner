@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
-import 'package:las_fuesas/core/repositories/station_repository.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/country.dart';
@@ -11,35 +10,24 @@ import 'package:las_fuesas/ui/widgets/home/country_picker.dart';
 import 'package:las_fuesas/ui/widgets/home/explore_stations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_repository.dart';
+
 const _spain = Country(name: 'Spain', code: 'ES');
 
 Station _station(String name) =>
     Station.fromJson({'stationuuid': name, 'name': name});
 
-class _FakeRepository extends Fake implements StationRepository {
+class _FakeRepository extends FakeRepository {
   final searches = <(String?, String?, String?)>[];
 
   /// Makes searches within a country find nothing.
   bool emptyInCountries = false;
 
-  @override
-  Future<void> initialize() async {}
-  @override
-  Future<List<Station>> getCachedPopularStations() async => [];
-  @override
-  Future<List<String>> getCachedPopularTags() async => [];
-  @override
-  Future<List<Station>> getPopularStations({bool forceRefresh = false}) async =>
-      [_station('worldwide')];
-  @override
-  Future<List<String>> getPopularTags({bool forceRefresh = false}) async => [];
-  @override
-  Future<List<Station>> getHistory() async => [];
-  @override
-  Future<List<Country>> getCountries() async => const [
-    Country(name: 'Germany', code: 'DE'),
-    _spain,
-  ];
+  _FakeRepository() {
+    popular = [_station('worldwide')];
+    countries = const [Country(name: 'Germany', code: 'DE'), _spain];
+  }
+
   @override
   Future<List<Station>> searchStations({
     String? query,
