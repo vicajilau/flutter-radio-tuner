@@ -8,6 +8,12 @@ abstract class SettingsService {
 
   /// Stores the country filter. Null removes it.
   Future<void> saveSelectedCountry(Country? country);
+
+  /// How loud the sound called [name] was left, from 0 to 1. Null if it was
+  /// never changed.
+  double? getSoundVolume(String name);
+
+  Future<void> saveSoundVolume(String name, double volume);
 }
 
 /// [SettingsService] on top of Hive.
@@ -32,4 +38,12 @@ class HiveSettingsService implements SettingsService {
         _countryKey,
         country == null ? '' : '${country.code}:${country.name}',
       );
+
+  @override
+  double? getSoundVolume(String name) =>
+      double.tryParse(_hiveService.getCacheValue('volume_$name') ?? '');
+
+  @override
+  Future<void> saveSoundVolume(String name, double volume) =>
+      _hiveService.putCacheValue('volume_$name', '$volume');
 }

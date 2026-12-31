@@ -106,7 +106,14 @@ class PlayerControls extends ConsumerWidget {
               showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: Colors.transparent,
-                builder: (context) => const SleepTimerSheet(),
+                builder: (context) => SleepTimerSheet(
+                  onSelected: (duration) {
+                    final notifier = ref.read(playbackProvider.notifier);
+                    duration == null
+                        ? notifier.cancelSleepTimer()
+                        : notifier.startSleepTimer(duration);
+                  },
+                ),
               );
             },
           ),

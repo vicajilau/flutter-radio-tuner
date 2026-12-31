@@ -62,6 +62,9 @@ class Playback extends _$Playback {
 
   bool _isWanted = false;
 
+  /// Whether to play again once whatever silenced the radio is over.
+  bool _resumesAfterSuspension = false;
+
   /// True while a pause requested by the connectivity listener is pending, so
   /// that it is not mistaken for a pause made by the user.
   bool _pausingForNetwork = false;
@@ -391,6 +394,30 @@ class Playback extends _$Playback {
     await _player.stop();
   }
 
+  /// Silences the radio while something else sounds, keeping the station.
+  Future<void> suspend() async {
+    _resumesAfterSuspension = _userWantsToPlay;
+    _userWantsToPlay = false;
+    _activePlayCount++; // Invalidate any running retry loops
+    state = state.copyWith(
+      isBuffering: false,
+      isPlaying: false,
+      error: () => null,
+    );
+    await _player.stop();
+  }
+
+  /// Leaves the radio silent when [resume] is called.
+  void stayQuiet() => _resumesAfterSuspension = false;
+
+  /// Plays again what [suspend] silenced, unless there is a reason not to.
+  Future<void> resume() async {
+    final station = state.currentStation;
+    if (!_resumesAfterSuspension || station == null) return;
+    _resumesAfterSuspension = false;
+    await playStation(station, forceReload: true);
+  }
+
   /// Set the system and player volume level.
   void setVolume(double val) {
     final volume = val.clamp(0.0, 1.0);
@@ -422,6 +449,7 @@ class Playback extends _$Playback {
   Future<void> _fallAsleep() async {
     debugPrint('Sleep timer triggered. Stopping playback.');
     _userWantsToPlay = false;
+    _resumesAfterSuspension = false;
     _activePlayCount++; // Invalidate any running retry loops
 
     const steps = 10;

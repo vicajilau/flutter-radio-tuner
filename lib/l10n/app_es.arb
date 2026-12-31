@@ -77,5 +77,14 @@
   "searchWorldwide": "Buscar en todo el mundo",
   "addToFavorites": "Añadir a favoritas",
   "removeFromFavorites": "Quitar de favoritas",
-  "removeFromRecent": "Quitar de recientes"
+  "removeFromRecent": "Quitar de recientes",
+  "nightSounds": "Sonidos de la noche",
+  "nightHint": "Toca el paisaje para escuchar",
+  "soundRain": "Lluvia",
+  "soundCampfire": "Hoguera",
+  "soundStream": "Arroyo",
+  "soundWind": "Viento",
+  "soundFrogs": "Ranas",
+  "soundCrickets": "Grillos",
+  "soundLevels": "Volumen de cada sonido"
 }

@@ -99,19 +99,20 @@ void main() {
     expect(find.text('Reconectando...'), findsOneWidget);
   });
 
-  testWidgets('the sleep timer sheet starts and cancels it', (tester) async {
-    for (final (label, call) in [
-      ('15m', 'sleep 15'),
-      ('Cancelar', 'cancel sleep'),
+  testWidgets('the sleep timer sheet tells what was chosen', (tester) async {
+    for (final (label, duration) in [
+      ('15m', const Duration(minutes: 15)),
+      ('Cancelar', null),
     ]) {
-      final playback = await _pump(
+      final chosen = <Duration?>[];
+      await _pump(
         tester,
         PlaybackState(),
-        const SleepTimerSheet(),
+        SleepTimerSheet(onSelected: chosen.add),
       );
 
       await tester.tap(find.text(label));
-      expect(playback.calls, [call]);
+      expect(chosen, [duration]);
       await tester.pumpWidget(const SizedBox());
     }
   });

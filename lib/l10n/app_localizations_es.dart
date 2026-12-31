@@ -176,4 +176,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeFromRecent => 'Quitar de recientes';
+
+  @override
+  String get nightSounds => 'Sonidos de la noche';
+
+  @override
+  String get nightHint => 'Toca el paisaje para escuchar';
+
+  @override
+  String get soundRain => 'Lluvia';
+
+  @override
+  String get soundCampfire => 'Hoguera';
+
+  @override
+  String get soundStream => 'Arroyo';
+
+  @override
+  String get soundWind => 'Viento';
+
+  @override
+  String get soundFrogs => 'Ranas';
+
+  @override
+  String get soundCrickets => 'Grillos';
+
+  @override
+  String get soundLevels => 'Volumen de cada sonido';
 }
