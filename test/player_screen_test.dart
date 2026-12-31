@@ -98,4 +98,16 @@ void main() {
     );
     expect(tester.getBottomLeft(button.first).dy, lessThanOrEqualTo(790));
   });
+
+  testWidgets('tells when the station has no web page', (tester) async {
+    await show(tester, size: const Size(393, 790));
+
+    await tester.tap(find.byIcon(Icons.language));
+    await tester.pump();
+
+    expect(
+      find.text('No hay sitio web disponible para esta emisora.'),
+      findsOneWidget,
+    );
+  });
 }
