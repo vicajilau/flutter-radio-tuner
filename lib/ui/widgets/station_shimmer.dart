@@ -15,9 +15,9 @@ class StationShimmer extends StatelessWidget {
         children: List.generate(
           5,
           (index) => Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
+            padding: const EdgeInsets.only(bottom: 8.0),
             child: Container(
-              height: 80,
+              height: 72,
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(24),

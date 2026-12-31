@@ -25,12 +25,12 @@ class FavoriteCard extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(right: 14.0),
+      padding: const EdgeInsets.only(right: 10.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
         child: GlassContainer(
-          width: 130,
-          padding: const EdgeInsets.all(12),
+          width: 112,
+          padding: const EdgeInsets.all(9),
           opacity: isCurrent ? 0.15 : 0.04,
           border: isCurrent
               ? Border.all(
@@ -78,7 +78,7 @@ class FavoriteCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               // Title
               Text(
                 station.name.trim(),
@@ -86,17 +86,6 @@ class FavoriteCard extends ConsumerWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: context.colors.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              // Subtitle
-              Text(
-                station.country.isNotEmpty ? station.country : 'Global',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: context.colors.textSecondary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

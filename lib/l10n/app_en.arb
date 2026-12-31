@@ -1,22 +1,18 @@
 {
   "@@locale": "en",
-  "searchPlaceholder": "Search stations, genres, tags...",
+  "searchPlaceholder": "Search stations",
   "@searchPlaceholder": {
     "description": "Placeholder text for the search input field on the home screen"
   },
-  "popularGenres": "Popular Genres",
-  "@popularGenres": {
-    "description": "Header for popular genres category list"
-  },
-  "favoriteStations": "Favorite Stations",
+  "favoriteStations": "Favorites",
   "@favoriteStations": {
     "description": "Header for favorited radio stations list"
   },
-  "recentlyPlayed": "Recently Played",
+  "recentlyPlayed": "Recent",
   "@recentlyPlayed": {
     "description": "Header for recently played history list"
   },
-  "recommendedStations": "Recommended Stations",
+  "recommendedStations": "Recommended",
   "@recommendedStations": {
     "description": "Header for recommended stations list"
   },
@@ -187,10 +183,6 @@
   "appTagline": "PREMIUM RADIO TUNER",
   "@appTagline": {
     "description": "Slogan tagline of the application"
-  },
-  "streamWorldsMusic": "Stream the world's music",
-  "@streamWorldsMusic": {
-    "description": "Slogan displayed on the home page app bar header"
   },
   "appTitle": "Las Fuesas",
   "@appTitle": {

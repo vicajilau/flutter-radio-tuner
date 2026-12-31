@@ -10,6 +10,7 @@ import '../widgets/app_annotated_region.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/library_sections.dart';
+import '../widgets/ambient_glow.dart';
 import '../widgets/genre_selector.dart';
 import '../widgets/explore_stations.dart';
 import '../extensions/browser_error_l10n.dart';
@@ -49,31 +50,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-            // Background ambient glows
-            Positioned(
-              top: -100,
-              left: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.colors.primaryStart.withValues(alpha: 0.04),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 100,
-              right: -100,
-              child: Container(
-                width: 350,
-                height: 350,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.colors.primaryEnd.withValues(alpha: 0.04),
-                ),
-              ),
-            ),
+            // Background ambient glows, which give the glass something to blur.
+            const Positioned.fill(child: AmbientGlow()),
 
             // Main Layout
             SafeArea(
@@ -88,44 +66,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     parent: BouncingScrollPhysics(),
                   ),
                   slivers: [
-                    // Premium App Header
+                    // App Header
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.l10n.appTitle,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .displayLarge
-                                        ?.copyWith(fontSize: 30),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    context.l10n.streamWorldsMusic,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: context.colors.textSecondary,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            // Top Logo Indicator
                             Image.asset(
                               'assets/icon/app_icon_transparent.png',
-                              width: 44,
-                              height: 44,
+                              width: 40,
+                              height: 40,
                               fit: BoxFit.contain,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                context.l10n.appTitle,
+                                style: Theme.of(context).textTheme.displayLarge
+                                    ?.copyWith(fontSize: 28),
+                              ),
                             ),
                           ],
                         ),

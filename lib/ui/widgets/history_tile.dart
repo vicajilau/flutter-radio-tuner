@@ -8,7 +8,7 @@ import 'glass_container.dart';
 import 'playback_badge.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
-/// Features a leading logo, station title, codec info, and handles tap to resume playback.
+/// Features a leading logo and the station name, and handles tap to resume playback.
 class HistoryTile extends ConsumerWidget {
   final Station station;
 
@@ -24,12 +24,12 @@ class HistoryTile extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(right: 12.0),
+      padding: const EdgeInsets.only(right: 8.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
         child: GlassContainer(
-          width: 170,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
+          borderRadius: BorderRadius.circular(14),
           opacity: isCurrent ? 0.12 : 0.04,
           border: isCurrent
               ? Border.all(
@@ -46,13 +46,13 @@ class HistoryTile extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
                     station.favicon,
-                    width: 36,
-                    height: 36,
+                    width: 32,
+                    height: 32,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        width: 36,
-                        height: 36,
+                        width: 32,
+                        height: 32,
                         color: context.colors.surfaceLight,
                         child: Center(
                           child: Icon(
@@ -69,30 +69,17 @@ class HistoryTile extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      station.name.trim(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: context.colors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      station.codec,
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: context.colors.textSecondary,
-                      ),
-                    ),
-                  ],
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
+                child: Text(
+                  station.name.trim(),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: context.colors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

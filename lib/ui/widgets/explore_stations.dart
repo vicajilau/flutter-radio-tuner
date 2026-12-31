@@ -29,7 +29,7 @@ class ExploreSectionTitle extends StatelessWidget {
           final searchQuery = data.$2;
           final hasFilter = selectedTag.isNotEmpty || searchQuery.isNotEmpty;
           return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -39,9 +39,8 @@ class ExploreSectionTitle extends StatelessWidget {
                     hasFilter
                         ? context.l10n.searchResults
                         : context.l10n.recommendedStations,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: 17,
                       color: context.colors.textPrimary,
                     ),
                   ),

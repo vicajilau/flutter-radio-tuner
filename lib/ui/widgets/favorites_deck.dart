@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/favorites_provider.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/extensions/context_l10n.dart';
 import 'favorite_card.dart';
 import 'jiggle_widget.dart';
+import 'section_header.dart';
 
 /// A widget that displays the list of user's favorite radio stations in a
 /// horizontal scrolling layout, supporting drag-and-drop reordering.
@@ -32,19 +32,9 @@ class _FavoritesDeckState extends ConsumerState<FavoritesDeck> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-          child: Text(
-            context.l10n.favoriteStations,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: context.colors.textPrimary,
-            ),
-          ),
-        ),
+        SectionHeader(context.l10n.favoriteStations),
         SizedBox(
-          height: 140,
+          height: MediaQuery.textScalerOf(context).scale(12) * 1.5 + 114,
           child: ReorderableListView.builder(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),

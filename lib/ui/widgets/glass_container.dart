@@ -17,6 +17,9 @@ class GlassContainer extends StatelessWidget {
   final Border? border;
   final BoxShape shape;
 
+  /// Tints the glass, in place of its plain translucent color.
+  final Gradient? gradient;
+
   const GlassContainer({
     super.key,
     required this.child,
@@ -30,6 +33,7 @@ class GlassContainer extends StatelessWidget {
     this.height,
     this.border,
     this.shape = BoxShape.rectangle,
+    this.gradient,
   });
 
   @override
@@ -75,7 +79,8 @@ class GlassContainer extends StatelessWidget {
             padding: padding,
             decoration: BoxDecoration(
               shape: shape,
-              color: dynamicCardColor,
+              color: gradient == null ? dynamicCardColor : null,
+              gradient: gradient,
               borderRadius: shape == BoxShape.circle ? null : borderRadius,
               border:
                   border ?? Border.all(color: dynamicBorderColor, width: 1.0),

@@ -10,19 +10,16 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get searchPlaceholder => 'Buscar emisoras, géneros, etiquetas...';
+  String get searchPlaceholder => 'Buscar emisoras';
 
   @override
-  String get popularGenres => 'Géneros populares';
+  String get favoriteStations => 'Favoritas';
 
   @override
-  String get favoriteStations => 'Emisoras favoritas';
+  String get recentlyPlayed => 'Recientes';
 
   @override
-  String get recentlyPlayed => 'Escuchadas recientemente';
-
-  @override
-  String get recommendedStations => 'Emisoras recomendadas';
+  String get recommendedStations => 'Recomendadas';
 
   @override
   String get searchResults => 'Resultados de búsqueda';
@@ -150,9 +147,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appTagline => 'SINTONIZADOR DE RADIO PREMIUM';
-
-  @override
-  String get streamWorldsMusic => 'Escucha la música del mundo';
 
   @override
   String get appTitle => 'Las Fuesas';
