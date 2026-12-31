@@ -55,6 +55,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             // Main Layout
             SafeArea(
+              // The list runs under the navigation bar, so that it can be seen
+              // through the mini player instead of ending in a hard line.
+              bottom: false,
               child: RefreshIndicator(
                 onRefresh: () async {
                   await ref.read(browserProvider.notifier).refreshData();

@@ -17,12 +17,17 @@ class GenreSelector extends ConsumerWidget {
     final tags = ref.watch(browserProvider.select((p) => p.tags));
     final selectedTag = ref.watch(browserProvider.select((p) => p.selectedTag));
 
+    // Read here: read from the item builder, the chips would keep the old colors
+    // when the theme changes.
+    final colors = context.colors;
+
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: SizedBox(
         height: MediaQuery.textScalerOf(context).scale(13) + 24,
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           // The country filter goes first.
@@ -40,7 +45,7 @@ class GenreSelector extends ConsumerWidget {
                 child: GlassContainer(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   borderRadius: BorderRadius.circular(12),
-                  gradient: isSelected ? context.colors.primaryGradient : null,
+                  gradient: isSelected ? colors.primaryGradient : null,
                   child: Center(
                     widthFactor: 1,
                     child: Text(
@@ -48,9 +53,7 @@ class GenreSelector extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? Colors.white
-                            : context.colors.textPrimary,
+                        color: isSelected ? Colors.white : colors.textPrimary,
                       ),
                     ),
                   ),

@@ -42,6 +42,8 @@ class MiniPlayer extends ConsumerWidget {
               ? radioState.currentTrackTitle!
               : currentStation.name);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final String displaySubtitle = hasError
         ? (radioState.error == PlaybackError.noInternet
               ? context.l10n.reconnecting
@@ -89,12 +91,20 @@ class MiniPlayer extends ConsumerWidget {
               horizontal: 16.0,
               vertical: 10.0,
             ),
-            opacity: 0.15,
+            opacity: 0.08,
             borderOpacity: 0.2,
-            border: Border.all(
-              color: context.colors.primaryStart.withValues(alpha: 0.2),
-              width: 1.0,
-            ),
+            // Dark glass stands out by being lighter than what is behind it. On
+            // a light background it has to be darker: a white one disappears.
+            gradient: isDark
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF3C3282).withValues(alpha: 0.08),
+                      const Color(0xFF3C3282).withValues(alpha: 0.14),
+                    ],
+                  ),
             child: Row(
               children: [
                 // Station Logo
