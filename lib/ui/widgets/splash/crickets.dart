@@ -1,16 +1,14 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../common/glowing_cricket.dart';
+import '../common/rising_mark.dart';
 import 'picture_rect.dart';
 
 /// Two glowing crickets that sing on the rocks of the night illustration.
 class Crickets extends StatelessWidget {
   const Crickets({super.key, required this.clock, required this.alignment});
-
-  static const resting = 'assets/cricket_rest.png';
-  static const singing = 'assets/cricket_sing.png';
 
   final Animation<double> clock;
 
@@ -30,7 +28,6 @@ class Crickets extends StatelessWidget {
   static const _chirps = 3;
 
   static const _width = 0.092;
-  static const _glow = Color(0xFFC6FF6B);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -73,79 +70,32 @@ class Crickets extends StatelessWidget {
         width: width,
         child: Transform.flip(
           flipX: looksLeft,
-          child: _glowing(isChirping ? singing : resting, width, light),
+          child: GlowingCricket(
+            asset: isChirping ? GlowingCricket.singing : GlowingCricket.resting,
+            width: width,
+            light: light,
+          ),
         ),
       ),
       if (isSinging)
         for (var note = 0; note < 2; note++)
-          _note(ground, width, looksLeft, progress * 1.4 - note * 0.35),
-    ];
-  }
-
-  Widget _glowing(String asset, double width, double light) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      // The light it casts around, added to that of the picture.
-      Positioned(
-        left: -width * 0.75,
-        right: -width * 0.75,
-        top: -width * 0.45,
-        bottom: -width * 0.55,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            backgroundBlendMode: BlendMode.plus,
-            gradient: RadialGradient(
-              colors: [
-                _glow.withValues(alpha: 0.55 * light),
-                _glow.withValues(alpha: 0.2 * light),
-                _glow.withValues(alpha: 0),
+          RisingMark(
+            from:
+                ground +
+                Offset((looksLeft ? -0.35 : 0.35) * width, -width * 0.7),
+            progress: progress * 1.4 - note * 0.35,
+            rise: width * 0.8,
+            drift: (looksLeft ? -0.2 : 0.2) * width,
+            size: width * 0.3,
+            child: Icon(
+              Icons.music_note_rounded,
+              size: width * 0.3,
+              color: GlowingCricket.color,
+              shadows: const [
+                Shadow(color: GlowingCricket.color, blurRadius: 8),
               ],
-              stops: const [0, 0.5, 1],
             ),
           ),
-        ),
-      ),
-      // Its own shape, blurred, as a rim of light. Twice, to make it dense.
-      for (var layer = 0; layer < 2; layer++)
-        ImageFiltered(
-          imageFilter: ImageFilter.blur(
-            sigmaX: width * 0.08,
-            sigmaY: width * 0.08,
-            tileMode: TileMode.decal,
-          ),
-          child: Image.asset(asset, color: _glow.withValues(alpha: light)),
-        ),
-      // The body lights up too.
-      Image.asset(
-        asset,
-        color: _glow.withValues(alpha: 0.25 * light),
-        colorBlendMode: BlendMode.srcATop,
-      ),
-    ],
-  );
-
-  /// Rises from the head and fades away.
-  Widget _note(Offset ground, double width, bool looksLeft, double progress) {
-    if (progress <= 0 || progress >= 1) return const SizedBox.shrink();
-
-    final side = looksLeft ? -1 : 1;
-    final size = width * 0.3;
-    return Positioned(
-      left:
-          ground.dx -
-          size / 2 +
-          side * width * (0.35 + 0.2 * progress) +
-          math.sin(2 * math.pi * progress) * size * 0.3,
-      top: ground.dy - width * (0.85 + 0.8 * progress),
-      child: Opacity(
-        opacity: math.sin(math.pi * progress),
-        child: Icon(
-          Icons.music_note_rounded,
-          size: size,
-          color: _glow,
-          shadows: const [Shadow(color: _glow, blurRadius: 8)],
-        ),
-      ),
-    );
+    ];
   }
 }

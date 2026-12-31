@@ -8,6 +8,7 @@ import '../widgets/common/landscape.dart';
 import '../widgets/home/browser_error_banner.dart';
 import '../widgets/home/explore_stations.dart';
 import '../widgets/home/genre_selector.dart';
+import '../widgets/home/header_animals.dart';
 import '../widgets/home/mini_player.dart';
 import '../widgets/home/station_search_bar.dart';
 import '../widgets/home/status_bar_scrim.dart';
@@ -67,12 +68,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     SliverToBoxAdapter(
                       child: SizedBox(
                         height: Landscape.headerHeight(context),
-                        child: Visibility.maintain(
-                          visible: widget.showHeader,
-                          child: const Landscape(
-                            alignment: Landscape.headerAlignment,
-                            fadeOut: true,
-                          ),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Visibility.maintain(
+                              visible: widget.showHeader,
+                              child: const Landscape(
+                                alignment: Landscape.headerAlignment,
+                                fadeOut: true,
+                              ),
+                            ),
+                            // They show up once the picture has arrived.
+                            AnimatedOpacity(
+                              opacity: widget.showHeader ? 1 : 0,
+                              duration: const Duration(milliseconds: 500),
+                              child: const HeaderAnimals(),
+                            ),
+                          ],
                         ),
                       ),
                     ),

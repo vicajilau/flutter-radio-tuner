@@ -1,0 +1,223 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/illustration.dart';
+import '../../../providers/playback_provider.dart';
+import '../common/glowing_cricket.dart';
+import '../common/landscape.dart';
+import '../common/rising_mark.dart';
+import '../splash/frogs.dart';
+import '../splash/picture_rect.dart';
+
+/// What the animals do, after what the radio is doing.
+enum _Mood { playing, waiting, asleep }
+
+/// The animals on the rocks of the header: frogs by day and crickets by night.
+/// They dance or sing while the radio plays and rest while it does not.
+class HeaderAnimals extends ConsumerStatefulWidget {
+  const HeaderAnimals({super.key});
+
+  static const sleepingFrog = 'assets/frog_sleep.png';
+
+  @override
+  ConsumerState<HeaderAnimals> createState() => _HeaderAnimalsState();
+}
+
+class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
+    with SingleTickerProviderStateMixin {
+  /// Rocks of the illustration, as fractions of it, and whether the one on
+  /// each looks left.
+  static const _spots = [
+    (Offset(0.23, 0.882), false),
+    (Offset(0.78, 0.9), true),
+  ];
+
+  /// Times the "z" go up after falling asleep. Then everything stays still, so
+  /// that an app left open does not keep drawing.
+  static const _snores = 3;
+
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+  );
+  _Mood _mood = _Mood.asleep;
+
+  @override
+  void initState() {
+    super.initState();
+    _mood = _moodOf(ref.read(playbackProvider));
+    ref.listenManual(playbackProvider.select(_moodOf), (_, mood) {
+      setState(() => _mood = mood);
+      _animate();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _animate();
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  static _Mood _moodOf(PlaybackState state) {
+    if (state.isBuffering) return _Mood.waiting;
+    return state.isPlaying ? _Mood.playing : _Mood.asleep;
+  }
+
+  void _animate() {
+    _clock
+      ..stop()
+      ..value = 0;
+    // Nothing moves on its own if the device asks for no animations.
+    if (MediaQuery.disableAnimationsOf(context)) return;
+
+    switch (_mood) {
+      case _Mood.playing:
+        unawaited(_clock.repeat());
+      case _Mood.asleep:
+        unawaited(_clock.repeat(count: _snores));
+      case _Mood.waiting:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isNight = Theme.of(context).brightness == Brightness.dark;
+
+    // Decoration: nothing here to read out.
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.biggest;
+          final picture = pictureRect(size, Landscape.headerAlignment);
+          final width = math.min(picture.width * 0.107, 44.0);
+
+          return AnimatedBuilder(
+            animation: _clock,
+            builder: (context, _) => Stack(
+              children: [
+                for (final (index, (spot, looksLeft)) in _spots.indexed)
+                  ...(isNight ? _cricket : _frog)(
+                    ground: picture.topLeft + spot * picture.width,
+                    bottom: size.height,
+                    width: width,
+                    looksLeft: looksLeft,
+                    phase: index * 0.5,
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _frog({
+    required Offset ground,
+    required double bottom,
+    required double width,
+    required bool looksLeft,
+    required double phase,
+  }) {
+    final isAsleep = _mood == _Mood.asleep;
+    // Lying down, the drawing is wider.
+    final drawn = isAsleep ? width * 1.19 : width;
+    // Eight steps of the dance in each turn of the clock.
+    final step = math.sin(2 * math.pi * (8 * _clock.value + phase));
+    final isDancing = _mood == _Mood.playing;
+
+    return [
+      Positioned(
+        left: ground.dx - drawn / 2,
+        bottom: bottom - ground.dy + (isDancing ? step.abs() * 3 : 0),
+        width: drawn,
+        child: Transform.rotate(
+          angle: isDancing ? step * 0.12 : 0,
+          alignment: Alignment.bottomCenter,
+          child: Transform.flip(
+            flipX: looksLeft,
+            child: Image.asset(
+              isAsleep ? HeaderAnimals.sleepingFrog : Frogs.sitting,
+            ),
+          ),
+        ),
+      ),
+      if (isAsleep)
+        for (var z = 0; z < 2; z++)
+          RisingMark(
+            from:
+                ground +
+                Offset((looksLeft ? -0.45 : 0.45) * width, -width * 0.6),
+            progress: (2 * _clock.value + 0.3 + 0.4 * z + phase / 5) % 1,
+            rise: width * 0.6,
+            drift: (looksLeft ? -0.3 : 0.3) * width,
+            size: width * 0.3,
+            child: Text(
+              'z',
+              style: TextStyle(
+                fontSize: width * 0.32,
+                height: 1,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                shadows: const [Shadow(color: Illustration.ink, blurRadius: 4)],
+              ),
+            ),
+          ),
+    ];
+  }
+
+  List<Widget> _cricket({
+    required Offset ground,
+    required double bottom,
+    required double width,
+    required bool looksLeft,
+    required double phase,
+  }) {
+    final isSinging = _mood == _Mood.playing;
+    final isChirping = isSinging && (8 * _clock.value + phase) % 1 < 0.5;
+
+    return [
+      Positioned(
+        left: ground.dx - width / 2,
+        bottom: bottom - ground.dy,
+        width: width,
+        child: Transform.flip(
+          flipX: looksLeft,
+          child: GlowingCricket(
+            asset: isChirping ? GlowingCricket.singing : GlowingCricket.resting,
+            width: width,
+            // Dim while it rests.
+            light: switch (_mood) {
+              _Mood.playing => isChirping ? 1 : 0.7,
+              _Mood.waiting => 0.6,
+              _Mood.asleep => 0.3,
+            },
+          ),
+        ),
+      ),
+      if (isSinging)
+        RisingMark(
+          from:
+              ground + Offset((looksLeft ? -0.35 : 0.35) * width, -width * 0.7),
+          progress: (3 * _clock.value + phase) % 1,
+          rise: width * 0.7,
+          drift: (looksLeft ? -0.2 : 0.2) * width,
+          size: width * 0.35,
+          child: Icon(
+            Icons.music_note_rounded,
+            size: width * 0.35,
+            color: GlowingCricket.color,
+          ),
+        ),
+    ];
+  }
+}
