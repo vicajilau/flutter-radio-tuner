@@ -35,7 +35,7 @@ class CountryChip extends ConsumerWidget {
         child: SurfaceCard(
           padding: const EdgeInsets.only(left: 14, right: 8),
           borderRadius: BorderRadius.circular(14),
-          color: context.colors.primaryStart,
+          color: context.colors.primary,
           child: Row(
             children: [
               ConstrainedBox(
@@ -197,7 +197,7 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
     leading: Text(flag, style: const TextStyle(fontSize: 22)),
     title: Text(name, style: TextStyle(color: context.colors.textPrimary)),
     trailing: isSelected
-        ? Icon(Icons.check, color: context.colors.primaryStart)
+        ? Icon(Icons.check, color: context.colors.primary)
         : null,
     onTap: onTap,
   );

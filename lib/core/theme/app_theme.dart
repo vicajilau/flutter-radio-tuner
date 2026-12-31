@@ -23,33 +23,29 @@ extension ThemeContext on BuildContext {
   }
 }
 
-/// Custom ThemeExtension defining premium colors and gradients for the design system.
+/// Custom ThemeExtension defining the colors of the design system.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   final Color background;
   final Color surface;
   final Color surfaceLight;
-  final Color primaryStart;
-  final Color primaryEnd;
+  final Color primary;
   final Color secondary;
   final Color accent;
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
-  final LinearGradient primaryGradient;
 
   const AppColors({
     required this.background,
     required this.surface,
     required this.surfaceLight,
-    required this.primaryStart,
-    required this.primaryEnd,
+    required this.primary,
     required this.secondary,
     required this.accent,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
-    required this.primaryGradient,
   });
 
   @override
@@ -57,27 +53,23 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? background,
     Color? surface,
     Color? surfaceLight,
-    Color? primaryStart,
-    Color? primaryEnd,
+    Color? primary,
     Color? secondary,
     Color? accent,
     Color? textPrimary,
     Color? textSecondary,
     Color? textMuted,
-    LinearGradient? primaryGradient,
   }) {
     return AppColors(
       background: background ?? this.background,
       surface: surface ?? this.surface,
       surfaceLight: surfaceLight ?? this.surfaceLight,
-      primaryStart: primaryStart ?? this.primaryStart,
-      primaryEnd: primaryEnd ?? this.primaryEnd,
+      primary: primary ?? this.primary,
       secondary: secondary ?? this.secondary,
       accent: accent ?? this.accent,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
-      primaryGradient: primaryGradient ?? this.primaryGradient,
     );
   }
 
@@ -88,23 +80,17 @@ class AppColors extends ThemeExtension<AppColors> {
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceLight: Color.lerp(surfaceLight, other.surfaceLight, t)!,
-      primaryStart: Color.lerp(primaryStart, other.primaryStart, t)!,
-      primaryEnd: Color.lerp(primaryEnd, other.primaryEnd, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
-      primaryGradient: LinearGradient.lerp(
-        primaryGradient,
-        other.primaryGradient,
-        t,
-      )!,
     );
   }
 }
 
-/// Central design system class that defines colors, gradients,
+/// Central design system class that defines colors,
 /// typography, and dark/light theme configurations.
 class AppTheme {
   // Colors taken from the illustration of the village.
@@ -113,39 +99,31 @@ class AppTheme {
     background: Color(0xFF0D141D),
     surface: Color(0xFF17212D),
     surfaceLight: Color(0xFF223244),
-    primaryStart: Color(0xFF5BBCEB), // Sky
-    primaryEnd: Color(0xFF5BBCEB),
+    primary: Color(0xFF5BBCEB), // Sky
     secondary: Color(0xFF6FCF7F), // Grass
     accent: Color(0xFFF26522), // The orange of the antenna
     textPrimary: Color(0xFFF2F6FA),
     textSecondary: Color(0xFF93A4B8),
     textMuted: Color(0xFF6B7C90),
-    primaryGradient: LinearGradient(
-      colors: [Color(0xFF5BBCEB), Color(0xFF5BBCEB)],
-    ),
   );
 
   static const AppColors lightColors = AppColors(
     background: Color(0xFFF5F8FB),
     surface: Color(0xFFFFFFFF),
     surfaceLight: Color(0xFFE6EEF5),
-    primaryStart: Color(0xFF1779B5), // Sky
-    primaryEnd: Color(0xFF1779B5),
+    primary: Color(0xFF1779B5), // Sky
     secondary: Color(0xFF2E7D4F), // Grass
     accent: Color(0xFFF26522), // The orange of the antenna
     textPrimary: Color(0xFF14263D),
     textSecondary: Color(0xFF5A6C83),
     textMuted: Color(0xFF8A9AAE),
-    primaryGradient: LinearGradient(
-      colors: [Color(0xFF1779B5), Color(0xFF1779B5)],
-    ),
   );
 
   static ThemeData get darkTheme {
     return ThemeData.dark().copyWith(
       scaffoldBackgroundColor: darkColors.background,
       colorScheme: ColorScheme.dark(
-        primary: darkColors.primaryStart,
+        primary: darkColors.primary,
         secondary: darkColors.secondary,
         surface: darkColors.surface,
       ),
@@ -207,7 +185,7 @@ class AppTheme {
     return ThemeData.light().copyWith(
       scaffoldBackgroundColor: lightColors.background,
       colorScheme: ColorScheme.light(
-        primary: lightColors.primaryStart,
+        primary: lightColors.primary,
         secondary: lightColors.secondary,
         surface: lightColors.surface,
       ),

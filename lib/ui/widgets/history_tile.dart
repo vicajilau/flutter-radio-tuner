@@ -31,7 +31,7 @@ class HistoryTile extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isCurrent ? context.colors.primaryStart : Colors.transparent,
+            color: isCurrent ? context.colors.primary : Colors.transparent,
             width: 1.5,
           ),
           child: Row(

@@ -50,7 +50,7 @@ class ExploreSectionTitle extends StatelessWidget {
                     onPressed: onReset,
                     child: Text(
                       context.l10n.reset,
-                      style: TextStyle(color: context.colors.primaryStart),
+                      style: TextStyle(color: context.colors.primary),
                     ),
                   ),
               ],
@@ -197,11 +197,11 @@ class _PrimaryButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
-          gradient: context.colors.primaryGradient,
+          color: context.colors.primary,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: context.colors.primaryStart.withValues(alpha: 0.3),
+              color: context.colors.primary.withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),

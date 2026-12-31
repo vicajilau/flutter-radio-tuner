@@ -156,7 +156,7 @@ class MiniPlayer extends ConsumerWidget {
                           color: hasError
                               ? Colors.redAccent
                               : (isBuffering
-                                    ? context.colors.primaryStart
+                                    ? context.colors.primary
                                     : (isPlaying
                                           ? context.colors.secondary
                                           : context.colors.textSecondary)),

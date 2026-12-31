@@ -63,7 +63,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onRefresh: () async {
                   await ref.read(browserProvider.notifier).refreshData();
                 },
-                color: context.colors.primaryStart,
+                color: context.colors.primary,
                 backgroundColor: context.colors.surface,
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(

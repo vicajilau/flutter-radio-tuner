@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/illustration.dart';
 
 /// The illustration of the village: by day in light theme, by night in dark.
 class Landscape extends StatelessWidget {
@@ -23,14 +24,13 @@ class Landscape extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = context.colors.background;
 
     return Stack(
       fit: StackFit.expand,
       children: [
         Image.asset(
-          isDark ? 'assets/landscape_night.jpg' : 'assets/landscape.jpg',
+          Illustration.landscape(context),
           fit: BoxFit.cover,
           alignment: alignment,
           // Keeps the previous picture while the other one loads.

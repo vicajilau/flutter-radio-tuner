@@ -39,7 +39,7 @@ class StationTile extends ConsumerWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             color: isCurrent
-                ? context.colors.primaryStart.withValues(alpha: 0.12)
+                ? context.colors.primary.withValues(alpha: 0.12)
                 : null,
           ),
           child: Row(
@@ -70,7 +70,7 @@ class StationTile extends ConsumerWidget {
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: isCurrent
-                                  ? context.colors.primaryStart
+                                  ? context.colors.primary
                                   : context.colors.textSecondary,
                             ),
                           ),
@@ -93,7 +93,7 @@ class StationTile extends ConsumerWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: isCurrent
-                            ? context.colors.primaryStart
+                            ? context.colors.primary
                             : context.colors.textPrimary,
                       ),
                       maxLines: 1,

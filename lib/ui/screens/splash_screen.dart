@@ -1,13 +1,12 @@
-import 'dart:math';
-
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/browser_provider.dart';
-import '../../core/extensions/context_l10n.dart';
-import '../widgets/landscape.dart';
+import '../../core/theme/illustration.dart';
+import '../widgets/splash/loading_pill.dart';
+import '../widgets/splash/splash_scene.dart';
+import '../widgets/splash/splash_title.dart';
 import 'home_screen.dart';
 
 /// Animated entry point screen of the application.
@@ -60,15 +59,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (_precached) return;
     _precached = true;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final suffix = isDark ? '_night' : '';
     // Holds the first frame until the illustration can be on it.
     final binding = WidgetsBinding.instance..deferFirstFrame();
     precacheImage(
-      AssetImage('assets/splash$suffix.jpg'),
+      AssetImage(Illustration.splash(context)),
       context,
     ).whenComplete(binding.allowFirstFrame);
-    precacheImage(AssetImage('assets/landscape$suffix.jpg'), context);
+    precacheImage(AssetImage(Illustration.landscape(context)), context);
   }
 
   Future<void> _leave() async {
@@ -117,9 +114,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Widget _splash(BuildContext context) {
-    // By day in light theme, by night in dark.
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = isDark ? _nightSky : _sky;
     // The title leaves first, then the sky opens onto the home screen.
     final content = CurvedAnimation(
       parent: _exit,
@@ -141,9 +135,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             children: [
               FadeTransition(
                 opacity: ReverseAnimation(sky),
-                child: ColoredBox(color: background),
+                child: ColoredBox(color: Illustration.sky(context)),
               ),
-              LayoutBuilder(builder: _scene),
+              SplashScene(exit: _exit, scale: _sceneScale),
               FadeTransition(
                 opacity: ReverseAnimation(content),
                 child: SafeArea(
@@ -154,10 +148,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         const Spacer(),
                         ScaleTransition(
                           scale: _titleScale,
-                          child: const _Title('Las Fuesas'),
+                          child: const SplashTitle('Las Fuesas'),
                         ),
                         const Spacer(flex: 8),
-                        const _LoadingPill(),
+                        const LoadingPill(),
                       ],
                     ),
                   ),
@@ -166,160 +160,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  /// The illustration. On a tall screen it sits at the bottom, a bit wider
-  /// than the screen, and its sky carries on into the background above it.
-  /// On the way out it shrinks into the header of the home screen.
-  Widget _scene(BuildContext context, BoxConstraints constraints) {
-    final width = constraints.maxWidth;
-    final height = constraints.maxHeight;
-    final side = max(width, min(width * 1.5, height * 0.72));
-    final start = width >= height
-        ? Rect.fromLTWH(0, 0, width, height)
-        : Rect.fromLTWH((width - side) / 2, height - side, side, side);
-    final end = Rect.fromLTWH(0, 0, width, Landscape.headerHeight(context));
-    final suffix = Theme.of(context).brightness == Brightness.dark
-        ? '_night'
-        : '';
-
-    return AnimatedBuilder(
-      animation: _exit,
-      builder: (context, _) {
-        final t = Curves.easeInOutSine.transform(_exit.value);
-        final alignment = Alignment.lerp(
-          const Alignment(0, -0.2),
-          Landscape.headerAlignment,
-          t,
-        )!;
-        // The edges dissolve, so that the picture does not end in straight
-        // lines. The upper one is gone by the time it reaches the top.
-        final top = 0.15 * (1 - t);
-        final bottom = 0.45 * min(1.0, t * 4);
-
-        return Stack(
-          children: [
-            Positioned.fromRect(
-              rect: Rect.lerp(start, end, t)!,
-              child: ScaleTransition(
-                scale: _sceneScale,
-                alignment: Alignment.bottomCenter,
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0, top, 1 - bottom, 1],
-                    colors: [
-                      Colors.black.withValues(alpha: top == 0 ? 1 : 0),
-                      Colors.black,
-                      Colors.black,
-                      Colors.black.withValues(alpha: bottom == 0 ? 1 : 0),
-                    ],
-                  ).createShader(bounds),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        'assets/splash$suffix.jpg',
-                        fit: BoxFit.cover,
-                        alignment: alignment,
-                      ),
-                      // The tower fades away, leaving the village alone.
-                      if (t > 0)
-                        Opacity(
-                          opacity: t,
-                          child: Landscape(alignment: alignment, fadeOut: true),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// The colors of the sky at the top of each illustration. The native launch
-/// screens use them too.
-const _sky = Color(0xFF47ACE2);
-const _nightSky = Color(0xFF0E1836);
-
-const _ink = Color(0xFF17406B);
-
-/// The app name as a cartoon sticker: rounded letters with a dark outline.
-class _Title extends StatelessWidget {
-  final String text;
-
-  const _Title(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    final style = GoogleFonts.fredoka(
-      fontSize: 52,
-      fontWeight: FontWeight.w700,
-    );
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Stack(
-        children: [
-          ExcludeSemantics(
-            child: Text(
-              text,
-              style: style.copyWith(
-                foreground: Paint()
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = 9
-                  ..strokeJoin = StrokeJoin.round
-                  ..color = _ink,
-              ),
-            ),
-          ),
-          Text(text, style: style.copyWith(color: Colors.white)),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoadingPill extends StatelessWidget {
-  const _LoadingPill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: _ink, width: 2),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: Color(0xFFF26522),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            context.l10n.resolvingNodes,
-            style: GoogleFonts.fredoka(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: _ink,
-            ),
-          ),
-        ],
       ),
     );
   }
