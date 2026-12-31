@@ -10,84 +10,66 @@
 
 # Las Fuesas - Flutter Radio Tuner
 
-A state-of-the-art Flutter mobile application for streaming live global radio stations. Built with a high-end dark glassmorphic design, custom canvas animations, and a decoupled architecture that is 100% testable.
+A Flutter app for Android and iOS to discover and listen to live radio stations from around the world, using the community-driven [Radio Browser](https://www.radio-browser.info) directory.
 
 ---
 
-## 📻 What the App Does & How It Works
+## 📻 Features
 
-**Las Fuesas** allows users to discover, search, and stream radio stations from around the world.
+*   Popular stations, genre filters and search by name.
+*   Favorites with drag-and-drop reordering, and a recently played list.
+*   Background playback with notification and lock screen controls.
+*   Current song title, when the station sends it.
+*   Sleep timer (5 to 60 minutes) that fades the volume out.
+*   Recovery after network drops and stream failures.
+*   Light and dark themes, in English and Spanish.
 
-### Dynamic API Resolution & Data Fetching
-On boot, the app does not rely on a hardcoded server. Instead, it contacts the community-driven **Radio Browser API** resolver at `https://all.api.radio-browser.info/json/servers` to dynamically find the best active, online mirror. Once a base URL is resolved, the app fetches:
-*   **Popular Stations:** High-traffic stations using `/json/stations/topclick`.
-*   **Popular Genres/Tags:** Top tags by station counts using `/json/tags`.
-*   **Custom Searches:** Searches filtered by query name or tag using `/json/stations/search`.
-
-### Seamless Background Audio
-When a station is selected, the app resolves its streaming URL and plays it. It handles redirects and playlists natively, keeping playback alive even when the phone is locked or the application is in the background.
+### Data Fetching
+On boot the app asks `https://all.api.radio-browser.info/json/servers` for the available mirrors and picks one at random, rotating to the next one if a request fails. If the list cannot be fetched, it uses a built-in set of mirrors. Popular stations and genres are cached on the device, so the last results show up right away.
 
 ---
 
-## 📦 Dependencies & Why We Use Them
+## 📦 Main Dependencies
 
-The project relies on specific, curated packages to achieve an enterprise-grade experience:
+| Package | Used for |
+| --- | --- |
+| [just_audio](https://pub.dev/packages/just_audio) | Streaming and playback state |
+| [just_audio_background](https://pub.dev/packages/just_audio_background) | Foreground service, notification and lock screen controls |
+| [audio_session](https://pub.dev/packages/audio_session) | Audio focus and interruptions |
+| [flutter_volume_controller](https://pub.dev/packages/flutter_volume_controller) | Keeping the volume slider in sync with the system volume |
+| [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) | State management and dependency injection |
+| [dio](https://pub.dev/packages/dio) | Requests to the Radio Browser API |
+| [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Detecting network loss and recovery |
+| [hive_ce](https://pub.dev/packages/hive_ce) | Favorites, history and API cache |
+| [material_ui](https://pub.dev/packages/material_ui) | Material widgets |
+| [google_fonts](https://pub.dev/packages/google_fonts) | Outfit and Inter typefaces |
+| [shimmer](https://pub.dev/packages/shimmer) | Loading placeholders |
+| [url_launcher](https://pub.dev/packages/url_launcher) | Opening a station's website |
 
-### Audio & Playback Engine
-*   **[just_audio](https://pub.dev/packages/just_audio):** The core audio engine. We use it for its high-fidelity buffering, seamless stream playing capability, and detailed playback state streams.
-*   **[just_audio_background](https://pub.dev/packages/just_audio_background):** Integrates our playback service with the OS. It registers the app as a foreground service on Android and handles lock screen controls, notifications, and metadata updates on both Android and iOS.
-*   **[audio_session](https://pub.dev/packages/audio_session):** Manages audio focus policies (e.g., pausing when a call is received, routing audio to headphones, and bypassing the physical mute switch on iOS for media playback).
-*   **[flutter_volume_controller](https://pub.dev/packages/flutter_volume_controller):** Synchronizes the system hardware volume controls with the in-app player volume slider.
-
-### Networking & State Management
-*   **[dio](https://pub.dev/packages/dio):** A powerful HTTP client. Used to fetch data from the Radio Browser API, handling request timeouts, custom User-Agents, and JSON parsing.
-*   **[provider](https://pub.dev/packages/provider):** A lightweight state management framework. We use it to register our dependency injection tree and notify UI widgets when playback, volume, or searches update.
-
-### Data Persistence & UI UX
-*   **[shared_preferences](https://pub.dev/packages/shared_preferences):** A persistent key-value store. Used to persist the user's favorite stations and recently played history list across application restarts.
-*   **[shimmer](https://pub.dev/packages/shimmer):** Renders glowing placeholder animations during active data fetches to create a premium visual experience.
-*   **[google_fonts](https://pub.dev/packages/google_fonts):** Loads premium typography (Outfit and Inter) dynamically without bloating the app package.
-*   **[url_launcher](https://pub.dev/packages/url_launcher):** Opens a station's homepage website in the device's default web browser.
+`flutter_volume_controller` is temporarily overridden with a [fork](https://github.com/vicajilau/flutter_volume_controller) until [this fix](https://github.com/yosemiteyss/flutter_volume_controller/pull/107) is released.
 
 ---
 
 ## 📂 Project Architecture
 
-The codebase follows the **Repository Pattern** and enforces **Dependency Inversion** through constructor injection:
+The app follows the repository pattern, with services injected through Riverpod providers:
 
 ```
 lib/
-├── main.dart                  # Dependency Injection tree setup & MaterialApp entry point
+├── main.dart           # Initialization and app entry point
 ├── core/
-│   ├── theme/
-│   │   └── app_theme.dart     # Central styling system (gradients, dark theme, typography)
-│   ├── services/
-│   │   ├── api_service.dart   # Service interface & implementation communicating with Radio Browser API
-│   │   ├── audio_initializer.dart # Handles audio session initialization & background playback settings
-│   │   ├── favorites_service.dart # Local persistence layer for favorited stations
-│   │   └── history_service.dart   # Local persistence layer for playback history
-│   └── repositories/
-│       └── station_repository.dart # Aggregates API & local services (Single Source of Truth)
-├── models/
-│   └── station_model.dart     # Station serialization & field fallbacks
-├── providers/
-│   ├── favorites_provider.dart # Manages favorite lists and UI notifications
-│   └── radio_provider.dart    # Manages player state, sleep timers, volume sync, and searches
+│   ├── di/             # Riverpod providers for services and repositories
+│   ├── extensions/     # BuildContext helpers
+│   ├── repositories/   # Station repository (API and local data)
+│   ├── services/       # API, audio setup, storage and reconnect policy
+│   └── theme/          # Colors and typography
+├── l10n/               # Translations (ARB files and generated code)
+├── models/             # Station model
+├── providers/          # Playback, browsing and favorites state
 └── ui/
-    ├── widgets/
-    │   ├── glass_container.dart # Glassmorphic visual container wrapping UI elements
-    │   ├── visualizer.dart      # CustomPainter rendering glowing procedural waveforms
-    │   ├── mini_player.dart     # Floating bottom player bar
-    │   ├── station_tile.dart    # Individual station list item with equalizer animation
-    │   ├── genre_selector.dart  # Genre selector chips row
-    │   ├── favorite_card.dart   # Card representation of a favorite station
-    │   ├── history_tile.dart    # Compact recently played item
-    │   ├── sleep_timer_sheet.dart # Selection panel for sleep durations
-    │   └── station_shimmer.dart # Loading skeleton placeholders
-    └── screens/
-        ├── splash_screen.dart   # Entry logo animations and API resolving sequences
-        ├── home_screen.dart     # Main dashboard (search, decks, and error screens)
-        └── player_screen.dart   # Full-screen player with volume and sleep timers
+    ├── extensions/     # Translated error messages
+    ├── screens/        # Splash, home and player
+    └── widgets/        # Reusable widgets
 ```
 
 ---
@@ -96,36 +78,33 @@ lib/
 
 ### 📋 Prerequisites
 *   **Flutter SDK** (`>= 3.47.0`) - [Install Flutter](https://docs.flutter.dev/get-started/install)
-*   **CocoaPods** (for iOS builds)
-*   **Xcode** (Required for iOS builds)
-*   **Android Studio & SDK** (Required for Android builds)
+*   **Android Studio & SDK** for Android builds
+*   **Xcode** and **CocoaPods** for iOS builds
 
 ### 📥 Run Commands
 
-1.  **Clone the Repository** and navigate to the project root:
-    ```bash
-    cd /Users/vicajilau/Developer/Flutter/flutter-radio-tuner
-    ```
+```bash
+git clone https://github.com/vicajilau/flutter-radio-tuner.git
+cd flutter-radio-tuner
+flutter pub get
+dart run build_runner build
+flutter run
+```
 
-2.  **Download Packages:**
-    ```bash
-    flutter pub get
-    ```
+To check your changes:
 
-3.  **Run Static Analysis:**
-    ```bash
-    flutter analyze
-    ```
+```bash
+dart format .
+flutter analyze
+flutter test
+```
 
-4.  **Run Automated Tests:**
-    ```bash
-    flutter test
-    ```
+The Riverpod code (`*.g.dart`) is not committed. Run `build_runner` again after changing a `@riverpod` provider, and `gen-l10n` after changing the translations:
 
-5.  **Run the App:**
-    ```bash
-    flutter run
-    ```
+```bash
+dart run build_runner build
+flutter gen-l10n
+```
 
 ### 🔐 Signing Android Releases
 
