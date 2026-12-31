@@ -54,17 +54,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Emisoras favoritas'), findsOneWidget);
-    expect(find.text('Escuchadas recientemente'), findsOneWidget);
+    expect(find.text('Favoritas'), findsOneWidget);
+    expect(find.text('Recientes'), findsOneWidget);
 
     await container.read(browserProvider.notifier).search(query: 'jazz');
     await tester.pumpAndSettle();
-    expect(find.text('Emisoras favoritas'), findsNothing);
-    expect(find.text('Escuchadas recientemente'), findsNothing);
+    expect(find.text('Favoritas'), findsNothing);
+    expect(find.text('Recientes'), findsNothing);
 
     await container.read(browserProvider.notifier).clearFilters();
     await tester.pumpAndSettle();
-    expect(find.text('Emisoras favoritas'), findsOneWidget);
-    expect(find.text('Escuchadas recientemente'), findsOneWidget);
+    expect(find.text('Favoritas'), findsOneWidget);
+    expect(find.text('Recientes'), findsOneWidget);
   });
 }

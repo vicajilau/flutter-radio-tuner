@@ -98,31 +98,25 @@ abstract class AppLocalizations {
   /// Placeholder text for the search input field on the home screen
   ///
   /// In en, this message translates to:
-  /// **'Search stations, genres, tags...'**
+  /// **'Search stations'**
   String get searchPlaceholder;
-
-  /// Header for popular genres category list
-  ///
-  /// In en, this message translates to:
-  /// **'Popular Genres'**
-  String get popularGenres;
 
   /// Header for favorited radio stations list
   ///
   /// In en, this message translates to:
-  /// **'Favorite Stations'**
+  /// **'Favorites'**
   String get favoriteStations;
 
   /// Header for recently played history list
   ///
   /// In en, this message translates to:
-  /// **'Recently Played'**
+  /// **'Recent'**
   String get recentlyPlayed;
 
   /// Header for recommended stations list
   ///
   /// In en, this message translates to:
-  /// **'Recommended Stations'**
+  /// **'Recommended'**
   String get recommendedStations;
 
   /// Header showing search query results
@@ -346,12 +340,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PREMIUM RADIO TUNER'**
   String get appTagline;
-
-  /// Slogan displayed on the home page app bar header
-  ///
-  /// In en, this message translates to:
-  /// **'Stream the world\'s music'**
-  String get streamWorldsMusic;
 
   /// The title of the application
   ///

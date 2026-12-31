@@ -46,12 +46,14 @@ class MiniPlayer extends ConsumerWidget {
         ? (radioState.error == PlaybackError.noInternet
               ? context.l10n.reconnecting
               : context.l10n.paused)
-        : ((radioState.currentTrackTitle != null &&
-                  radioState.currentTrackTitle!.isNotEmpty)
-              ? '${currentStation.name}  •  ${isBuffering ? context.l10n.bufferingStream : (isPlaying ? context.l10n.playingLive : context.l10n.paused)}'
-              : (isBuffering
-                    ? context.l10n.bufferingStream
-                    : '${isPlaying ? context.l10n.playingLive : context.l10n.paused}${currentStation.bitrate > 0 ? '  •  ${currentStation.bitrate} kbps' : ''}'));
+        : (isBuffering
+              ? context.l10n.bufferingStream
+              : ((radioState.currentTrackTitle != null &&
+                        radioState.currentTrackTitle!.isNotEmpty)
+                    ? currentStation.name
+                    : (isPlaying
+                          ? context.l10n.playingLive
+                          : context.l10n.paused)));
 
     return SafeArea(
       top: false,

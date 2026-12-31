@@ -9,8 +9,8 @@ import 'glass_container.dart';
 import 'playback_badge.dart';
 
 /// List tile widget representing a radio station in list views.
-/// Renders favicon, title, tags, country code, votes count,
-/// favorite toggle button, and a mini active visualizer bar if playing.
+/// Renders favicon, title, country, tags, votes count,
+/// favorite toggle button, and the playback state on the logo.
 class StationTile extends ConsumerWidget {
   final Station station;
 
@@ -30,11 +30,20 @@ class StationTile extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: const EdgeInsets.only(bottom: 8.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
         child: GlassContainer(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 9.0),
+          borderRadius: BorderRadius.circular(22),
+          gradient: isCurrent
+              ? LinearGradient(
+                  colors: [
+                    context.colors.primaryStart.withValues(alpha: 0.22),
+                    context.colors.primaryEnd.withValues(alpha: 0.12),
+                  ],
+                )
+              : null,
           opacity: isCurrent ? 0.12 : 0.04,
           borderOpacity: isCurrent ? 0.25 : 0.08,
           border: isCurrent
@@ -50,8 +59,8 @@ class StationTile extends ConsumerWidget {
                 stationuuid: station.stationuuid,
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  width: 56,
-                  height: 56,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
                     gradient: LinearGradient(
@@ -95,7 +104,7 @@ class StationTile extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
 
               // Details
               Expanded(
@@ -114,42 +123,32 @@ class StationTile extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      station.tags.isNotEmpty
-                          ? station.tags
-                                .split(',')
-                                .take(3)
-                                .join(', ')
-                                .toLowerCase()
-                          : (station.country.isNotEmpty
-                                ? station.country
-                                : 'Internet Radio'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.colors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
                     Row(
                       children: [
-                        if (station.bitrate > 0) ...[
-                          _buildBadge(context, '${station.bitrate} kbps'),
-                          const SizedBox(width: 8),
-                        ],
+                        Flexible(
+                          child: Text(
+                            _details,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.colors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
                         Icon(
                           Icons.thumb_up_alt_outlined,
-                          size: 11,
-                          color: context.colors.textMuted,
+                          size: 12,
+                          color: context.colors.textSecondary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           station.votes.toString(),
                           style: TextStyle(
-                            fontSize: 11,
-                            color: context.colors.textMuted,
+                            fontSize: 12,
+                            color: context.colors.textSecondary,
                           ),
                         ),
                       ],
@@ -182,24 +181,10 @@ class StationTile extends ConsumerWidget {
     );
   }
 
-  Widget _buildBadge(BuildContext context, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: context.colors.textPrimary.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(
-          color: context.colors.textPrimary.withValues(alpha: 0.05),
-        ),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
-          color: context.colors.textSecondary,
-        ),
-      ),
-    );
+  /// Country and first genres of the station.
+  String get _details {
+    final tags = station.tagList.take(2).join(', ').toLowerCase();
+    final parts = [station.country, tags].where((part) => part.isNotEmpty);
+    return parts.isEmpty ? 'Internet Radio' : parts.join(' · ');
   }
 }

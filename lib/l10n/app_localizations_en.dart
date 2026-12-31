@@ -10,19 +10,16 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get searchPlaceholder => 'Search stations, genres, tags...';
+  String get searchPlaceholder => 'Search stations';
 
   @override
-  String get popularGenres => 'Popular Genres';
+  String get favoriteStations => 'Favorites';
 
   @override
-  String get favoriteStations => 'Favorite Stations';
+  String get recentlyPlayed => 'Recent';
 
   @override
-  String get recentlyPlayed => 'Recently Played';
-
-  @override
-  String get recommendedStations => 'Recommended Stations';
+  String get recommendedStations => 'Recommended';
 
   @override
   String get searchResults => 'Search Results';
@@ -146,9 +143,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTagline => 'PREMIUM RADIO TUNER';
-
-  @override
-  String get streamWorldsMusic => 'Stream the world\'s music';
 
   @override
   String get appTitle => 'Las Fuesas';
