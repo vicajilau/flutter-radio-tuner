@@ -86,5 +86,7 @@
   "soundWind": "Viento",
   "soundFrogs": "Ranas",
   "soundCrickets": "Grillos",
-  "soundLevels": "Volumen de cada sonido"
+  "soundLevels": "Volumen de cada sonido",
+  "soundThunder": "Truenos",
+  "soundOwls": "Búhos"
 }

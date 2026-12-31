@@ -10,6 +10,7 @@ import '../extensions/context_l10n.dart';
 import '../widgets/night/night_creatures.dart';
 import '../widgets/night/night_layout.dart';
 import '../widgets/night/night_mixer_sheet.dart';
+import '../widgets/night/night_storm.dart';
 import '../widgets/night/night_weather.dart';
 import '../widgets/player/sleep_timer_sheet.dart';
 
@@ -190,8 +191,14 @@ class _NightScreenState extends ConsumerState<NightScreen>
                       isFrogSinging: sounds(NightSound.frogs),
                       isCricketSinging: sounds(NightSound.crickets),
                       isFireLit: sounds(NightSound.campfire),
+                      areOwlsHooting: sounds(NightSound.owls),
                     ),
                   ),
+                ),
+                NightStormCloud(
+                  clock: _clock,
+                  picture: picture,
+                  isShown: sounds(NightSound.thunder),
                 ),
                 IgnorePointer(
                   child: CustomPaint(
@@ -202,8 +209,14 @@ class _NightScreenState extends ConsumerState<NightScreen>
                   ),
                 ),
                 sound(NightLayout.tree, NightSound.wind, l10n.soundWind),
+                // Over the tree, so that touching them is not touching it.
+                sound(NightLayout.owls, NightSound.owls, l10n.soundOwls),
                 sound(NightLayout.leftCloud, NightSound.rain, l10n.soundRain),
-                sound(NightLayout.rightCloud, NightSound.rain, l10n.soundRain),
+                sound(
+                  NightLayout.rightCloud,
+                  NightSound.thunder,
+                  l10n.soundThunder,
+                ),
                 sound(NightLayout.stream, NightSound.stream, l10n.soundStream),
                 sound(NightLayout.frog, NightSound.frogs, l10n.soundFrogs),
                 sound(

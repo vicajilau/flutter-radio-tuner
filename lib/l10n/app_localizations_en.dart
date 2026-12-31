@@ -198,4 +198,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundLevels => 'Volume of each sound';
+
+  @override
+  String get soundThunder => 'Thunder';
+
+  @override
+  String get soundOwls => 'Owls';
 }

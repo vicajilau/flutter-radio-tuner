@@ -51,9 +51,9 @@ class NightWeatherPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < 90; i++) {
       // A whole number of falls per turn of the clock, to repeat seamlessly.
-      final fall = (clock.value * (26 + i % 5) + _scatter(i, 0.618)) % 1;
+      final fall = (clock.value * (26 + i % 5) + _scatter(i, 0.5698)) % 1;
       final from = Offset(
-        _scatter(i, 0.3819) * (size.width + 60) - fall * 40,
+        _scatter(i, 0.7549) * (size.width + 60) - fall * 40,
         fall * (size.height + 40) - 20,
       );
       canvas.drawLine(from, from + const Offset(-3, 16), drop);

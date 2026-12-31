@@ -9,7 +9,7 @@ import '../home/header_animals.dart';
 import '../splash/frogs.dart';
 import 'night_layout.dart';
 
-/// The frog, the cricket and the campfire: asleep or out until their sound is
+/// The frog, the cricket, the owls and the campfire: asleep or out until their sound is
 /// turned on. To be laid in a [Stack] over the scene, in [picture].
 List<Widget> nightCreatures({
   required Rect picture,
@@ -17,6 +17,7 @@ List<Widget> nightCreatures({
   required bool isFrogSinging,
   required bool isCricketSinging,
   required bool isFireLit,
+  required bool areOwlsHooting,
 }) {
   final scale = picture.width / NightLayout.size.width;
 
@@ -53,7 +54,27 @@ List<Widget> nightCreatures({
   final isChirping = isCricketSinging && chirp < 1;
   final flicker = wave(14);
 
+  // The owls take turns too, every six seconds: first the big one.
+  final call = (clock * 10) % 1;
+  final isOwlHooting = areOwlsHooting && call < 0.35;
+  final isOwletHooting = areOwlsHooting && call >= 0.55 && call < 0.8;
+
+  Widget owl(String name, bool isHooting) => Transform.scale(
+    // It breathes while it is awake.
+    scaleY: 1 + (areOwlsHooting ? 0.025 * wave(15) : 0),
+    alignment: Alignment.bottomCenter,
+    child: Image.asset(
+      'assets/${name}_${isHooting ? 'sing' : 'sleep'}.png',
+      gaplessPlayback: true,
+    ),
+  );
+
   return [
+    standing(NightLayout.owlSeat, 82, owl('owl', isOwlHooting)),
+    standing(NightLayout.owletSeat, 58, owl('owlet', isOwletHooting)),
+    if (isOwlHooting) note(NightLayout.owlSeat, -1, call / 0.35, Colors.white),
+    if (isOwletHooting)
+      note(NightLayout.owletSeat, 1, (call - 0.55) / 0.25, Colors.white),
     if (isFireLit)
       Positioned.fromRect(
         rect: NightLayout.place(

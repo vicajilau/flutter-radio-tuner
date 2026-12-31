@@ -42,19 +42,25 @@ void main() {
 
     for (final label in [
       'Viento',
+      'Búhos',
       'Lluvia',
+      'Truenos',
       'Arroyo',
       'Ranas',
       'Grillos',
       'Hoguera',
     ]) {
-      await tester.tap(find.bySemanticsLabel(label).first);
+      // Near the top: the owls sit in the middle of the tree.
+      final area = tester.getRect(find.bySemanticsLabel(label).first);
+      await tester.tapAt(area.topCenter + const Offset(0, 20));
     }
     await tester.pump();
 
     expect(night.toggled, [
       NightSound.wind,
+      NightSound.owls,
       NightSound.rain,
+      NightSound.thunder,
       NightSound.stream,
       NightSound.frogs,
       NightSound.crickets,
@@ -66,6 +72,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(Slider), findsNWidgets(6));
+    expect(find.byType(Slider), findsNWidgets(8));
   });
 }
