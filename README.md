@@ -95,7 +95,7 @@ lib/
 ## 🚀 How to Run the Application
 
 ### 📋 Prerequisites
-*   **Flutter SDK** (`>= 3.12.2`) - [Install Flutter](https://docs.flutter.dev/get-started/install)
+*   **Flutter SDK** (`>= 3.47.0`) - [Install Flutter](https://docs.flutter.dev/get-started/install)
 *   **CocoaPods** (for iOS builds)
 *   **Xcode** (Required for iOS builds)
 *   **Android Studio & SDK** (Required for Android builds)
@@ -125,6 +125,28 @@ lib/
 5.  **Run the App:**
     ```bash
     flutter run
+    ```
+
+### 🔐 Signing Android Releases
+
+Release builds are signed with your own key. Without it they fall back to the debug keys, which stores reject.
+
+1.  **Create the keystore** outside the repository, and keep a backup of it and its passwords:
+    ```bash
+    keytool -genkeypair -v -keystore ~/las-fuesas-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+    ```
+
+2.  **Create `android/key.properties`** (ignored by git):
+    ```properties
+    storeFile=/absolute/path/to/las-fuesas-upload.jks
+    storePassword=your-store-password
+    keyAlias=upload
+    keyPassword=your-key-password
+    ```
+
+3.  **Build the bundle** to upload to Google Play:
+    ```bash
+    flutter build appbundle
     ```
 
 ---
