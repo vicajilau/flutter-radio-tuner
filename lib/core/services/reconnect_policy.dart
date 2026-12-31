@@ -1,12 +1,12 @@
 /// How playback reconnects when a live stream fails.
 class ReconnectPolicy {
   const ReconnectPolicy({
-    this.maxAttempts = 3,
+    this.maxAttempts = 5,
     this.delay = const Duration(seconds: 2),
     this.stablePeriod = const Duration(seconds: 30),
   });
 
-  /// Consecutive attempts made before giving up.
+  /// Consecutive attempts made after a failure before giving up.
   final int maxAttempts;
 
   /// Wait before each attempt.

@@ -6,6 +6,7 @@ import 'package:las_fuesas/providers/playback_provider.dart';
 import 'support/fake_platforms.dart';
 
 const _policy = ReconnectPolicy(
+  maxAttempts: 3,
   delay: Duration(milliseconds: 100),
   stablePeriod: Duration(milliseconds: 500),
 );
@@ -91,4 +92,45 @@ void main() {
       expect(state().isPlaying, isTrue);
     },
   );
+
+  test('tries again a station that fails to load', () async {
+    audio.failingLoads = 2;
+
+    await container
+        .read(playbackProvider.notifier)
+        .playStation(testStation, forceReload: true);
+    await waitForRetry();
+
+    expect(audio.loads, 4);
+    expect(state().isPlaying, isTrue);
+    expect(state().error, isNull);
+  });
+
+  test('gives up on a station that never loads', () async {
+    audio.failingLoads = 10;
+
+    await container
+        .read(playbackProvider.notifier)
+        .playStation(testStation, forceReload: true);
+    await waitForRetry();
+
+    // The first time and three more.
+    expect(audio.loads, 5);
+    expect(state().error, PlaybackError.streamOffline);
+    expect(state().isBuffering, isFalse);
+  });
+
+  test('stops trying a station that fails to load once stopped', () async {
+    audio.failingLoads = 10;
+    final playback = container.read(playbackProvider.notifier);
+
+    final loading = playback.playStation(testStation, forceReload: true);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await playback.stopRadio();
+    await loading;
+
+    expect(audio.loads, 2);
+    expect(state().currentStation, isNull);
+    expect(state().error, isNull);
+  });
 }
