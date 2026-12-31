@@ -1,12 +1,12 @@
-import 'dart:ui';
+import 'dart:math';
 
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/browser_provider.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/extensions/context_l10n.dart';
-import '../widgets/app_annotated_region.dart';
 import 'home_screen.dart';
 
 /// Animated entry point screen of the application.
@@ -23,8 +23,8 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
+  late Animation<double> _titleScale;
+  late Animation<double> _sceneScale;
 
   @override
   void initState() {
@@ -34,17 +34,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       duration: const Duration(milliseconds: 1600),
     );
 
-    _scaleAnimation = Tween<double>(
-      begin: 0.6,
+    _titleScale = Tween<double>(
+      begin: 0.4,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
-      ),
-    );
+    _sceneScale = Tween<double>(
+      begin: 1.08,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _controller.forward();
     _navigateToHome();
@@ -90,158 +87,142 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AppAnnotatedRegion(
+    // The illustration is always a sunny day, whatever the theme.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              colors: [
-                isDark ? const Color(0xFF1E1E38) : const Color(0xFFE2E8F0),
-                context.colors.background,
-              ],
-              center: Alignment.center,
-              radius: 1.2,
-            ),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Ambient glow backdrops
-              Positioned(
-                top: MediaQuery.of(context).size.height * 0.3,
-                child: Container(
-                  width: 250,
-                  height: 250,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: context.colors.primaryStart.withValues(alpha: 0.08),
-                  ),
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                    child: Container(color: Colors.transparent),
-                  ),
-                ),
-              ),
-
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      return Opacity(
-                        opacity: _fadeAnimation.value,
-                        child: Transform.scale(
-                          scale: _scaleAnimation.value,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: context.colors.textPrimary.withValues(
-                          alpha: 0.02,
-                        ),
-                        border: Border.all(
-                          color: context.colors.textPrimary.withValues(
-                            alpha: 0.05,
-                          ),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: context.colors.primaryStart.withValues(
-                              alpha: 0.15,
-                            ),
-                            blurRadius: 40,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: ShaderMask(
-                        shaderCallback: (bounds) =>
-                            context.colors.primaryGradient.createShader(bounds),
-                        child: const Icon(
-                          Icons.radio,
-                          size: 80,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      return Opacity(
-                        opacity: _fadeAnimation.value,
-                        child: child,
-                      );
-                    },
-                    child: Column(
-                      children: [
-                        Text(
-                          'LAS FUESAS',
-                          style: Theme.of(context).textTheme.displayLarge
-                              ?.copyWith(
-                                fontSize: 26,
-                                letterSpacing: 8.0,
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          context.l10n.appTagline,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                fontSize: 10,
-                                color: context.colors.primaryStart,
-                                letterSpacing: 4.5,
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              // Bottom Loading Indicator
-              Positioned(
-                bottom: 60,
+        backgroundColor: _sky,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            LayoutBuilder(builder: _scene),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
                 child: Column(
                   children: [
-                    SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          context.colors.primaryStart,
-                        ),
-                      ),
+                    const Spacer(),
+                    ScaleTransition(
+                      scale: _titleScale,
+                      child: const _Title('Las Fuesas'),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      context.l10n.resolvingNodes,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 11,
-                        color: context.colors.textMuted,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
+                    const Spacer(flex: 8),
+                    const _LoadingPill(),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  /// The illustration. On a tall screen it sits at the bottom, a bit wider
+  /// than the screen, and its sky carries on into the background above it.
+  Widget _scene(BuildContext context, BoxConstraints constraints) {
+    final width = constraints.maxWidth;
+    final height = constraints.maxHeight;
+    final image = ScaleTransition(
+      scale: _sceneScale,
+      alignment: Alignment.bottomCenter,
+      child: Image.asset(
+        'assets/splash.jpg',
+        fit: BoxFit.cover,
+        alignment: const Alignment(0, -0.2),
+      ),
+    );
+    if (width >= height) return image;
+
+    final side = max(width, min(width * 1.5, height * 0.72));
+    return Stack(
+      children: [
+        Positioned(
+          left: (width - side) / 2,
+          bottom: 0,
+          width: side,
+          height: side,
+          child: image,
+        ),
+      ],
+    );
+  }
+}
+
+/// The color of the sky at the top of the illustration. The native launch
+/// screens use it too.
+const _sky = Color(0xFF47ACE2);
+
+const _ink = Color(0xFF17406B);
+
+/// The app name as a cartoon sticker: rounded letters with a dark outline.
+class _Title extends StatelessWidget {
+  final String text;
+
+  const _Title(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final style = GoogleFonts.fredoka(
+      fontSize: 52,
+      fontWeight: FontWeight.w700,
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Stack(
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              text,
+              style: style.copyWith(
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 9
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = _ink,
+              ),
+            ),
+          ),
+          Text(text, style: style.copyWith(color: Colors.white)),
+        ],
+      ),
+    );
+  }
+}
+
+class _LoadingPill extends StatelessWidget {
+  const _LoadingPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: _ink, width: 2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: Color(0xFFF26522),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            context.l10n.resolvingNodes,
+            style: GoogleFonts.fredoka(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: _ink,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -110,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bufferingStream => 'Buffering stream...';
 
   @override
-  String get resolvingNodes => 'Resolving radio nodes...';
+  String get resolvingNodes => 'Tuning in...';
 
   @override
   String get connectionError => 'Connection Error';
@@ -140,9 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reset => 'Reset';
-
-  @override
-  String get appTagline => 'PREMIUM RADIO TUNER';
 
   @override
   String get appTitle => 'Las Fuesas';

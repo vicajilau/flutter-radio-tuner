@@ -140,7 +140,7 @@
   "@bufferingStream": {
     "description": "Detailed buffering status message"
   },
-  "resolvingNodes": "Resolving radio nodes...",
+  "resolvingNodes": "Tuning in...",
   "@resolvingNodes": {
     "description": "Splash screen loading status message"
   },
@@ -179,10 +179,6 @@
   "reset": "Reset",
   "@reset": {
     "description": "Reset search text button"
-  },
-  "appTagline": "PREMIUM RADIO TUNER",
-  "@appTagline": {
-    "description": "Slogan tagline of the application"
   },
   "appTitle": "Las Fuesas",
   "@appTitle": {

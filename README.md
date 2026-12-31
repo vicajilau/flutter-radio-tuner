@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/app_icon_transparent.png" width="160" alt="Las Fuesas Logo" />
+  <img src=".github/assets/app_icon.png" width="160" alt="Las Fuesas Logo" />
 </p>
 
 <p align="center">

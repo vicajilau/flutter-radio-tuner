@@ -278,7 +278,7 @@ abstract class AppLocalizations {
   /// Splash screen loading status message
   ///
   /// In en, this message translates to:
-  /// **'Resolving radio nodes...'**
+  /// **'Tuning in...'**
   String get resolvingNodes;
 
   /// Error message when radio server is offline
@@ -334,12 +334,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset'**
   String get reset;
-
-  /// Slogan tagline of the application
-  ///
-  /// In en, this message translates to:
-  /// **'PREMIUM RADIO TUNER'**
-  String get appTagline;
 
   /// The title of the application
   ///
