@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Referenced by name from Dart, so resource shrinking cannot see its use. -->
+<!-- Looked up by name, from Dart and from audio_service for the buttons of the
+     notification, so resource shrinking cannot see their use. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notification" />
+    tools:keep="@drawable/ic_notification,@drawable/audio_service_*" />
