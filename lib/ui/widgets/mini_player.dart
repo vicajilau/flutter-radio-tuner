@@ -6,7 +6,7 @@ import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/extensions/context_l10n.dart';
 import '../screens/player_screen.dart';
-import 'glass_container.dart';
+import 'surface_card.dart';
 
 /// Persistent mini player widget displayed at the bottom of the home screen.
 /// Provides access to quick playback controls (play/pause, favorite toggle)
@@ -41,8 +41,6 @@ class MiniPlayer extends ConsumerWidget {
                   radioState.currentTrackTitle!.isNotEmpty)
               ? radioState.currentTrackTitle!
               : currentStation.name);
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final String displaySubtitle = hasError
         ? (radioState.error == PlaybackError.noInternet
@@ -86,25 +84,13 @@ class MiniPlayer extends ConsumerWidget {
               ),
             );
           },
-          child: GlassContainer(
+          child: SurfaceCard(
+            floating: true,
+            borderRadius: BorderRadius.circular(22),
             padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
+              horizontal: 12.0,
               vertical: 10.0,
             ),
-            opacity: 0.08,
-            borderOpacity: 0.2,
-            // Dark glass stands out by being lighter than what is behind it. On
-            // a light background it has to be darker: a white one disappears.
-            gradient: isDark
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      const Color(0xFF3C3282).withValues(alpha: 0.08),
-                      const Color(0xFF3C3282).withValues(alpha: 0.14),
-                    ],
-                  ),
             child: Row(
               children: [
                 // Station Logo
@@ -215,7 +201,7 @@ class MiniPlayer extends ConsumerWidget {
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: context.colors.primaryGradient,
+                          color: context.colors.accent,
                         ),
                         child: isBuffering
                             ? const SizedBox(

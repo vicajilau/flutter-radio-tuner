@@ -34,7 +34,7 @@ class _FavoritesDeckState extends ConsumerState<FavoritesDeck> {
       children: [
         SectionHeader(context.l10n.favoriteStations),
         SizedBox(
-          height: MediaQuery.textScalerOf(context).scale(12) * 1.5 + 114,
+          height: MediaQuery.textScalerOf(context).scale(12) * 1.5 + 100,
           child: ReorderableListView.builder(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,

@@ -142,9 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reset => 'Reset';
 
   @override
-  String get appTitle => 'Las Fuesas';
-
-  @override
   String get noInternet => 'No internet connection';
 
   @override

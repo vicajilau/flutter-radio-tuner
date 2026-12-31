@@ -9,7 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/country.dart';
 import '../../providers/browser_provider.dart';
 import '../extensions/country_l10n.dart';
-import 'glass_container.dart';
+import 'surface_card.dart';
 
 /// Chip showing the country filter, which opens the list to change it.
 class CountryChip extends ConsumerWidget {
@@ -32,10 +32,10 @@ class CountryChip extends ConsumerWidget {
           backgroundColor: Colors.transparent,
           builder: (_) => const CountrySheet(),
         ),
-        child: GlassContainer(
+        child: SurfaceCard(
           padding: const EdgeInsets.only(left: 14, right: 8),
-          borderRadius: BorderRadius.circular(12),
-          gradient: context.colors.primaryGradient,
+          borderRadius: BorderRadius.circular(14),
+          color: context.colors.primaryStart,
           child: Row(
             children: [
               ConstrainedBox(
@@ -44,14 +44,14 @@ class CountryChip extends ConsumerWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: context.colors.background,
                   ),
                 ),
               ),
-              const Icon(Icons.arrow_drop_down, color: Colors.white),
+              Icon(Icons.arrow_drop_down, color: context.colors.background),
             ],
           ),
         ),

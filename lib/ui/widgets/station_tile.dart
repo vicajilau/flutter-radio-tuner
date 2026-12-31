@@ -6,7 +6,6 @@ import '../../providers/favorites_provider.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../extensions/country_l10n.dart';
-import 'glass_container.dart';
 import 'playback_badge.dart';
 
 /// List tile widget representing a radio station in list views.
@@ -31,57 +30,33 @@ class StationTile extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: const EdgeInsets.only(bottom: 4.0),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
-        child: GlassContainer(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 9.0),
-          borderRadius: BorderRadius.circular(22),
-          gradient: isCurrent
-              ? LinearGradient(
-                  colors: [
-                    context.colors.primaryStart.withValues(alpha: 0.22),
-                    context.colors.primaryEnd.withValues(alpha: 0.12),
-                  ],
-                )
-              : null,
-          opacity: isCurrent ? 0.12 : 0.04,
-          borderOpacity: isCurrent ? 0.25 : 0.08,
-          border: isCurrent
-              ? Border.all(
-                  color: context.colors.primaryStart.withValues(alpha: 0.5),
-                  width: 1.5,
-                )
-              : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: isCurrent
+                ? context.colors.primaryStart.withValues(alpha: 0.12)
+                : null,
+          ),
           child: Row(
             children: [
               // Station Logo / Placeholder
               PlaybackBadge(
                 stationuuid: station.stationuuid,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  width: 52,
-                  height: 52,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [
-                        context.colors.surfaceLight,
-                        isCurrent
-                            ? context.colors.primaryStart.withValues(alpha: 0.3)
-                            : context.colors.surface,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    border: Border.all(
-                      color: isCurrent
-                          ? context.colors.primaryStart.withValues(alpha: 0.3)
-                          : context.colors.textPrimary.withValues(alpha: 0.05),
-                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    color: context.colors.surfaceLight,
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(12),
                     child: Image.network(
                       station.favicon,
                       fit: BoxFit.cover,

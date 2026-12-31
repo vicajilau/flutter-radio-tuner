@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/station_model.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
-import 'glass_container.dart';
 import 'playback_badge.dart';
 
 /// Grid item / card widget displaying a favorited radio station.
@@ -25,19 +24,11 @@ class FavoriteCard extends ConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.only(right: 10.0),
+      padding: const EdgeInsets.only(right: 11.0),
       child: GestureDetector(
         onTap: () => ref.read(playbackProvider.notifier).playStation(station),
-        child: GlassContainer(
-          width: 112,
-          padding: const EdgeInsets.all(9),
-          opacity: isCurrent ? 0.15 : 0.04,
-          border: isCurrent
-              ? Border.all(
-                  color: context.colors.primaryStart.withValues(alpha: 0.4),
-                  width: 1.5,
-                )
-              : null,
+        child: SizedBox(
+          width: 92,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -45,15 +36,24 @@ class FavoriteCard extends ConsumerWidget {
               Expanded(
                 child: PlaybackBadge(
                   stationuuid: station.stationuuid,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                   child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(20),
                       color: context.colors.surfaceLight,
                     ),
+                    foregroundDecoration: isCurrent
+                        ? BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: context.colors.primaryStart,
+                              width: 3,
+                            ),
+                          )
+                        : null,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(20),
                       child: Image.network(
                         station.favicon,
                         fit: BoxFit.cover,
@@ -78,7 +78,7 @@ class FavoriteCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               // Title
               Text(
                 station.name.trim(),
