@@ -70,7 +70,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get clearSearchAndFilters => 'Limpiar búsqueda y filtros';
+  String get clearSearchAndFilters => 'Limpiar búsqueda y género';
 
   @override
   String noStationsFoundForQuery(String query) {

@@ -82,7 +82,7 @@
       }
     }
   },
-  "clearSearchAndFilters": "Clear Search & Filters",
+  "clearSearchAndFilters": "Clear search and genre",
   "@clearSearchAndFilters": {
     "description": "Button text to clear active search query and tags"
   },

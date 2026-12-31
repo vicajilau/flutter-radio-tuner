@@ -32,7 +32,7 @@
       }
     }
   },
-  "clearSearchAndFilters": "Limpiar búsqueda y filtros",
+  "clearSearchAndFilters": "Limpiar búsqueda y género",
   "noStationsFoundForQuery": "No se encontraron emisoras que coincidan con \"{query}\"",
   "@noStationsFoundForQuery": {
     "placeholders": {

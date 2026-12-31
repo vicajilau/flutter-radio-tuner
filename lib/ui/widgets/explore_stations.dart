@@ -127,98 +127,32 @@ class ExploreStationsList extends ConsumerWidget {
                 ),
                 const SizedBox(height: 28),
                 if (error != null)
-                  GestureDetector(
+                  _PrimaryButton(
+                    icon: Icons.refresh_rounded,
+                    label: context.l10n.retryConnection,
                     onTap: () => ref
                         .read(browserProvider.notifier)
                         .retryInitialization(),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: context.colors.primaryGradient,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: context.colors.primaryStart.withValues(
-                              alpha: 0.3,
-                            ),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.refresh_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            context.l10n.retryConnection,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   )
-                else if (searchQuery.isNotEmpty || selectedTag.isNotEmpty)
-                  GestureDetector(
-                    onTap: onReset,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.colors.textPrimary.withValues(
-                          alpha: 0.06,
-                        ),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: context.colors.textPrimary.withValues(
-                            alpha: 0.1,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.clear_all_rounded,
-                            color: context.colors.textPrimary,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            context.l10n.clearSearchAndFilters,
-                            style: TextStyle(
-                              color: context.colors.textPrimary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
+                else ...[
+                  // What is missing may just be outside the chosen country,
+                  // so that is offered first.
+                  if (hasCountry)
+                    _PrimaryButton(
+                      icon: Icons.public,
+                      label: context.l10n.searchWorldwide,
+                      onTap: () => ref
+                          .read(browserProvider.notifier)
+                          .selectCountry(null),
                     ),
-                  ),
-                // What is missing may just be outside the chosen country.
-                if (error == null && hasCountry) ...[
-                  const SizedBox(height: 12),
-                  TextButton.icon(
-                    onPressed: () =>
-                        ref.read(browserProvider.notifier).selectCountry(null),
-                    icon: const Icon(Icons.public, size: 18),
-                    label: Text(context.l10n.searchWorldwide),
-                  ),
+                  if (searchQuery.isNotEmpty || selectedTag.isNotEmpty) ...[
+                    if (hasCountry) const SizedBox(height: 12),
+                    TextButton.icon(
+                      onPressed: onReset,
+                      icon: const Icon(Icons.clear_all_rounded, size: 18),
+                      label: Text(context.l10n.clearSearchAndFilters),
+                    ),
+                  ],
                 ],
               ],
             ),
@@ -241,5 +175,57 @@ class ExploreStationsList extends ConsumerWidget {
         ),
       );
     }
+  }
+}
+
+/// The main action offered when there are no stations to show.
+class _PrimaryButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _PrimaryButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: context.colors.primaryGradient,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: context.colors.primaryStart.withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 18),
+            const SizedBox(width: 8),
+            // Wraps instead of overflowing with large text.
+            Flexible(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

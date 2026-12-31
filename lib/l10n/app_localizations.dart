@@ -206,7 +206,7 @@ abstract class AppLocalizations {
   /// Button text to clear active search query and tags
   ///
   /// In en, this message translates to:
-  /// **'Clear Search & Filters'**
+  /// **'Clear search and genre'**
   String get clearSearchAndFilters;
 
   /// Empty state query match text
