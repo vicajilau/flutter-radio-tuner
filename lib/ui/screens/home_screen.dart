@@ -9,8 +9,7 @@ import '../../core/extensions/context_l10n.dart';
 import '../widgets/app_annotated_region.dart';
 import '../widgets/glass_container.dart';
 import '../widgets/mini_player.dart';
-import '../widgets/favorites_deck.dart';
-import '../widgets/history_tile.dart';
+import '../widgets/library_sections.dart';
 import '../widgets/genre_selector.dart';
 import '../widgets/explore_stations.dart';
 import '../extensions/browser_error_l10n.dart';
@@ -205,80 +204,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // Category Tabs (Tags)
                     const SliverToBoxAdapter(child: GenreSelector()),
 
-                    // Favorites Deck (horizontal card scroll)
-                    const SliverToBoxAdapter(child: FavoritesDeck()),
-
-                    // Recently Played History
-                    SliverToBoxAdapter(
-                      child: Consumer(
-                        builder: (context, ref, child) {
-                          final historyStations = ref.watch(
-                            browserProvider.select((s) => s.historyStations),
-                          );
-                          if (historyStations.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  20,
-                                  24,
-                                  20,
-                                  12,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        context.l10n.recentlyPlayed,
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color: context.colors.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () {
-                                        ref
-                                            .read(browserProvider.notifier)
-                                            .clearFilters();
-                                      },
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                        minimumSize: Size.zero,
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                      ),
-                                      child: const SizedBox.shrink(), // placeholder
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(
-                                height: 90,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  physics: const BouncingScrollPhysics(),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  itemCount: historyStations.length,
-                                  itemBuilder: (context, index) {
-                                    final station = historyStations[index];
-                                    return HistoryTile(station: station);
-                                  },
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
+                    // Favorites and recently played
+                    const SliverToBoxAdapter(child: LibrarySections()),
 
                     // Error Message banner
                     SliverToBoxAdapter(
