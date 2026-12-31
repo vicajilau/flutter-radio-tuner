@@ -110,15 +110,20 @@ void main() {
     await tester.tap(find.text('Todo el mundo'));
     await tester.pumpAndSettle();
 
+    // In Spanish, without typing the accent.
+    await tester.enterText(find.byType(TextField), 'espana');
+    await tester.pump();
+    expect(find.text('Alemania'), findsNothing);
+
+    // The English name finds it too.
     await tester.enterText(find.byType(TextField), 'spa');
     await tester.pump();
-    expect(find.text('Germany'), findsNothing);
 
-    await tester.tap(find.text('Spain'));
+    await tester.tap(find.text('España'));
     await tester.pumpAndSettle();
 
     expect(state().country, _spain);
-    expect(find.text('🇪🇸 Spain'), findsOneWidget);
+    expect(find.text('🇪🇸 España'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -8,6 +8,7 @@ import '../../core/extensions/context_l10n.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/country.dart';
 import '../../providers/browser_provider.dart';
+import '../extensions/country_l10n.dart';
 import 'glass_container.dart';
 
 /// Chip showing the country filter, which opens the list to change it.
@@ -19,7 +20,7 @@ class CountryChip extends ConsumerWidget {
     final country = ref.watch(browserProvider.select((s) => s.country));
     final label = country == null
         ? context.l10n.wholeWorld
-        : '${country.flag} ${country.name}';
+        : '${country.flag} ${context.countryName(country.code, country.name)}';
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -122,8 +123,12 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
                           );
                         }
                         final all = snapshot.data ?? const <Country>[];
+                        // Both names are searched, ignoring accents.
+                        final wanted = _plain(_filter);
                         final matching = all.where(
-                          (c) => c.name.toLowerCase().contains(_filter),
+                          (c) =>
+                              _plain(c.name).contains(wanted) ||
+                              _plain(_nameOf(c)).contains(wanted),
                         );
                         final countries = [
                           ...matching.where((c) => c.code == ownCode),
@@ -152,7 +157,7 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
                             for (final country in countries)
                               _option(
                                 country.flag,
-                                country.name,
+                                _nameOf(country),
                                 isSelected: selected == country,
                                 onTap: () => _select(country),
                               ),
@@ -168,6 +173,19 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
         ),
       ),
     );
+  }
+
+  String _nameOf(Country country) =>
+      context.countryName(country.code, country.name);
+
+  static String _plain(String text) {
+    var plain = text.toLowerCase();
+    const accented = 'áéíóúüñ';
+    const unaccented = 'aeiouun';
+    for (var i = 0; i < accented.length; i++) {
+      plain = plain.replaceAll(accented[i], unaccented[i]);
+    }
+    return plain;
   }
 
   Widget _option(

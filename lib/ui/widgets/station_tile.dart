@@ -5,6 +5,7 @@ import '../../models/station_model.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../extensions/country_l10n.dart';
 import 'glass_container.dart';
 import 'playback_badge.dart';
 
@@ -128,7 +129,7 @@ class StationTile extends ConsumerWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            _details,
+                            _details(context),
                             style: TextStyle(
                               fontSize: 12,
                               color: context.colors.textSecondary,
@@ -182,9 +183,10 @@ class StationTile extends ConsumerWidget {
   }
 
   /// Country and first genres of the station.
-  String get _details {
+  String _details(BuildContext context) {
     final tags = station.tagList.take(2).join(', ').toLowerCase();
-    final parts = [station.country, tags].where((part) => part.isNotEmpty);
+    final country = context.countryName(station.countrycode, station.country);
+    final parts = [country, tags].where((part) => part.isNotEmpty);
     return parts.isEmpty ? 'Internet Radio' : parts.join(' · ');
   }
 }
