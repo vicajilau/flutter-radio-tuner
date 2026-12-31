@@ -7,6 +7,7 @@
     
     <application
         android:label="Las Fuesas"
+        android:appCategory="audio"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:usesCleartextTraffic="true">
