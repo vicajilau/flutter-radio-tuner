@@ -64,9 +64,13 @@ class Browser extends _$Browser {
         state = state.copyWith(
           popularStations: cachedPopular,
           tags: cachedTags.isNotEmpty ? cachedTags : defaultTags,
-          stations: state.country == null ? List.of(cachedPopular) : [],
+          // What was searched meanwhile stays.
+          stations: state.isFiltering
+              ? null
+              : (state.country == null ? List.of(cachedPopular) : []),
           isInitialized: true,
-          isLoadingData: true, // Mark that we are still updating in background
+          // Mark that we are still updating in background
+          isLoadingData: state.isFiltering ? null : true,
         );
       }
     } catch (e) {
@@ -90,15 +94,20 @@ class Browser extends _$Browser {
         tagsList = state.tags.isNotEmpty ? state.tags : defaultTags;
       }
 
+      // A search made meanwhile has its own results, and tells by itself
+      // whether it is still loading.
+      final isSearching = state.isFiltering;
+      final hasCountry = state.country != null;
       state = state.copyWith(
         popularStations: popular,
         tags: tagsList,
-        stations: List.of(popular),
+        stations: isSearching || hasCountry ? null : List.of(popular),
         isInitialized: true,
-        isLoadingData: false,
-        error: () => null, // Clear any previous error
+        isLoadingData: isSearching ? null : false,
+        // Clear any previous error
+        error: isSearching ? null : () => null,
       );
-      if (state.country != null) await search();
+      if (!isSearching && hasCountry) await search();
     } catch (e) {
       debugPrint('Initialization error: $e');
       // If we don't even have cached data, show error

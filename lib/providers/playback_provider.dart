@@ -31,7 +31,7 @@ part 'playback_provider.g.dart';
 /// **Key Responsibilities:**
 /// 1. Orchestrates the physical [AudioPlayer] instance (`just_audio`) to stream radio URLs.
 /// 2. Listens to live stream metadata (ICY metadata) and exposes the song/track title.
-/// 3. Keeps the player at the volume of the device, see [Volume].
+/// 3. Leaves the loudness to the volume of the device, see [Volume].
 /// 4. Manages progressive sleep timers (fading out volume before pausing).
 /// 5. Automatically pauses audio on internet loss and resumes playing upon recovery.
 ///
@@ -99,10 +99,9 @@ class Playback extends _$Playback {
       _player.dispose();
     });
 
-    ref.listen(
-      volumeProvider,
-      (_, volume) => unawaited(_player.setVolume(volume.level)),
-    );
+    // Followed from the start, for the slider to be right when it shows. The
+    // player stays at full: the device already applies its volume.
+    ref.listen(volumeProvider, (_, _) {});
 
     // Defer synchronous stream listening and listeners setup to run immediately
     // after the initial PlaybackState is successfully registered in the ProviderScope.
@@ -178,11 +177,7 @@ class Playback extends _$Playback {
         },
       ),
     );
-
-    unawaited(_player.setVolume(_volume));
   }
-
-  double get _volume => ref.read(volumeProvider).level;
 
   /// Reloads the station if it was left waiting for a connection.
   void _retryIfOffline() {
@@ -269,8 +264,6 @@ class Playback extends _$Playback {
     final session = ++_activePlayCount;
     _connectingSession = session;
 
-    await _player.setVolume(_volume);
-
     state = state.copyWith(
       currentStation: () => station,
       isBuffering: true,
@@ -306,9 +299,6 @@ class Playback extends _$Playback {
     try {
       final audioSession = await AudioSession.instance;
       await audioSession.setActive(true);
-      await _player.setVolume(_volume);
-      if (_isStale(session)) return;
-
       debugPrint('Loading live radio stream: ${station.name}');
       _audioHandler.show(stationMediaItem(station));
       await _player.setAudioSource(stationAudioSource(station));
