@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../models/station_model.dart';
 import 'hive_service.dart';
@@ -29,6 +29,19 @@ abstract class ApiService {
 /// Dynamically resolves the best active server from the Radio Browser network.
 /// Implements lightweight memory caching for popular stations, tags, and countries.
 class DioApiService implements ApiService {
+  DioApiService(this._hiveService, {Dio? client})
+    : _dio =
+          client ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 10),
+              headers: {
+                'User-Agent': 'LasFuesas/1.0.0 (com.vicajilau.lasfuesas)',
+              },
+            ),
+          );
+
   final Dio _dio;
   final HiveService _hiveService;
 
@@ -63,7 +76,7 @@ class DioApiService implements ApiService {
 
   Future<dynamic> _readFromPersistentCache(String key, Duration maxAge) async {
     try {
-      final String? cachedStr = _hiveService.getCacheValue(key);
+      final cachedStr = _hiveService.getCacheValue(key);
       if (cachedStr == null) return null;
 
       final Map<String, dynamic> decoded = jsonDecode(cachedStr);
@@ -83,15 +96,6 @@ class DioApiService implements ApiService {
     }
   }
 
-  DioApiService(this._hiveService)
-    : _dio = Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-          headers: {'User-Agent': 'LasFuesas/1.0.0 (com.vicajilau.lasfuesas)'},
-        ),
-      );
-
   /// Initializes the service by resolving the best active API server base URL.
   @override
   Future<void> initialize() async {
@@ -103,7 +107,7 @@ class DioApiService implements ApiService {
           response.data is List &&
           (response.data as List).isNotEmpty) {
         final List servers = response.data;
-        final List<String> resolved = [];
+        final resolved = <String>[];
         for (var server in servers) {
           if (server['name'] != null) {
             resolved.add(server['name'].toString());
@@ -128,8 +132,8 @@ class DioApiService implements ApiService {
 
   /// Runs an API request and automatically falls back to a different mirror if it fails.
   Future<T> _requestWithFallback<T>(Future<T> Function() requestFn) async {
-    int attempts = 0;
-    final int maxAttempts = _availableServers.length.clamp(1, 5);
+    var attempts = 0;
+    final maxAttempts = _availableServers.length.clamp(1, 5);
     dynamic lastError;
 
     while (attempts < maxAttempts) {
@@ -244,7 +248,7 @@ class DioApiService implements ApiService {
   }) async {
     // Search is dynamic, so we do not cache general searches to ensure real-time results.
     return _requestWithFallback(() async {
-      final Map<String, dynamic> queryParameters = {
+      final queryParameters = <String, dynamic>{
         'limit': limit,
         'hidebroken': 'true',
         'order': 'clickcount',
@@ -486,10 +490,10 @@ class DioApiService implements ApiService {
 
 /// Helper class representing a cache entry with a timestamp.
 class _CacheEntry<T> {
+  _CacheEntry(this.data) : timestamp = DateTime.now();
+
   final T data;
   final DateTime timestamp;
-
-  _CacheEntry(this.data) : timestamp = DateTime.now();
 
   bool isExpired(Duration duration) {
     return DateTime.now().difference(timestamp) > duration;
