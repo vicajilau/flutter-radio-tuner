@@ -6,6 +6,7 @@ import '../services/favorites_service.dart';
 import '../services/history_service.dart';
 import '../services/hive_service.dart';
 import '../services/reconnect_policy.dart';
+import '../services/system_volume.dart';
 
 part 'di_providers.g.dart';
 
@@ -48,4 +49,10 @@ StationRepository stationRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 ReconnectPolicy reconnectPolicy(Ref ref) {
   return const ReconnectPolicy();
+}
+
+/// Provider exposing the volume of the device.
+@Riverpod(keepAlive: true)
+SystemVolume systemVolume(Ref ref) {
+  return SystemVolume();
 }

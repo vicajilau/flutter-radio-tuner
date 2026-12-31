@@ -62,7 +62,7 @@ class MiniPlayer extends ConsumerWidget {
           onTap: () {
             Navigator.push(
               context,
-              PageRouteBuilder(
+              PageRouteBuilder<void>(
                 pageBuilder: (context, animation, secondaryAnimation) =>
                     const PlayerScreen(),
                 transitionsBuilder:

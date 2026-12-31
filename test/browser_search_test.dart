@@ -72,7 +72,7 @@ void main() {
 
   test('keeps loading while the newest search is pending', () async {
     final older = browser.search(query: 'ja');
-    browser.search(query: 'jazz');
+    unawaited(browser.search(query: 'jazz'));
 
     repository.requests['ja']!.complete([_station('ja')]);
     await older;

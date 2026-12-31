@@ -71,14 +71,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _leave() async {
     // Give the splash screen animations time to run, and wait for RadioProvider initialization
     await Future.wait([
-      Future.delayed(const Duration(milliseconds: 2200)),
+      Future<void>.delayed(const Duration(milliseconds: 2200)),
       _waitForInitialization(),
     ]);
     if (!mounted) return;
 
     setState(() => _buildHome = true);
     // Time for the home screen to be drawn and to load its pictures.
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
     await _exit.forward();
@@ -90,7 +90,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     // Wait until initialized or times out
     var elapsed = 0;
     while (!ref.read(browserProvider).isInitialized && elapsed < 8000) {
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       elapsed += 100;
     }
   }

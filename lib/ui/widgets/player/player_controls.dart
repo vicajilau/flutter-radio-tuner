@@ -103,7 +103,7 @@ class PlayerControls extends ConsumerWidget {
               size: 26,
             ),
             onPressed: () {
-              showModalBottomSheet(
+              showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: Colors.transparent,
                 builder: (context) => const SleepTimerSheet(),

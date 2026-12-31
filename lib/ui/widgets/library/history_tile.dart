@@ -74,7 +74,7 @@ class HistoryTile extends ConsumerWidget {
 
   void _showOptions(BuildContext context) {
     HapticFeedback.mediumImpact();
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => RecentStationSheet(station: station),
