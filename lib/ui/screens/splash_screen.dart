@@ -35,6 +35,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     vsync: this,
     duration: const Duration(milliseconds: 1400),
   );
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+  );
   late final Animation<double> _titleScale = Tween<double>(
     begin: 0.4,
     end: 1.0,
@@ -58,6 +62,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Nothing moves on its own if the device asks for no animations.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _clock.stop();
+    } else if (!_clock.isAnimating) {
+      unawaited(_clock.repeat());
+    }
     if (_precached) return;
     _precached = true;
 
@@ -84,7 +94,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!mounted) return;
 
     await _exit.forward();
-    if (mounted) setState(() => _done = true);
+    if (!mounted) return;
+    _clock.stop();
+    setState(() => _done = true);
   }
 
   /// Until the first stations are loaded, or too long has passed.
@@ -106,6 +118,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   void dispose() {
     _entrance.dispose();
     _exit.dispose();
+    _clock.dispose();
     super.dispose();
   }
 
@@ -144,7 +157,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 opacity: ReverseAnimation(sky),
                 child: ColoredBox(color: Illustration.sky(context)),
               ),
-              SplashScene(exit: _exit, scale: _sceneScale),
+              SplashScene(exit: _exit, scale: _sceneScale, clock: _clock),
               FadeTransition(
                 opacity: ReverseAnimation(content),
                 child: SafeArea(
