@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Loading placeholder widget that displays a shimmering bone skeleton layout.
 /// Used to represent loading states for station lists.

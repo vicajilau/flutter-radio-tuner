@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/extensions/context_l10n.dart';
+import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
 import '../../../providers/favorites_provider.dart';
 import '../../../providers/playback_provider.dart';
-import '../sleep_timer_sheet.dart';
+import 'sleep_timer_sheet.dart';
 
 /// Buttons to play, stop, mark as favorite, open the web page of the station
 /// and set the sleep timer.

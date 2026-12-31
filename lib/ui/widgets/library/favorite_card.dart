@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/station_model.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import 'playback_badge.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../common/playback_badge.dart';
 
 /// Grid item / card widget displaying a favorited radio station.
 /// Renders the station favicon, name, country, and responds to tap actions

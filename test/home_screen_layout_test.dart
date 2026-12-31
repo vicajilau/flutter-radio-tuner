@@ -5,9 +5,9 @@ import 'package:las_fuesas/core/repositories/station_repository.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/station_model.dart';
-import 'package:las_fuesas/ui/widgets/genre_selector.dart';
-import 'package:las_fuesas/ui/widgets/library_sections.dart';
-import 'package:las_fuesas/ui/widgets/station_tile.dart';
+import 'package:las_fuesas/ui/widgets/home/genre_selector.dart';
+import 'package:las_fuesas/ui/widgets/library/library_sections.dart';
+import 'package:las_fuesas/ui/widgets/home/station_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 final _station = Station.fromJson({

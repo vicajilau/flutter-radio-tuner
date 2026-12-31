@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/theme/illustration.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/illustration.dart';
 
 /// The illustration of the village: by day in light theme, by night in dark.
 class Landscape extends StatelessWidget {

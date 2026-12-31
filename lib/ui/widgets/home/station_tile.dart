@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/station_model.dart';
-import '../../providers/favorites_provider.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import '../extensions/country_l10n.dart';
-import 'playback_badge.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/favorites_provider.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../extensions/country_l10n.dart';
+import '../common/playback_badge.dart';
 
 /// List tile widget representing a radio station in list views.
 /// Renders favicon, title, country, tags, votes count,

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/illustration.dart';
-import '../landscape.dart';
+import '../common/landscape.dart';
 
 /// The illustration. On a tall screen it sits at the bottom, a bit wider
 /// than the screen, and its sky carries on into the background above it.

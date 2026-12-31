@@ -5,14 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/browser_provider.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/extensions/context_l10n.dart';
-import '../widgets/app_annotated_region.dart';
-import '../widgets/surface_card.dart';
-import '../widgets/mini_player.dart';
-import '../widgets/library_sections.dart';
-import '../widgets/landscape.dart';
-import '../widgets/genre_selector.dart';
-import '../widgets/explore_stations.dart';
+import '../extensions/context_l10n.dart';
+import '../widgets/common/app_annotated_region.dart';
+import '../widgets/common/surface_card.dart';
+import '../widgets/home/mini_player.dart';
+import '../widgets/library/library_sections.dart';
+import '../widgets/common/landscape.dart';
+import '../widgets/home/genre_selector.dart';
+import '../widgets/home/explore_stations.dart';
 import '../extensions/browser_error_l10n.dart';
 
 /// Main landing screen of the application containing the dashboard,

@@ -6,7 +6,7 @@ import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
-import 'package:las_fuesas/ui/widgets/explore_stations.dart';
+import 'package:las_fuesas/ui/widgets/home/explore_stations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _FakeRepository extends Fake implements StationRepository {

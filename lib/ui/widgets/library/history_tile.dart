@@ -2,11 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/station_model.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import 'surface_card.dart';
-import 'playback_badge.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../common/surface_card.dart';
+import '../common/playback_badge.dart';
 import 'recent_station_sheet.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/favorites_provider.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/extensions/context_l10n.dart';
-import '../screens/player_screen.dart';
-import 'surface_card.dart';
+import '../../../providers/favorites_provider.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../extensions/context_l10n.dart';
+import '../../screens/player_screen.dart';
+import '../common/surface_card.dart';
 
 /// Persistent mini player widget displayed at the bottom of the home screen.
 /// Provides access to quick playback controls (play/pause, favorite toggle)

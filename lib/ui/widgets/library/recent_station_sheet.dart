@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/extensions/context_l10n.dart';
-import '../../core/theme/app_theme.dart';
-import '../../models/station_model.dart';
-import '../../providers/browser_provider.dart';
-import '../../providers/favorites_provider.dart';
-import 'surface_card.dart';
+import '../../extensions/context_l10n.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/browser_provider.dart';
+import '../../../providers/favorites_provider.dart';
+import '../common/surface_card.dart';
 
 /// What can be done with a recently played station.
 class RecentStationSheet extends ConsumerWidget {

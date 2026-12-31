@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../core/theme/illustration.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/illustration.dart';
 
 /// Animated widget displaying wave visualizers indicating whether audio is playing.
 class Visualizer extends StatefulWidget {
