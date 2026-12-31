@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
-import '../../../providers/browser_provider.dart';
 import '../../../providers/favorites_provider.dart';
+import '../../../providers/history_provider.dart';
 import '../../extensions/context_l10n.dart';
 import '../common/sheet_handle.dart';
 import '../common/surface_card.dart';
@@ -58,9 +58,7 @@ class RecentStationSheet extends ConsumerWidget {
               _Option(
                 icon: Icons.close,
                 label: context.l10n.removeFromRecent,
-                onTap: () => ref
-                    .read(browserProvider.notifier)
-                    .removeFromHistory(station),
+                onTap: () => ref.read(historyProvider.notifier).remove(station),
               ),
             ],
           ),

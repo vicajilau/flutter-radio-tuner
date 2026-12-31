@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../providers/browser_provider.dart';
+import '../../../providers/history_provider.dart';
 import '../../extensions/context_l10n.dart';
 import '../common/section_header.dart';
 import 'favorites_deck.dart';
@@ -18,7 +19,7 @@ class LibrarySections extends ConsumerWidget {
     if (ref.watch(browserProvider.select((s) => s.isFiltering))) {
       return const SizedBox.shrink();
     }
-    final history = ref.watch(browserProvider.select((s) => s.historyStations));
+    final history = ref.watch(historyProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

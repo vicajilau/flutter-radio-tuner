@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/models/station_model.dart';
-import 'package:las_fuesas/providers/browser_provider.dart';
+import 'package:las_fuesas/providers/history_provider.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
 
 import 'support/fake_platforms.dart';
@@ -10,7 +10,7 @@ void main() {
 
   test('lists a station as recently played as soon as it is played', () async {
     final container = (await startPlayback()).container;
-    container.read(browserProvider);
+    container.read(historyProvider);
     await settle();
 
     final other = Station.fromJson({
@@ -21,7 +21,7 @@ void main() {
     await container.read(playbackProvider.notifier).playStation(other);
     await settle();
 
-    expect(container.read(browserProvider).historyStations.map((s) => s.name), [
+    expect(container.read(historyProvider).map((s) => s.name), [
       'Other Radio',
       'Test Radio',
     ]);

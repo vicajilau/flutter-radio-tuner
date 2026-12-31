@@ -3,10 +3,11 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/di/di_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/country.dart';
+import '../../../models/country_search.dart';
 import '../../../providers/browser_provider.dart';
+import '../../../providers/countries_provider.dart';
 import '../../extensions/context_l10n.dart';
 import '../../extensions/country_l10n.dart';
 import '../common/sheet_handle.dart';
@@ -70,9 +71,6 @@ class CountrySheet extends ConsumerStatefulWidget {
 }
 
 class _CountrySheetState extends ConsumerState<CountrySheet> {
-  late final Future<List<Country>> _countries = ref
-      .read(stationRepositoryProvider)
-      .getCountries();
   String _filter = '';
 
   void _select(Country? country) {
@@ -83,8 +81,6 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
   @override
   Widget build(BuildContext context) {
     final selected = ref.watch(browserProvider.select((s) => s.country));
-    // The country of the device is listed first.
-    final ownCode = PlatformDispatcher.instance.locale.countryCode;
 
     return SurfaceCard(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -105,7 +101,7 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                   child: TextField(
                     onChanged: (value) =>
-                        setState(() => _filter = value.trim().toLowerCase()),
+                        setState(() => _filter = value.trim()),
                     decoration: InputDecoration(
                       hintText: context.l10n.searchCountry,
                       prefixIcon: const Icon(Icons.search),
@@ -116,55 +112,15 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
                   ),
                 ),
                 Expanded(
-                  child: FutureBuilder<List<Country>>(
-                    future: _countries,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final all = snapshot.data ?? const <Country>[];
-                      // Both names are searched, ignoring accents.
-                      final wanted = _plain(_filter);
-                      final matching = all.where(
-                        (c) =>
-                            _plain(c.name).contains(wanted) ||
-                            _plain(_nameOf(c)).contains(wanted),
-                      );
-                      final countries = [
-                        ...matching.where((c) => c.code == ownCode),
-                        ...matching.where((c) => c.code != ownCode),
-                      ];
-
-                      return ListView(
-                        children: [
-                          // Always offered, so the filter can be removed
-                          // even if the list could not be loaded.
-                          if (_filter.isEmpty)
-                            _option(
-                              '🌍',
-                              context.l10n.wholeWorld,
-                              isSelected: selected == null,
-                              onTap: () => _select(null),
-                            ),
-                          if (all.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Text(
-                                context.l10n.countriesUnavailable,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          for (final country in countries)
-                            _option(
-                              country.flag,
-                              _nameOf(country),
-                              isSelected: selected == country,
-                              onTap: () => _select(country),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+                  child: switch (ref.watch(countriesProvider)) {
+                    AsyncLoading() => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                    final result => _list(
+                      result.value ?? const [],
+                      selected: selected,
+                    ),
+                  },
                 ),
               ],
             ),
@@ -174,18 +130,47 @@ class _CountrySheetState extends ConsumerState<CountrySheet> {
     );
   }
 
+  Widget _list(List<Country> all, {required Country? selected}) {
+    final countries = searchCountries(
+      all,
+      query: _filter,
+      nameOf: _nameOf,
+      // The country of the device is listed first.
+      ownCode: PlatformDispatcher.instance.locale.countryCode,
+    );
+
+    return ListView(
+      children: [
+        // Always offered, so the filter can be removed
+        // even if the list could not be loaded.
+        if (_filter.isEmpty)
+          _option(
+            '🌍',
+            context.l10n.wholeWorld,
+            isSelected: selected == null,
+            onTap: () => _select(null),
+          ),
+        if (all.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              context.l10n.countriesUnavailable,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        for (final country in countries)
+          _option(
+            country.flag,
+            _nameOf(country),
+            isSelected: selected == country,
+            onTap: () => _select(country),
+          ),
+      ],
+    );
+  }
+
   String _nameOf(Country country) =>
       context.countryName(country.code, country.name);
-
-  static String _plain(String text) {
-    var plain = text.toLowerCase();
-    const accented = 'áéíóúüñ';
-    const unaccented = 'aeiouun';
-    for (var i = 0; i < accented.length; i++) {
-      plain = plain.replaceAll(accented[i], unaccented[i]);
-    }
-    return plain;
-  }
 
   Widget _option(
     String flag,

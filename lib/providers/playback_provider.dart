@@ -8,13 +8,12 @@ import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
-import '../core/repositories/station_repository.dart';
 import '../core/services/reconnect_policy.dart';
 import '../core/services/sleep_timer.dart';
 import '../core/services/station_audio_source.dart';
 import '../core/services/system_volume.dart';
 import '../models/station_model.dart';
-import 'history_revision_provider.dart';
+import 'history_provider.dart';
 import 'playback_state.dart';
 
 export 'playback_state.dart';
@@ -45,7 +44,6 @@ part 'playback_provider.g.dart';
 @Riverpod(keepAlive: true)
 class Playback extends _$Playback {
   final AudioPlayer _player = AudioPlayer();
-  late final StationRepository _repository;
 
   final SleepTimer _sleepTimer = SleepTimer();
   late final SystemVolume _systemVolume;
@@ -84,8 +82,6 @@ class Playback extends _$Playback {
 
   @override
   PlaybackState build() {
-    // Resolve repository dependency via Riverpod DI
-    _repository = ref.watch(stationRepositoryProvider);
     _reconnectPolicy = ref.watch(reconnectPolicyProvider);
     _systemVolume = ref.watch(systemVolumeProvider);
 
@@ -336,7 +332,7 @@ class Playback extends _$Playback {
     );
 
     // Not awaited, so that saving does not delay playback.
-    unawaited(_saveToHistory(station));
+    unawaited(ref.read(historyProvider.notifier).add(station));
 
     var retries = 0;
     while (retries < 3) {
@@ -393,12 +389,6 @@ class Playback extends _$Playback {
         await Future<void>.delayed(const Duration(seconds: 2));
       }
     }
-  }
-
-  /// Stores [station] as recently played and reports the change.
-  Future<void> _saveToHistory(Station station) async {
-    await _repository.addHistory(station);
-    if (ref.mounted) ref.read(historyRevisionProvider.notifier).bump();
   }
 
   /// Toggle play and pause state for the active station.

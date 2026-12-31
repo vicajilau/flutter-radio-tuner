@@ -18,7 +18,6 @@ class BrowserState {
   BrowserState({
     this.stations = const [],
     this.popularStations = const [],
-    this.historyStations = const [],
     this.tags = const [],
     this.isInitialized = false,
     this.isLoadingData = false,
@@ -33,9 +32,6 @@ class BrowserState {
 
   /// Cached list of top popular stations resolved at startup.
   final List<Station> popularStations;
-
-  /// List of recently played stations fetched from local storage.
-  final List<Station> historyStations;
 
   /// Loaded list of popular category tags (e.g. Pop, Rock, Jazz).
   final List<String> tags;
@@ -67,7 +63,6 @@ class BrowserState {
   BrowserState copyWith({
     List<Station>? stations,
     List<Station>? popularStations,
-    List<Station>? historyStations,
     List<String>? tags,
     bool? isInitialized,
     bool? isLoadingData,
@@ -79,7 +74,6 @@ class BrowserState {
     return BrowserState(
       stations: stations ?? this.stations,
       popularStations: popularStations ?? this.popularStations,
-      historyStations: historyStations ?? this.historyStations,
       tags: tags ?? this.tags,
       isInitialized: isInitialized ?? this.isInitialized,
       isLoadingData: isLoadingData ?? this.isLoadingData,

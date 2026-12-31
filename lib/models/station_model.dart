@@ -65,6 +65,15 @@ class Station {
   final int votes;
   final int clickcount;
 
+  /// The [homepage] as an address a browser can open. Null if the station has
+  /// none, or what it gives is not a web address.
+  Uri? get webPage {
+    final uri = Uri.tryParse(homepage.trim());
+    return uri != null && (uri.isScheme('http') || uri.isScheme('https'))
+        ? uri
+        : null;
+  }
+
   /// Parse the comma-separated list of tags into a list of clean strings.
   List<String> get tagList {
     if (tags.isEmpty) return [];
