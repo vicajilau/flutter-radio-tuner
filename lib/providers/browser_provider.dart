@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import '../core/di/di_providers.dart';
 import '../models/station_model.dart';
 import '../core/repositories/station_repository.dart';
@@ -193,8 +195,7 @@ class Browser extends _$Browser {
       // If we don't even have cached data, show error
       if (state.popularStations.isEmpty) {
         state = state.copyWith(
-          errorMessage: () =>
-              'Failed to load initial radio data. Please check your connection.',
+          errorMessage: () => 'Failed to load initial radio data. Please check your connection.',
           stations: [],
           isLoadingData: false,
         );

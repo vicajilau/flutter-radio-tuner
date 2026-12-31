@@ -1,5 +1,6 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 /// Reusable glassmorphic UI container applying backdrop blur filter effects
 /// and semi-transparent borders for modern design aesthetics.

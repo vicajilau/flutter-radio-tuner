@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../models/station_model.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/playback_provider.dart';
