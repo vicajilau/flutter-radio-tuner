@@ -48,7 +48,7 @@
   "@recommendedSubtitle": {
     "description": "Subtitle shown when no recommended stations are found"
   },
-  "nowStreaming": "NOW STREAMING",
+  "nowStreaming": "LIVE",
   "@nowStreaming": {
     "description": "Header title of the player screen"
   },

@@ -47,7 +47,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recommendedSubtitle => 'Check back later for recommendations';
 
   @override
-  String get nowStreaming => 'NOW STREAMING';
+  String get nowStreaming => 'LIVE';
 
   @override
   String get noStationSelected => 'No station selected.';

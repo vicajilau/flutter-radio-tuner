@@ -170,7 +170,7 @@ abstract class AppLocalizations {
   /// Header title of the player screen
   ///
   /// In en, this message translates to:
-  /// **'NOW STREAMING'**
+  /// **'LIVE'**
   String get nowStreaming;
 
   /// Text shown if the player is opened with no active station
