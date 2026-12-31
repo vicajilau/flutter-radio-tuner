@@ -47,7 +47,10 @@ void main() {
 
     playback.become(isPlaying: true);
     await tester.pump();
-    expect(_picture('frog_sit'), findsNWidgets(2));
+    // One croaks while the other takes a breath, with a note each.
+    expect(_picture('frog_sing'), findsOneWidget);
+    expect(_picture('frog_sit'), findsOneWidget);
+    expect(find.byIcon(Icons.music_note_rounded), findsNWidgets(2));
     expect(find.text('z'), findsNothing);
     expect(tester.hasRunningAnimations, isTrue);
 
@@ -61,6 +64,7 @@ void main() {
   ) async {
     final playback = await _pump(tester, AppTheme.darkTheme);
 
+    expect(_picture('cricket_sleep'), findsWidgets);
     expect(find.byIcon(Icons.music_note_rounded), findsNothing);
 
     playback.become(isPlaying: true);
@@ -70,6 +74,7 @@ void main() {
 
     playback.become();
     await tester.pumpAndSettle();
+    expect(find.text('z'), findsNWidgets(4));
     expect(find.byIcon(Icons.music_note_rounded), findsNothing);
   });
 }

@@ -21,6 +21,8 @@ class HeaderAnimals extends ConsumerStatefulWidget {
   const HeaderAnimals({super.key});
 
   static const sleepingFrog = 'assets/frog_sleep.png';
+  static const singingFrog = 'assets/frog_sing.png';
+  static const sleepingCricket = 'assets/cricket_sleep.png';
 
   @override
   ConsumerState<HeaderAnimals> createState() => _HeaderAnimalsState();
@@ -129,37 +131,116 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     required double phase,
   }) {
     final isAsleep = _mood == _Mood.asleep;
-    // Lying down, the drawing is wider.
-    final drawn = isAsleep ? width * 1.19 : width;
-    // Eight steps of the dance in each turn of the clock.
+    final isPlaying = _mood == _Mood.playing;
+    // Eight steps of the dance in each turn of the clock, and a croak every
+    // other one.
     final step = math.sin(2 * math.pi * (8 * _clock.value + phase));
-    final isDancing = _mood == _Mood.playing;
+    final isCroaking = isPlaying && (4 * _clock.value + phase) % 1 < 0.5;
+    final side = looksLeft ? -1 : 1;
+    // The other drawings are wider than the one sitting. The throat grows to
+    // the front, so the back of the frog stays where it was.
+    final drawn =
+        width *
+        (isAsleep
+            ? 1.19
+            : isCroaking
+            ? 224 / 208
+            : 1);
+    final forward = isCroaking ? side * (drawn - width) / 2 : 0.0;
 
     return [
       Positioned(
-        left: ground.dx - drawn / 2,
-        bottom: bottom - ground.dy + (isDancing ? step.abs() * 3 : 0),
+        left: ground.dx + forward - drawn / 2,
+        bottom: bottom - ground.dy + (isPlaying ? step.abs() * 3 : 0),
         width: drawn,
         child: Transform.rotate(
-          angle: isDancing ? step * 0.12 : 0,
+          angle: isPlaying ? step * 0.12 : 0,
           alignment: Alignment.bottomCenter,
           child: Transform.flip(
             flipX: looksLeft,
             child: Image.asset(
-              isAsleep ? HeaderAnimals.sleepingFrog : Frogs.sitting,
+              isAsleep
+                  ? HeaderAnimals.sleepingFrog
+                  : isCroaking
+                  ? HeaderAnimals.singingFrog
+                  : Frogs.sitting,
+              gaplessPlayback: true,
             ),
           ),
         ),
       ),
-      if (isAsleep)
+      if (isAsleep) ..._snoring(ground, width, side, phase),
+      if (isPlaying)
+        _note(
+          ground: ground,
+          width: width,
+          side: side,
+          phase: phase,
+          color: Illustration.amber,
+          outline: Illustration.ink,
+        ),
+    ];
+  }
+
+  List<Widget> _cricket({
+    required Offset ground,
+    required double bottom,
+    required double width,
+    required bool looksLeft,
+    required double phase,
+  }) {
+    final isAsleep = _mood == _Mood.asleep;
+    final isPlaying = _mood == _Mood.playing;
+    final isChirping = isPlaying && (8 * _clock.value + phase) % 1 < 0.5;
+    final side = looksLeft ? -1 : 1;
+    // Lying down, the drawing is wider.
+    final drawn = isAsleep ? width * 290 / 274 : width;
+
+    return [
+      Positioned(
+        left: ground.dx - drawn / 2,
+        bottom: bottom - ground.dy,
+        width: drawn,
+        child: Transform.flip(
+          flipX: looksLeft,
+          child: GlowingCricket(
+            asset: isAsleep
+                ? HeaderAnimals.sleepingCricket
+                : isChirping
+                ? GlowingCricket.singing
+                : GlowingCricket.resting,
+            width: drawn,
+            // Dim while it sleeps.
+            light: switch (_mood) {
+              _Mood.playing => isChirping ? 1 : 0.7,
+              _Mood.waiting => 0.6,
+              _Mood.asleep => 0.3,
+            },
+          ),
+        ),
+      ),
+      if (isAsleep) ..._snoring(ground, width, side, phase),
+      if (isPlaying)
+        _note(
+          ground: ground,
+          width: width,
+          side: side,
+          phase: phase,
+          color: GlowingCricket.color,
+          outline: GlowingCricket.color,
+        ),
+    ];
+  }
+
+  /// Two "z" going up from the head of a sleeper that looks to [side].
+  List<Widget> _snoring(Offset ground, double width, int side, double phase) =>
+      [
         for (var z = 0; z < 2; z++)
           RisingMark(
-            from:
-                ground +
-                Offset((looksLeft ? -0.45 : 0.45) * width, -width * 0.6),
+            from: ground + Offset(side * 0.45 * width, -width * 0.6),
             progress: (2 * _clock.value + 0.3 + 0.4 * z + phase / 5) % 1,
             rise: width * 0.6,
-            drift: (looksLeft ? -0.3 : 0.3) * width,
+            drift: side * 0.3 * width,
             size: width * 0.3,
             child: Text(
               'z',
@@ -172,52 +253,27 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
               ),
             ),
           ),
-    ];
-  }
+      ];
 
-  List<Widget> _cricket({
+  /// A note out of the mouth of a singer that looks to [side].
+  Widget _note({
     required Offset ground,
-    required double bottom,
     required double width,
-    required bool looksLeft,
+    required int side,
     required double phase,
-  }) {
-    final isSinging = _mood == _Mood.playing;
-    final isChirping = isSinging && (8 * _clock.value + phase) % 1 < 0.5;
-
-    return [
-      Positioned(
-        left: ground.dx - width / 2,
-        bottom: bottom - ground.dy,
-        width: width,
-        child: Transform.flip(
-          flipX: looksLeft,
-          child: GlowingCricket(
-            asset: isChirping ? GlowingCricket.singing : GlowingCricket.resting,
-            width: width,
-            // Dim while it rests.
-            light: switch (_mood) {
-              _Mood.playing => isChirping ? 1 : 0.7,
-              _Mood.waiting => 0.6,
-              _Mood.asleep => 0.3,
-            },
-          ),
-        ),
-      ),
-      if (isSinging)
-        RisingMark(
-          from:
-              ground + Offset((looksLeft ? -0.35 : 0.35) * width, -width * 0.7),
-          progress: (3 * _clock.value + phase) % 1,
-          rise: width * 0.7,
-          drift: (looksLeft ? -0.2 : 0.2) * width,
-          size: width * 0.35,
-          child: Icon(
-            Icons.music_note_rounded,
-            size: width * 0.35,
-            color: GlowingCricket.color,
-          ),
-        ),
-    ];
-  }
+    required Color color,
+    required Color outline,
+  }) => RisingMark(
+    from: ground + Offset(side * 0.35 * width, -width * 0.7),
+    progress: (3 * _clock.value + phase) % 1,
+    rise: width * 0.7,
+    drift: side * 0.2 * width,
+    size: width * 0.35,
+    child: Icon(
+      Icons.music_note_rounded,
+      size: width * 0.35,
+      color: color,
+      shadows: [Shadow(color: outline, blurRadius: 4)],
+    ),
+  );
 }

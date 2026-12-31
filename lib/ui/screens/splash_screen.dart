@@ -87,6 +87,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       GlowingCricket.resting,
       GlowingCricket.singing,
       HeaderAnimals.sleepingFrog,
+      HeaderAnimals.singingFrog,
+      HeaderAnimals.sleepingCricket,
     ]) {
       precacheImage(AssetImage(animal), context);
     }
