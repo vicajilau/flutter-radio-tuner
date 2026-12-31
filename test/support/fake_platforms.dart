@@ -32,7 +32,9 @@ class FakeConnectivity extends ConnectivityPlatform
 }
 
 class FakeAudioPlayer extends AudioPlayerPlatform {
-  FakeAudioPlayer(super.id);
+  FakeAudioPlayer(super.id, this._platform);
+
+  final FakeJustAudio _platform;
 
   final events = StreamController<PlaybackEventMessage>.broadcast();
   final data = StreamController<PlayerDataMessage>.broadcast();
@@ -76,6 +78,10 @@ class FakeAudioPlayer extends AudioPlayerPlatform {
   @override
   Future<LoadResponse> load(LoadRequest request) async {
     loads++;
+    if (_platform.failingLoads > 0) {
+      _platform.failingLoads--;
+      throw PlatformException(code: '1', message: 'Unreachable');
+    }
     events.add(_event(ProcessingStateMessage.ready));
     return LoadResponse(duration: null);
   }
@@ -122,11 +128,14 @@ class FakeAudioPlayer extends AudioPlayerPlatform {
 class FakeJustAudio extends JustAudioPlatform with MockPlatformInterfaceMixin {
   final players = <FakeAudioPlayer>[];
 
+  /// How many of the next loads fail.
+  int failingLoads = 0;
+
   int get loads => players.fold(0, (total, p) => total + p.loads);
 
   @override
   Future<AudioPlayerPlatform> init(InitRequest request) async {
-    final player = FakeAudioPlayer(request.id);
+    final player = FakeAudioPlayer(request.id, this);
     players.add(player);
     return player;
   }

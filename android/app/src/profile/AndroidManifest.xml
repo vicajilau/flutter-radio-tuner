@@ -5,11 +5,10 @@
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application>
-        <activity android:name=".MainActivity">
-            <intent-filter tools:node="remove">
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity>
+        <!-- One fixed icon while developing: flutter run starts the app through
+             its launcher entry, which fails if that is an alias disabled by the
+             theme of the phone. -->
+        <activity-alias android:name=".NightIcon" tools:node="remove"/>
+        <activity-alias android:name=".DayIcon" tools:node="remove"/>
     </application>
 </manifest>

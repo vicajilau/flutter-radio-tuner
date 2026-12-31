@@ -17,6 +17,9 @@ object LauncherIcon {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (audio.isMusicActive) return
 
+        // Development builds have no aliases.
+        if (!exists(context, "NightIcon")) return
+
         val isNight = context.resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         // The new one first, so that there is always an icon.
@@ -24,8 +27,21 @@ object LauncherIcon {
         setEnabled(context, if (isNight) "DayIcon" else "NightIcon", false)
     }
 
+    private fun component(context: Context, alias: String) =
+        ComponentName(context, "${context.packageName}.$alias")
+
+    private fun exists(context: Context, alias: String): Boolean = try {
+        context.packageManager.getActivityInfo(
+            component(context, alias),
+            PackageManager.MATCH_DISABLED_COMPONENTS,
+        )
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
     private fun setEnabled(context: Context, alias: String, enabled: Boolean) {
-        val component = ComponentName(context, "${context.packageName}.$alias")
+        val component = component(context, alias)
         val wanted = if (enabled) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } else {

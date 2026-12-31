@@ -8,7 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
-import '../core/services/reconnect_policy.dart';
+import '../core/services/reconnector.dart';
 import '../core/services/sleep_timer.dart';
 import '../core/services/station_audio_source.dart';
 import '../core/services/system_volume.dart';
@@ -61,28 +61,18 @@ class Playback extends _$Playback {
   /// Counter to track the active async play task, canceling any older retry loops.
   int _activePlayCount = 0;
 
-  late final ReconnectPolicy _reconnectPolicy;
+  late final Reconnector _reconnector;
 
-  /// Reconnections attempted since the stream last played steadily.
-  int _reconnects = 0;
-
-  /// Play session that is currently loading a station, if any. Its failures are
-  /// handled by the loading retry loop.
-  int? _loadingSession;
-
-  /// Play session that is waiting to reconnect, if any.
-  int? _recoveringSession;
-
-  /// Runs while the stream plays without interruption, and resets [_reconnects]
-  /// when it completes.
-  Timer? _stableTimer;
+  /// Play session that is connecting to a station or waiting to try again, if
+  /// any. Failures reported meanwhile are already being handled.
+  int? _connectingSession;
 
   /// Notifies when the user returns to the app.
   AppLifecycleListener? _lifecycleListener;
 
   @override
   PlaybackState build() {
-    _reconnectPolicy = ref.watch(reconnectPolicyProvider);
+    _reconnector = Reconnector(ref.watch(reconnectPolicyProvider));
     _systemVolume = ref.watch(systemVolumeProvider);
 
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
@@ -93,7 +83,7 @@ class Playback extends _$Playback {
       }
       _sleepTimer.cancel();
       _systemVolume.stopFollowing();
-      _stableTimer?.cancel();
+      _reconnector.dispose();
       _lifecycleListener?.dispose();
       _player.dispose();
     });
@@ -140,8 +130,9 @@ class Playback extends _$Playback {
           error: isCompleted ? () => null : null,
         );
 
-        _trackStability(
-          playerState.playing && processingState == ProcessingState.ready,
+        _reconnector.trackStability(
+          isSteady:
+              playerState.playing && processingState == ProcessingState.ready,
         );
 
         // A live stream never ends on its own, so the connection was dropped.
@@ -183,53 +174,14 @@ class Playback extends _$Playback {
     }
   }
 
-  /// Forgets past reconnections once the stream has played steadily for a while.
-  void _trackStability(bool isSteady) {
-    if (!isSteady) {
-      _stableTimer?.cancel();
-      _stableTimer = null;
-      return;
-    }
-    _stableTimer ??= Timer(
-      _reconnectPolicy.stablePeriod,
-      () => _reconnects = 0,
-    );
-  }
-
-  /// Reloads the current station after its stream fails, giving up and showing
-  /// an error after too many consecutive attempts.
+  /// Gets the current station back after its stream fails while playing.
   Future<void> _recoverStream() async {
     final station = state.currentStation;
     final session = _activePlayCount;
-    if (station == null ||
-        !_userWantsToPlay ||
-        _loadingSession == session ||
-        _recoveringSession == session) {
+    if (station == null || !_userWantsToPlay || _connectingSession == session) {
       return;
     }
-
-    if (_reconnects >= _reconnectPolicy.maxAttempts) {
-      _userWantsToPlay = false;
-      state = state.copyWith(
-        error: () => PlaybackError.streamOffline,
-        isBuffering: false,
-        isPlaying: false,
-      );
-      await _player.stop();
-      return;
-    }
-
-    _reconnects++;
-    _recoveringSession = session;
-    state = state.copyWith(isBuffering: true);
-    await Future<void>.delayed(_reconnectPolicy.delay);
-    if (!ref.mounted) return;
-    _recoveringSession = null;
-
-    // The user may have paused or changed station in the meantime.
-    if (_userWantsToPlay && session == _activePlayCount) {
-      await _loadStation(station, forceReload: true);
-    }
+    await _retry(station, session);
   }
 
   /// Bind listener to network connectivity changes.
@@ -286,27 +238,13 @@ class Playback extends _$Playback {
   ///
   /// Loads the audio stream URL, configures lock screen metadata/background tasks,
   /// saves the station into the local history database, and starts playing.
-  /// Retries connection up to 3 times with delays if the initial load fails.
-  Future<void> playStation(Station station, {bool forceReload = false}) {
-    _reconnects = 0;
-    return _loadStation(station, forceReload: forceReload);
-  }
+  /// A stream that fails is tried again as the reconnect policy says.
+  Future<void> playStation(Station station, {bool forceReload = false}) async {
+    _reconnector.reset();
 
-  Future<void> _loadStation(Station station, {bool forceReload = false}) async {
-    // Check initial connectivity before trying to connect
-    final connectivityResults = await Connectivity().checkConnectivity();
-    final hasConnection = !connectivityResults.contains(
-      ConnectivityResult.none,
-    );
-    if (!hasConnection) {
-      state = state.copyWith(
-        currentStation: () => station,
-        error: () => PlaybackError.noInternet,
-        isBuffering: false,
-        isPlaying: false,
-      );
-      _userWantsToPlay =
-          true; // Mark as true so it auto-plays when internet returns!
+    if (!await _isOnline()) {
+      _activePlayCount++; // Invalidate any running retry
+      _waitForNetwork(station);
       return;
     }
 
@@ -318,9 +256,8 @@ class Playback extends _$Playback {
     }
 
     _userWantsToPlay = true;
-    _activePlayCount++;
-    final myPlaySession = _activePlayCount;
-    _loadingSession = myPlaySession;
+    final session = ++_activePlayCount;
+    _connectingSession = session;
 
     await _player.setVolume(state.volume);
 
@@ -334,61 +271,79 @@ class Playback extends _$Playback {
     // Not awaited, so that saving does not delay playback.
     unawaited(ref.read(historyProvider.notifier).add(station));
 
-    var retries = 0;
-    while (retries < 3) {
-      if (!_userWantsToPlay || myPlaySession != _activePlayCount) {
-        return;
-      }
+    await _connect(station, session);
+  }
 
-      try {
-        final session = await AudioSession.instance;
-        await session.configure(const AudioSessionConfiguration.music());
-        await session.setActive(true);
+  /// True once the user has paused, stopped or chosen something else.
+  bool _isStale(int session) =>
+      !_userWantsToPlay || session != _activePlayCount;
 
-        await _player.setVolume(state.volume);
+  Future<bool> _isOnline() async {
+    final results = await Connectivity().checkConnectivity();
+    return !results.contains(ConnectivityResult.none);
+  }
 
-        final source = stationAudioSource(station);
+  /// Leaves [station] ready to play by itself when the connection is back.
+  void _waitForNetwork(Station station) {
+    _userWantsToPlay = true;
+    state = state.copyWith(
+      currentStation: () => station,
+      error: () => PlaybackError.noInternet,
+      isBuffering: false,
+      isPlaying: false,
+    );
+  }
 
-        debugPrint(
-          'Loading live radio stream (Attempt ${retries + 1}): ${station.name}',
-        );
+  /// Loads the stream of [station] and plays it.
+  Future<void> _connect(Station station, int session) async {
+    if (_isStale(session)) return;
 
-        if (myPlaySession != _activePlayCount) {
-          return;
-        }
+    try {
+      final audioSession = await AudioSession.instance;
+      await audioSession.setActive(true);
+      await _player.setVolume(state.volume);
+      if (_isStale(session)) return;
 
-        await _player.setAudioSource(source);
+      debugPrint('Loading live radio stream: ${station.name}');
+      await _player.setAudioSource(stationAudioSource(station));
+      if (_isStale(session)) return;
 
-        if (!_userWantsToPlay || myPlaySession != _activePlayCount) {
-          return;
-        }
-        _loadingSession = null;
-        // Completes when playback ends, so it is not awaited.
-        unawaited(_player.play());
-        return;
-      } catch (e) {
-        debugPrint('Error playing stream (Attempt ${retries + 1}): $e');
-        retries++;
-
-        if (myPlaySession != _activePlayCount) {
-          return;
-        }
-
-        if (retries >= 3 || !_userWantsToPlay) {
-          state = state.copyWith(
-            error: () => PlaybackError.streamOffline,
-            isBuffering: false,
-            isPlaying: false,
-          );
-          _userWantsToPlay = false; // Reset if all retries fail
-          await _player.stop();
-          return;
-        }
-        state = state.copyWith(isBuffering: true, error: () => null);
-        debugPrint('Retrying stream in 2 seconds...');
-        await Future<void>.delayed(const Duration(seconds: 2));
-      }
+      _connectingSession = null;
+      // Completes when playback ends, so it is not awaited.
+      unawaited(_player.play());
+    } catch (e) {
+      debugPrint('Error playing stream: $e');
+      if (_isStale(session)) return;
+      await _retry(station, session);
     }
+  }
+
+  /// Tries [station] again after a failure, or gives up and shows an error
+  /// after too many consecutive attempts.
+  Future<void> _retry(Station station, int session) async {
+    _connectingSession = session;
+    state = state.copyWith(isBuffering: true, error: () => null);
+
+    final hasAttempt = await _reconnector.waitForNextAttempt();
+    // The user may have paused or changed station in the meantime.
+    if (!ref.mounted || _isStale(session)) return;
+
+    if (!hasAttempt) {
+      _userWantsToPlay = false;
+      state = state.copyWith(
+        error: () => PlaybackError.streamOffline,
+        isBuffering: false,
+        isPlaying: false,
+      );
+      await _player.stop();
+      return;
+    }
+
+    if (!await _isOnline()) {
+      _waitForNetwork(station);
+      return;
+    }
+    await _connect(station, session);
   }
 
   /// Toggle play and pause state for the active station.
