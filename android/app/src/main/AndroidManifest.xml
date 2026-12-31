@@ -28,9 +28,8 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <!-- Only for the Flutter tool, which reads this file to know what to
-                 launch and cannot use an alias that may be disabled. Each build
-                 type removes it, so the launcher shows the aliases alone. -->
+            <!-- The way in while developing. The release build removes it, and
+                 the aliases below take its place. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
