@@ -139,9 +139,12 @@ lib/
 
 The app asks `https://all.api.radio-browser.info/json/servers` for the available mirrors and picks one at random, moving to the next one if a request fails. If the list cannot be fetched, it uses a built-in set. Popular stations, genres and countries are cached on the device, so the last results show up right away, and an old copy is used when no mirror answers.
 
-### Dependency override
+### Dependency overrides
 
-`flutter_volume_controller` is temporarily overridden with a [fork](https://github.com/vicajilau/flutter_volume_controller) until [this fix](https://github.com/yosemiteyss/flutter_volume_controller/pull/107) is released.
+Two plugins are temporarily taken from a fork, until these fixes are released:
+
+*   [`flutter_volume_controller`](https://github.com/vicajilau/flutter_volume_controller): [built-in Kotlin](https://github.com/yosemiteyss/flutter_volume_controller/pull/107).
+*   [`audio_service`](https://github.com/vicajilau/audio_service): [notification icons in release builds](https://github.com/ryanheise/audio_service/pull/1167) and [notification left behind after stopping](https://github.com/ryanheise/audio_service/pull/1168).
 
 ---
 

@@ -50,9 +50,17 @@ dependencies:
   material_ui: ^1.14.0
   intl: ^0.20.3
 
-# Temporary, until a release includes the built-in Kotlin fix:
-# https://github.com/yosemiteyss/flutter_volume_controller/pull/107
 dependency_overrides:
+  # Temporary, until a release includes these two fixes:
+  # https://github.com/ryanheise/audio_service/pull/1167
+  # https://github.com/ryanheise/audio_service/pull/1168
+  audio_service:
+    git:
+      url: https://github.com/vicajilau/audio_service.git
+      ref: fac31877609c55a3335d336b1aa6e49b0cad8f16
+      path: audio_service
+  # Temporary, until a release includes the built-in Kotlin fix:
+  # https://github.com/yosemiteyss/flutter_volume_controller/pull/107
   flutter_volume_controller:
     git:
       url: https://github.com/vicajilau/flutter_volume_controller.git
