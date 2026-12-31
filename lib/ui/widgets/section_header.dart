@@ -6,26 +6,16 @@ import '../../core/theme/app_theme.dart';
 class SectionHeader extends StatelessWidget {
   final String title;
 
-  /// Button at the end of the heading.
-  final Widget? action;
-
-  const SectionHeader(this.title, {super.key, this.action});
+  const SectionHeader(this.title, {super.key});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontSize: 19, color: context.colors.textPrimary),
-            ),
-          ),
-          ?action,
-        ],
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontSize: 19, color: context.colors.textPrimary),
       ),
     );
   }

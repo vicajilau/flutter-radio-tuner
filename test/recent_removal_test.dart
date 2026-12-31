@@ -15,7 +15,16 @@ Station _station(String name) =>
 
 class _Repository extends FakeRepository {
   @override
-  Future<List<Station>> getFavorites() async => [];
+  Future<List<Station>> getFavorites() async => List.of(favorites);
+
+  final favorites = <Station>[];
+
+  @override
+  Future<void> addFavorite(Station station) async => favorites.add(station);
+
+  @override
+  Future<void> removeFavorite(String stationuuid) async =>
+      favorites.removeWhere((s) => s.stationuuid == stationuuid);
 
   @override
   Future<void> saveHistory(List<Station> stations) async {
@@ -54,36 +63,35 @@ void main() {
 
   List<String> stored() => [for (final s in repository.history) s.name];
 
-  testWidgets('holding a recent station removes it, and undo brings it back', (
-    tester,
-  ) async {
+  testWidgets('holding a recent station offers to remove it', (tester) async {
     await pumpLibrary(tester);
 
     await tester.longPress(find.text('Two'));
     await tester.pumpAndSettle();
+    expect(stored(), ['One', 'Two', 'Three']);
+
+    await tester.tap(find.text('Quitar de recientes'));
+    await tester.pumpAndSettle();
     expect(find.text('Two'), findsNothing);
     expect(stored(), ['One', 'Three']);
-
-    await tester.tap(find.text('Deshacer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Two'), findsOneWidget);
-    expect(stored(), ['One', 'Two', 'Three']);
   });
 
-  testWidgets('clearing the list asks first', (tester) async {
+  testWidgets('the favorite option tells what it will do', (tester) async {
     await pumpLibrary(tester);
 
-    await tester.tap(find.text('Borrar'));
+    await tester.longPress(find.text('Two'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancelar'));
+    await tester.tap(find.text('Añadir a favoritas'));
     await tester.pumpAndSettle();
-    expect(stored(), ['One', 'Two', 'Three']);
+    expect([for (final s in repository.favorites) s.name], ['Two']);
 
-    await tester.tap(find.text('Borrar'));
+    // It is now among the favorites too; the recent one comes after them.
+    await tester.longPress(find.text('Two').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Borrar').last);
+    expect(find.text('Añadir a favoritas'), findsNothing);
+    await tester.tap(find.text('Quitar de favoritas'));
     await tester.pumpAndSettle();
-    expect(stored(), isEmpty);
-    expect(find.text('Recientes'), findsNothing);
+    expect(repository.favorites, isEmpty);
+    expect(stored(), ['One', 'Two', 'Three']);
   });
 }

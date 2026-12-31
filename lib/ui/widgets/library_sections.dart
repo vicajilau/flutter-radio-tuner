@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/extensions/context_l10n.dart';
 import '../../providers/browser_provider.dart';
-import 'clear_history_button.dart';
 import 'favorites_deck.dart';
 import 'history_tile.dart';
 import 'section_header.dart';
@@ -26,10 +25,7 @@ class LibrarySections extends ConsumerWidget {
       children: [
         const FavoritesDeck(),
         if (history.isNotEmpty) ...[
-          SectionHeader(
-            context.l10n.recentlyPlayed,
-            action: const ClearHistoryButton(),
-          ),
+          SectionHeader(context.l10n.recentlyPlayed),
           SizedBox(
             height: MediaQuery.textScalerOf(context).scale(13) * 1.5 + 26,
             child: ListView.builder(

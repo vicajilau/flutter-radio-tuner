@@ -377,35 +377,23 @@ abstract class AppLocalizations {
   /// **'Search worldwide'**
   String get searchWorldwide;
 
-  /// No description provided for @clear.
+  /// No description provided for @addToFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Clear'**
-  String get clear;
+  /// **'Add to favorites'**
+  String get addToFavorites;
 
-  /// No description provided for @clearRecentTitle.
+  /// No description provided for @removeFromFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Clear recent stations?'**
-  String get clearRecentTitle;
+  /// **'Remove from favorites'**
+  String get removeFromFavorites;
 
-  /// No description provided for @clearRecentMessage.
+  /// No description provided for @removeFromRecent.
   ///
   /// In en, this message translates to:
-  /// **'The list will be emptied. Your favorites stay.'**
-  String get clearRecentMessage;
-
-  /// No description provided for @removedFromRecent.
-  ///
-  /// In en, this message translates to:
-  /// **'{station} removed from recent'**
-  String removedFromRecent(String station);
-
-  /// No description provided for @undo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get undo;
+  /// **'Remove from recent'**
+  String get removeFromRecent;
 }
 
 class _AppLocalizationsDelegate
