@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/illustration.dart';
+import '../../../models/night_sound.dart';
 import '../common/glowing_cricket.dart';
 import '../common/rising_mark.dart';
 import '../home/header_animals.dart';
@@ -14,11 +15,13 @@ import 'night_layout.dart';
 List<Widget> nightCreatures({
   required Rect picture,
   required double clock,
-  required bool isFrogSinging,
-  required bool isCricketSinging,
-  required bool isFireLit,
-  required bool areOwlsHooting,
+  required Set<NightSound> sounding,
 }) {
+  final isFrogSinging = sounding.contains(NightSound.frogs);
+  final isCricketSinging = sounding.contains(NightSound.crickets);
+  final isFireLit = sounding.contains(NightSound.campfire);
+  final areOwlsHooting = sounding.contains(NightSound.owls);
+
   final scale = picture.width / NightLayout.size.width;
 
   Widget standing(Offset ground, double width, Widget child) => Positioned(

@@ -106,4 +106,27 @@ void main() {
       expect(await HiveHistoryService(hive).getHistory(), isEmpty);
     });
   });
+
+  test('moves the choices out of the cache, once', () async {
+    await Hive.openBox<String>(HiveService.cacheBoxName);
+    await Hive.openBox<String>(HiveService.settingsBoxName);
+    await hive.putCacheValue('selected_country', 'ES:Spain');
+    await hive.putCacheValue('volume_rain', '0.4');
+    await hive.putCacheValue('saved_mixes', '[]');
+    await hive.putCacheValue('popular', 'a response');
+
+    await hive.moveSettingsOutOfCache();
+
+    expect(hive.getSettingValue('selected_country'), 'ES:Spain');
+    expect(hive.getSettingValue('volume_rain'), '0.4');
+    expect(hive.getSettingValue('saved_mixes'), '[]');
+    expect(hive.getCacheValue('volume_rain'), isNull);
+    expect(hive.getCacheValue('popular'), 'a response');
+
+    // What was chosen afterwards is not overwritten by an old leftover.
+    await hive.putSettingValue('volume_rain', '0.9');
+    await hive.putCacheValue('volume_rain', '0.1');
+    await hive.moveSettingsOutOfCache();
+    expect(hive.getSettingValue('volume_rain'), '0.9');
+  });
 }

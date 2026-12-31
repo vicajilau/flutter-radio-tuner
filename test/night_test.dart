@@ -3,66 +3,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
-import 'package:las_fuesas/core/services/settings_service.dart';
-import 'package:las_fuesas/models/country.dart';
+import 'package:las_fuesas/core/services/night_player.dart';
 import 'package:las_fuesas/providers/night_provider.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
+import 'package:las_fuesas/providers/saved_mixes_provider.dart';
 
 import 'support/fake_platforms.dart';
-
-class _Settings implements SettingsService {
-  final volumes = <String, double>{'wind': 0.3};
-  var mix = <String>{};
-  Duration? timer;
-  var mixes = <SavedMix>[];
-
-  @override
-  List<SavedMix> getSavedMixes() => mixes;
-
-  @override
-  Future<void> saveSavedMixes(List<SavedMix> saved) async => mixes = saved;
-
-  @override
-  Set<String> getNightMix() => mix;
-
-  @override
-  Future<void> saveNightMix(Set<String> names) async => mix = names;
-
-  @override
-  Duration? getNightTimer() => timer;
-
-  @override
-  Future<void> saveNightTimer(Duration duration) async => timer = duration;
-
-  @override
-  Country? getSelectedCountry() => null;
-
-  @override
-  Future<void> saveSelectedCountry(Country? country) async {}
-
-  @override
-  double? getSoundVolume(String name) => volumes[name];
-
-  @override
-  Future<void> saveSoundVolume(String name, double volume) async =>
-      volumes[name] = volume;
-}
+import 'support/fake_settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeJustAudio audio;
   late ProviderContainer container;
-  late _Settings settings;
+  late FakeSettings settings;
 
   Night night() => container.read(nightProvider.notifier);
   NightState heard() => container.read(nightProvider);
+  SavedMixList mixes() => container.read(savedMixListProvider.notifier);
+  List<SavedMix> saved() => container.read(savedMixListProvider);
+  void save() => mixes().add(heard().heard, timer: heard().timer);
   PlaybackState radio() => container.read(playbackProvider);
   service.PlaybackState seen() =>
       container.read(radioAudioHandlerProvider).playbackState.value;
 
   setUp(() async {
-    settings = _Settings();
+    settings = FakeSettings()..volumes['wind'] = 0.3;
     final playback = await startPlayback(
       overrides: [
         settingsServiceProvider.overrideWithValue(settings),
@@ -132,7 +98,7 @@ void main() {
 
     night().setVolume(NightSound.rain, 0.5);
     await night().saveVolume(NightSound.rain);
-    await Future<void>.delayed(Night.fadeIn + const Duration(seconds: 1));
+    await Future<void>.delayed(NightPlayer.fadeIn + const Duration(seconds: 1));
 
     expect(settings.volumes['rain'], 0.5);
     final volumes = audio.players.map((player) => player.volume);
@@ -146,11 +112,13 @@ void main() {
     final rain = audio.players.last;
     expect(rain.volume, inExclusiveRange(0, NightSound.rain.gain));
 
-    await Future<void>.delayed(Night.fadeIn);
+    await Future<void>.delayed(NightPlayer.fadeIn);
     expect(rain.volume, closeTo(NightSound.rain.gain, 0.001));
 
     night().toggle(NightSound.rain);
-    await Future<void>.delayed(Night.fadeOut + const Duration(seconds: 1));
+    await Future<void>.delayed(
+      NightPlayer.fadeOut + const Duration(seconds: 1),
+    );
     expect(rain.volume, 0);
   });
 
@@ -191,8 +159,8 @@ void main() {
     night().setVolume(NightSound.rain, 0.4);
     night().toggle(NightSound.owls);
     night().setTimer(const Duration(minutes: 15));
-    night().saveMix();
-    final mix = heard().mixes.single;
+    save();
+    final mix = saved().single;
     expect(mix.number, 1);
     expect(heard().isPlayingMix(mix), isTrue);
 
@@ -212,20 +180,20 @@ void main() {
 
   test('renames, overwrites and deletes mixes', () async {
     night().toggle(NightSound.rain);
-    night().saveMix();
-    night().saveMix();
+    save();
+    save();
     expect(settings.mixes.map((mix) => mix.number), [1, 2]);
 
-    night().renameMix(1, 'Siesta');
+    mixes().rename(1, 'Siesta');
     night().toggle(NightSound.wind);
-    night().replaceMix(1);
+    mixes().replace(1, heard().heard, timer: heard().timer);
     expect(settings.mixes.first.name, 'Siesta');
     expect(settings.mixes.first.volumes.keys, {
       NightSound.rain,
       NightSound.wind,
     });
 
-    night().deleteMix(1);
+    mixes().delete(1);
     expect(settings.mixes.single.number, 2);
   });
 

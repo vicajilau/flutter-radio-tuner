@@ -64,18 +64,19 @@ lib/
 ├── core/
 │   ├── di/             # Riverpod providers for services and repositories
 │   ├── repositories/   # Station repository (API and local data)
-│   ├── services/       # API, mirrors and cache, storage, audio, volume and timers
+│   ├── services/       # API, mirrors and cache, storage, radio and night audio, volume, network and timers
 │   └── theme/          # Colors, typography and the illustration
 ├── l10n/               # Translations (ARB files and generated code)
-├── models/             # Station, country and the JSON type
-├── providers/          # Playback, browsing and favorites, with their states
+├── models/             # Station, country, night sounds, saved mixes and the JSON type
+├── providers/          # Playback, volume, night, browsing and favorites, with their states
 └── ui/
     ├── extensions/     # Translations of errors, countries and BuildContext
-    ├── screens/        # Splash, home and player
+    ├── screens/        # Splash, home, player and night
     └── widgets/
         ├── common/     # Shared by several screens
         ├── home/       # Search, filters, station list and mini player
         ├── library/    # Favorites and recently played
+        ├── night/      # Scene, weather, creatures and mixes of the night screen
         ├── player/     # Parts of the full screen player
         └── splash/     # Loading screen
 ```

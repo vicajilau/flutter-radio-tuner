@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
+import 'package:las_fuesas/providers/volume_provider.dart';
 
 import 'support/fake_platforms.dart';
 
@@ -8,14 +9,14 @@ void main() {
 
   test('mutes and goes back to the volume it had', () async {
     final (:container, audio: _, connectivity: _) = await startPlayback();
-    final playback = container.read(playbackProvider.notifier);
-    playback.setVolume(0.4);
+    final volume = container.read(volumeProvider.notifier);
+    volume.set(0.4);
 
-    playback.toggleMute();
-    expect(container.read(playbackProvider).isMuted, isTrue);
+    volume.toggleMute();
+    expect(container.read(volumeProvider).isMuted, isTrue);
 
-    playback.toggleMute();
-    expect(container.read(playbackProvider).volume, 0.4);
+    volume.toggleMute();
+    expect(container.read(volumeProvider).level, 0.4);
   });
 
   test('pauses and plays again', () async {
@@ -40,7 +41,7 @@ void main() {
   });
 
   test('the sleep timer pauses the radio and keeps the volume', () async {
-    final (:container, audio: _, connectivity: _) = await startPlayback();
+    final (:container, :audio, connectivity: _) = await startPlayback();
     final playback = container.read(playbackProvider.notifier);
 
     playback.startSleepTimer(const Duration(seconds: 1));
@@ -51,6 +52,7 @@ void main() {
     final state = container.read(playbackProvider);
     expect(state.isPlaying, isFalse);
     expect(state.isSleepTimerActive, isFalse);
-    expect(state.volume, 1.0);
+    // The next playback starts at the volume it had.
+    expect(audio.players.last.volume, 1.0);
   });
 }

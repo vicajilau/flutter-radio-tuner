@@ -7,12 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../providers/night_provider.dart';
 import '../extensions/context_l10n.dart';
+import '../widgets/night/mix_bar.dart';
 import '../widgets/night/night_creatures.dart';
 import '../widgets/night/night_layout.dart';
 import '../widgets/night/night_mixer_sheet.dart';
+import '../widgets/night/night_sound_look.dart';
 import '../widgets/night/night_storm.dart';
 import '../widgets/night/night_weather.dart';
-import '../widgets/night/saved_mixes.dart';
 import '../widgets/player/sleep_timer_sheet.dart';
 
 /// Opens the night screen, with the radio silent for as long as it is open.
@@ -133,8 +134,7 @@ class _NightScreenState extends ConsumerState<NightScreen>
     final night = ref.watch(nightProvider);
     final l10n = context.l10n;
 
-    bool isOn(NightSound sound) => night.sounds.contains(sound);
-    bool sounds(NightSound sound) => night.isSounding && isOn(sound);
+    final sounding = night.isSounding ? night.sounds : const <NightSound>{};
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -167,14 +167,6 @@ class _NightScreenState extends ConsumerState<NightScreen>
               ),
             );
 
-            Widget sound(Rect area, NightSound sound, String label) => spot(
-              area,
-              label,
-              () => ref.read(nightProvider.notifier).toggle(sound),
-              isSelected: isOn(sound),
-              onLongPress: _openMixer,
-            );
-
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -189,47 +181,31 @@ class _NightScreenState extends ConsumerState<NightScreen>
                     children: nightCreatures(
                       picture: picture,
                       clock: _clock.value,
-                      isFrogSinging: sounds(NightSound.frogs),
-                      isCricketSinging: sounds(NightSound.crickets),
-                      isFireLit: sounds(NightSound.campfire),
-                      areOwlsHooting: sounds(NightSound.owls),
+                      sounding: sounding,
                     ),
                   ),
                 ),
                 NightStormCloud(
                   clock: _clock,
                   picture: picture,
-                  isShown: sounds(NightSound.thunder),
+                  isShown: sounding.contains(NightSound.thunder),
                 ),
                 IgnorePointer(
                   child: CustomPaint(
                     painter: NightWeatherPainter(
                       clock: _clock,
-                      sounds: night.isSounding ? night.sounds : const {},
+                      sounds: sounding,
                     ),
                   ),
                 ),
-                sound(NightLayout.tree, NightSound.wind, l10n.soundWind),
-                // Over the tree, so that touching them is not touching it.
-                sound(NightLayout.owls, NightSound.owls, l10n.soundOwls),
-                sound(NightLayout.leftCloud, NightSound.rain, l10n.soundRain),
-                sound(
-                  NightLayout.rightCloud,
-                  NightSound.thunder,
-                  l10n.soundThunder,
-                ),
-                sound(NightLayout.stream, NightSound.stream, l10n.soundStream),
-                sound(NightLayout.frog, NightSound.frogs, l10n.soundFrogs),
-                sound(
-                  NightLayout.cricket,
-                  NightSound.crickets,
-                  l10n.soundCrickets,
-                ),
-                sound(
-                  NightLayout.campfire,
-                  NightSound.campfire,
-                  l10n.soundCampfire,
-                ),
+                for (final sound in NightSound.values)
+                  spot(
+                    sound.area,
+                    sound.label(l10n),
+                    () => ref.read(nightProvider.notifier).toggle(sound),
+                    isSelected: night.sounds.contains(sound),
+                    onLongPress: _openMixer,
+                  ),
                 spot(NightLayout.moon, l10n.sleepTimer, _chooseTimer),
                 SafeArea(
                   child: Padding(
@@ -273,7 +249,7 @@ class _NightScreenState extends ConsumerState<NightScreen>
                             ),
                           ),
                         const SizedBox(height: 12),
-                        const SavedMixes(),
+                        const MixBar(),
                         const SizedBox(height: 8),
                       ],
                     ),

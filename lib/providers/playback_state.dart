@@ -15,8 +15,6 @@ class PlaybackState {
     this.currentStation,
     this.isPlaying = false,
     this.isBuffering = false,
-    this.volume = 0.8,
-    this.previousVolume = 0.8,
     this.error,
     this.sleepTimeLeftSeconds = 0,
     this.currentTrackTitle,
@@ -31,12 +29,6 @@ class PlaybackState {
   /// True if the stream is loading, buffering, or resolving URLs.
   final bool isBuffering;
 
-  /// The current volume level, bounded between 0.0 (muted) and 1.0 (maximum).
-  final double volume;
-
-  /// The last non-zero volume recorded before muting. Used to restore volume.
-  final double previousVolume;
-
   /// Type-safe error type in case stream loading or network connection fails.
   final PlaybackError? error;
 
@@ -45,9 +37,6 @@ class PlaybackState {
 
   /// The current song title and artist retrieved in real-time from the stream (ICY metadata).
   final String? currentTrackTitle;
-
-  /// Check whether the player is currently muted (volume is exactly 0).
-  bool get isMuted => volume == 0.0;
 
   /// Check whether the sleep timer countdown is currently running.
   bool get isSleepTimerActive => sleepTimeLeftSeconds > 0;
@@ -69,8 +58,6 @@ class PlaybackState {
     Station? Function()? currentStation,
     bool? isPlaying,
     bool? isBuffering,
-    double? volume,
-    double? previousVolume,
     PlaybackError? Function()? error,
     int? sleepTimeLeftSeconds,
     String? Function()? currentTrackTitle,
@@ -81,8 +68,6 @@ class PlaybackState {
           : this.currentStation,
       isPlaying: isPlaying ?? this.isPlaying,
       isBuffering: isBuffering ?? this.isBuffering,
-      volume: volume ?? this.volume,
-      previousVolume: previousVolume ?? this.previousVolume,
       error: error != null ? error() : this.error,
       sleepTimeLeftSeconds: sleepTimeLeftSeconds ?? this.sleepTimeLeftSeconds,
       currentTrackTitle: currentTrackTitle != null

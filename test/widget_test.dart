@@ -5,6 +5,7 @@ import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
 import 'package:las_fuesas/providers/favorites_provider.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
+import 'package:las_fuesas/providers/volume_provider.dart';
 
 import 'support/fake_repository.dart';
 import 'support/fake_system_volume.dart';
@@ -172,16 +173,16 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final notifier = container.read(playbackProvider.notifier);
+      container.read(playbackProvider);
 
       await Future<void>.delayed(Duration.zero);
 
       // The volume of the device is taken over.
-      expect(container.read(playbackProvider).volume, 1.0);
-      expect(container.read(playbackProvider).isMuted, isFalse);
+      expect(container.read(volumeProvider).level, 1.0);
+      expect(container.read(volumeProvider).isMuted, isFalse);
 
-      notifier.setVolume(0.5);
-      expect(container.read(playbackProvider).volume, 0.5);
+      container.read(volumeProvider.notifier).set(0.5);
+      expect(container.read(volumeProvider).level, 0.5);
     });
 
     test('Should set and clear sleep timer state correctly', () async {

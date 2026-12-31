@@ -46,49 +46,49 @@ class HiveSettingsService implements SettingsService {
   // Stored as "ES:Spain".
   @override
   Country? getSelectedCountry() {
-    final value = _hiveService.getCacheValue(_countryKey);
+    final value = _hiveService.getSettingValue(_countryKey);
     if (value == null || value.length < 3) return null;
     return Country(code: value.substring(0, 2), name: value.substring(3));
   }
 
   @override
   Future<void> saveSelectedCountry(Country? country) =>
-      _hiveService.putCacheValue(
+      _hiveService.putSettingValue(
         _countryKey,
         country == null ? '' : '${country.code}:${country.name}',
       );
 
   @override
   double? getSoundVolume(String name) =>
-      double.tryParse(_hiveService.getCacheValue('volume_$name') ?? '');
+      double.tryParse(_hiveService.getSettingValue('volume_$name') ?? '');
 
   @override
   Future<void> saveSoundVolume(String name, double volume) =>
-      _hiveService.putCacheValue('volume_$name', '$volume');
+      _hiveService.putSettingValue('volume_$name', '$volume');
 
   @override
   Set<String> getNightMix() =>
-      _hiveService.getCacheValue('night_mix')?.split(',').toSet() ?? const {};
+      _hiveService.getSettingValue('night_mix')?.split(',').toSet() ?? const {};
 
   @override
   Future<void> saveNightMix(Set<String> names) =>
-      _hiveService.putCacheValue('night_mix', names.join(','));
+      _hiveService.putSettingValue('night_mix', names.join(','));
 
   @override
   Duration? getNightTimer() {
     final seconds = int.tryParse(
-      _hiveService.getCacheValue('night_timer') ?? '',
+      _hiveService.getSettingValue('night_timer') ?? '',
     );
     return seconds == null ? null : Duration(seconds: seconds);
   }
 
   @override
   Future<void> saveNightTimer(Duration duration) =>
-      _hiveService.putCacheValue('night_timer', '${duration.inSeconds}');
+      _hiveService.putSettingValue('night_timer', '${duration.inSeconds}');
 
   @override
   List<SavedMix> getSavedMixes() {
-    final value = _hiveService.getCacheValue('saved_mixes');
+    final value = _hiveService.getSettingValue('saved_mixes');
     if (value == null) return const [];
     final Object? json = jsonDecode(value);
     if (json is! List<Object?>) return const [];
@@ -97,7 +97,7 @@ class HiveSettingsService implements SettingsService {
 
   @override
   Future<void> saveSavedMixes(List<SavedMix> mixes) =>
-      _hiveService.putCacheValue(
+      _hiveService.putSettingValue(
         'saved_mixes',
         jsonEncode([for (final mix in mixes) mix.toJson()]),
       );

@@ -6,6 +6,7 @@ import '../../../providers/night_provider.dart';
 import '../../extensions/context_l10n.dart';
 import '../common/sheet_handle.dart';
 import '../common/surface_card.dart';
+import 'night_sound_look.dart';
 
 /// Bottom sheet with the volume of each sound that is turned on.
 class NightMixerSheet extends ConsumerWidget {
@@ -33,16 +34,10 @@ class NightMixerSheet extends ConsumerWidget {
                 children: [
                   SizedBox(
                     width: 80,
-                    child: Text(switch (sound) {
-                      NightSound.rain => l10n.soundRain,
-                      NightSound.thunder => l10n.soundThunder,
-                      NightSound.campfire => l10n.soundCampfire,
-                      NightSound.stream => l10n.soundStream,
-                      NightSound.wind => l10n.soundWind,
-                      NightSound.frogs => l10n.soundFrogs,
-                      NightSound.crickets => l10n.soundCrickets,
-                      NightSound.owls => l10n.soundOwls,
-                    }, style: TextStyle(color: context.colors.textPrimary)),
+                    child: Text(
+                      sound.label(l10n),
+                      style: TextStyle(color: context.colors.textPrimary),
+                    ),
                   ),
                   Expanded(
                     child: Slider(

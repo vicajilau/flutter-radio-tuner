@@ -9,7 +9,6 @@ class NightState {
     this.secondsLeft = 0,
     this.volumes = const {},
     this.lastMix = const {},
-    this.mixes = const [],
     this.timer = Duration.zero,
   });
 
@@ -28,9 +27,6 @@ class NightState {
   /// The sounds that were last heard together, to bring them back at once.
   final Set<NightSound> lastMix;
 
-  /// The mixes the user keeps.
-  final List<SavedMix> mixes;
-
   /// The chosen time until everything stops, zero for never.
   final Duration timer;
 
@@ -44,6 +40,11 @@ class NightState {
             (volumeOf(entry.key) - entry.value).abs() < 0.01,
       );
 
+  /// What is turned on, with the volume of each.
+  Map<NightSound, double> get heard => {
+    for (final sound in sounds) sound: volumeOf(sound),
+  };
+
   double volumeOf(NightSound sound) => volumes[sound] ?? 1;
 
   bool get isSounding => sounds.isNotEmpty && !isPaused;
@@ -54,7 +55,6 @@ class NightState {
     int? secondsLeft,
     Map<NightSound, double>? volumes,
     Set<NightSound>? lastMix,
-    List<SavedMix>? mixes,
     Duration? timer,
   }) => NightState(
     sounds: sounds ?? this.sounds,
@@ -62,7 +62,6 @@ class NightState {
     secondsLeft: secondsLeft ?? this.secondsLeft,
     volumes: volumes ?? this.volumes,
     lastMix: lastMix ?? this.lastMix,
-    mixes: mixes ?? this.mixes,
     timer: timer ?? this.timer,
   );
 }

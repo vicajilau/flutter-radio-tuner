@@ -9,10 +9,10 @@ class _Disk extends HiveService {
   final values = <String, String>{};
 
   @override
-  String? getCacheValue(String key) => values[key];
+  String? getSettingValue(String key) => values[key];
 
   @override
-  Future<void> putCacheValue(String key, String value) async =>
+  Future<void> putSettingValue(String key, String value) async =>
       values[key] = value;
 }
 
