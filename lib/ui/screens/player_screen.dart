@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,9 +7,11 @@ import '../../models/station_model.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
-import '../extensions/country_l10n.dart';
 import '../../core/extensions/context_l10n.dart';
+import '../widgets/ambient_glow.dart';
 import '../widgets/app_annotated_region.dart';
+import '../widgets/glass_container.dart';
+import '../widgets/now_playing_titles.dart';
 import '../widgets/visualizer.dart';
 import '../widgets/sleep_timer_sheet.dart';
 
@@ -40,6 +44,13 @@ class PlayerScreen extends ConsumerWidget {
       (s) => s.stationuuid == station.stationuuid,
     );
 
+    // Bounded by both sides, so that the controls below stay on screen.
+    final screen = MediaQuery.sizeOf(context);
+    final artworkSize = math.min(
+      math.min(screen.width * 0.56, screen.height * 0.26),
+      240.0,
+    );
+
     return AppAnnotatedRegion(
       child: Scaffold(
         body: Stack(
@@ -61,26 +72,7 @@ class PlayerScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            // Glow effect in the center
-            Positioned(
-              top: MediaQuery.sizeOf(context).height * 0.25,
-              left: MediaQuery.sizeOf(context).width * 0.1,
-              right: MediaQuery.sizeOf(context).width * 0.1,
-              child: Container(
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.colors.primaryStart.withValues(alpha: 0.06),
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.colors.primaryEnd.withValues(alpha: 0.03),
-                      blurRadius: 100,
-                      spreadRadius: 20,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            const Positioned.fill(child: AmbientGlow()),
 
             // Player Content
             SafeArea(
@@ -193,8 +185,8 @@ class PlayerScreen extends ConsumerWidget {
                             Hero(
                               tag: 'logo_${station.stationuuid}',
                               child: Container(
-                                width: 200,
-                                height: 200,
+                                width: artworkSize,
+                                height: artworkSize,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(40),
                                   boxShadow: [
@@ -234,100 +226,15 @@ class PlayerScreen extends ConsumerWidget {
                               ),
                             ),
 
-                            const SizedBox(height: 32),
+                            const SizedBox(height: 24),
 
-                            // Station Title, Track details and metadata (ICY)
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 32.0,
                               ),
-                              child: Column(
-                                children: [
-                                  if (radioState.currentTrackTitle != null &&
-                                      radioState
-                                          .currentTrackTitle!
-                                          .isNotEmpty) ...[
-                                    // Highlighted current track/song title
-                                    Text(
-                                      radioState.currentTrackTitle!.trim(),
-                                      textAlign: TextAlign.center,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                            color: context.colors.primaryStart,
-                                            fontSize: 20,
-                                          ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    // Secondary Station Name
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.radio,
-                                          size: 13,
-                                          color: context.colors.textSecondary,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Flexible(
-                                          child: Text(
-                                            station.name.trim(),
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyLarge
-                                                ?.copyWith(
-                                                  color: context
-                                                      .colors
-                                                      .textSecondary,
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 13,
-                                                ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ] else ...[
-                                    // Standard Station Name as main headline
-                                    Text(
-                                      station.name.trim(),
-                                      textAlign: TextAlign.center,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                            color: context.colors.textPrimary,
-                                          ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    [
-                                      if (station.country.isNotEmpty)
-                                        context.countryName(
-                                          station.countrycode,
-                                          station.country,
-                                        ),
-                                      if (station.language.isNotEmpty)
-                                        station.language.split(',').first,
-                                    ].join(' • '),
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.bodyLarge
-                                        ?.copyWith(
-                                          color: context.colors.textSecondary,
-                                          fontSize: 14,
-                                        ),
-                                  ),
-                                ],
+                              child: NowPlayingTitles(
+                                station: station,
+                                trackTitle: radioState.currentTrackTitle,
                               ),
                             ),
 
@@ -337,11 +244,13 @@ class PlayerScreen extends ConsumerWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                _buildBadge(
-                                  context,
-                                  station.codec.toUpperCase(),
-                                ),
-                                const SizedBox(width: 8),
+                                if (station.codec.isNotEmpty) ...[
+                                  _buildBadge(
+                                    context,
+                                    station.codec.toUpperCase(),
+                                  ),
+                                  const SizedBox(width: 8),
+                                ],
                                 if (station.bitrate > 0)
                                   _buildBadge(
                                     context,
@@ -466,83 +375,89 @@ class PlayerScreen extends ConsumerWidget {
                             // Main Playback Controls
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 24.0,
-                                vertical: 24.0,
+                                horizontal: 20.0,
+                                vertical: 8.0,
                               ),
                               child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   // 1. Share / Web Page
-                                  IconButton(
-                                    icon: Icon(
-                                      Icons.language,
-                                      color: context.colors.textSecondary,
-                                      size: 26,
-                                    ),
-                                    onPressed: () async {
-                                      final String urlString = station.homepage
-                                          .trim();
-                                      if (urlString.isEmpty) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                context.l10n.noWebsite,
-                                              ),
-                                              backgroundColor:
-                                                  context.colors.surfaceLight,
-                                            ),
-                                          );
-                                        }
-                                        return;
-                                      }
-
-                                      final Uri? uri = Uri.tryParse(urlString);
-                                      if (uri == null ||
-                                          !uri.hasScheme ||
-                                          (uri.scheme != 'http' &&
-                                              uri.scheme != 'https')) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                context.l10n.invalidWebsite,
-                                              ),
-                                              backgroundColor:
-                                                  context.colors.surfaceLight,
-                                            ),
-                                          );
-                                        }
-                                        return;
-                                      }
-
-                                      try {
-                                        await launchUrl(
-                                          uri,
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      } catch (e) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                context.l10n.couldNotOpen(
-                                                  urlString,
+                                  _glassCircle(
+                                    IconButton(
+                                      icon: Icon(
+                                        Icons.language,
+                                        color: context.colors.textSecondary,
+                                        size: 26,
+                                      ),
+                                      onPressed: () async {
+                                        final String urlString = station
+                                            .homepage
+                                            .trim();
+                                        if (urlString.isEmpty) {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  context.l10n.noWebsite,
                                                 ),
+                                                backgroundColor:
+                                                    context.colors.surfaceLight,
                                               ),
-                                              backgroundColor: Colors.redAccent,
-                                            ),
-                                          );
+                                            );
+                                          }
+                                          return;
                                         }
-                                      }
-                                    },
+
+                                        final Uri? uri = Uri.tryParse(
+                                          urlString,
+                                        );
+                                        if (uri == null ||
+                                            !uri.hasScheme ||
+                                            (uri.scheme != 'http' &&
+                                                uri.scheme != 'https')) {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  context.l10n.invalidWebsite,
+                                                ),
+                                                backgroundColor:
+                                                    context.colors.surfaceLight,
+                                              ),
+                                            );
+                                          }
+                                          return;
+                                        }
+
+                                        try {
+                                          await launchUrl(
+                                            uri,
+                                            mode:
+                                                LaunchMode.externalApplication,
+                                          );
+                                        } catch (e) {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      context.l10n.couldNotOpen(
+                                                        urlString,
+                                                      ),
+                                                    ),
+                                                    backgroundColor:
+                                                        Colors.redAccent,
+                                                  ),
+                                                );
+                                          }
+                                        }
+                                      },
+                                    ),
                                   ),
 
                                   // 2. Stop Button
@@ -602,46 +517,50 @@ class PlayerScreen extends ConsumerWidget {
                                   ),
 
                                   // 4. Favorite Toggle
-                                  IconButton(
-                                    icon: Icon(
-                                      isFavorited
-                                          ? Icons.favorite
-                                          : Icons.favorite_border,
-                                      color: isFavorited
-                                          ? Colors.redAccent
-                                          : context.colors.textSecondary,
-                                      size: 28,
+                                  _glassCircle(
+                                    IconButton(
+                                      icon: Icon(
+                                        isFavorited
+                                            ? Icons.favorite
+                                            : Icons.favorite_border,
+                                        color: isFavorited
+                                            ? Colors.redAccent
+                                            : context.colors.textSecondary,
+                                        size: 28,
+                                      ),
+                                      onPressed: () => ref
+                                          .read(favoritesProvider.notifier)
+                                          .toggleFavorite(station),
                                     ),
-                                    onPressed: () => ref
-                                        .read(favoritesProvider.notifier)
-                                        .toggleFavorite(station),
                                   ),
 
                                   // 5. Sleep Timer Button
-                                  IconButton(
-                                    icon: Icon(
-                                      radioState.isSleepTimerActive
-                                          ? Icons.alarm_on
-                                          : Icons.alarm_add_outlined,
-                                      color: radioState.isSleepTimerActive
-                                          ? context.colors.secondary
-                                          : context.colors.textSecondary,
-                                      size: 26,
+                                  _glassCircle(
+                                    IconButton(
+                                      icon: Icon(
+                                        radioState.isSleepTimerActive
+                                            ? Icons.alarm_on
+                                            : Icons.alarm_add_outlined,
+                                        color: radioState.isSleepTimerActive
+                                            ? context.colors.secondary
+                                            : context.colors.textSecondary,
+                                        size: 26,
+                                      ),
+                                      onPressed: () {
+                                        showModalBottomSheet(
+                                          context: context,
+                                          backgroundColor: Colors.transparent,
+                                          builder: (context) =>
+                                              const SleepTimerSheet(),
+                                        );
+                                      },
                                     ),
-                                    onPressed: () {
-                                      showModalBottomSheet(
-                                        context: context,
-                                        backgroundColor: Colors.transparent,
-                                        builder: (context) =>
-                                            const SleepTimerSheet(),
-                                      );
-                                    },
                                   ),
                                 ],
                               ),
                             ),
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 16),
                           ],
                         ),
                       ),
@@ -655,6 +574,12 @@ class PlayerScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _glassCircle(Widget child) => GlassContainer(
+    shape: BoxShape.circle,
+    padding: EdgeInsets.zero,
+    child: child,
+  );
 
   Widget _buildBadge(BuildContext context, String text) {
     return Container(

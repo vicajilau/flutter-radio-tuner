@@ -12,7 +12,7 @@
   "recentlyPlayedSubtitle": "Las emisoras que escuches aparecerán aquí",
   "noRecommended": "No hay emisoras recomendadas",
   "recommendedSubtitle": "Vuelve más tarde para ver recomendaciones",
-  "nowStreaming": "TRANSMITIENDO AHORA",
+  "nowStreaming": "EN DIRECTO",
   "noStationSelected": "Ninguna emisora seleccionada.",
   "sleepIn": "Apagar en {time}",
   "@sleepIn": {
