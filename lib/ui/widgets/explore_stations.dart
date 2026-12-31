@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/extensions/context_l10n.dart';
 import 'station_tile.dart';
 import 'station_shimmer.dart';
+import '../extensions/browser_error_l10n.dart';
 
 /// Renders the section title of the explore area.
 /// Automatically adjusts between "Recommended Stations" and "Search Results"
@@ -60,7 +61,7 @@ class ExploreSectionTitle extends StatelessWidget {
 }
 
 /// Renders the explore stations list section as a sliver.
-/// Listens selectively to `isLoadingData`, `stations`, `errorMessage`, `searchQuery` and `selectedTag`
+/// Listens selectively to `isLoadingData`, `stations`, `error`, `searchQuery` and `selectedTag`
 /// so that it only rebuilds when search states actually change.
 class ExploreStationsList extends ConsumerWidget {
   final VoidCallback onReset;
@@ -73,9 +74,7 @@ class ExploreStationsList extends ConsumerWidget {
       browserProvider.select((p) => p.isLoadingData),
     );
     final stations = ref.watch(browserProvider.select((p) => p.stations));
-    final errorMessage = ref.watch(
-      browserProvider.select((p) => p.errorMessage),
-    );
+    final error = ref.watch(browserProvider.select((p) => p.error));
     final searchQuery = ref.watch(browserProvider.select((p) => p.searchQuery));
     final selectedTag = ref.watch(browserProvider.select((p) => p.selectedTag));
 
@@ -95,7 +94,7 @@ class ExploreStationsList extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  errorMessage != null
+                  error != null
                       ? Icons.wifi_off_rounded
                       : Icons.search_off_rounded,
                   size: 56,
@@ -103,7 +102,7 @@ class ExploreStationsList extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  errorMessage != null
+                  error != null
                       ? context.l10n.connectionError
                       : context.l10n.noStationsFound,
                   style: Theme.of(context).textTheme.titleLarge
@@ -111,7 +110,7 @@ class ExploreStationsList extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  errorMessage ??
+                  error?.message(context.l10n) ??
                       (searchQuery.isNotEmpty
                           ? context.l10n.searchEmptySubtitle
                           : context.l10n.noStationsAvailable),
@@ -122,7 +121,7 @@ class ExploreStationsList extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                if (errorMessage != null)
+                if (error != null)
                   GestureDetector(
                     onTap: () => ref
                         .read(browserProvider.notifier)

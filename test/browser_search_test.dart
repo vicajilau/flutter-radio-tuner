@@ -73,7 +73,7 @@ void main() {
     await older;
 
     expect(names(), ['jazz']);
-    expect(state().errorMessage, isNull);
+    expect(state().error, isNull);
   });
 
   test('keeps loading while the newest search is pending', () async {
@@ -100,12 +100,12 @@ void main() {
     final failed = browser.search(query: 'ja');
     repository.requests['ja']!.completeError(Exception('timeout'));
     await failed;
-    expect(state().errorMessage, isNotNull);
+    expect(state().error, BrowserError.searchFailed);
 
     final succeeded = browser.search(query: 'jazz');
     repository.requests['jazz']!.complete([_station('jazz')]);
     await succeeded;
 
-    expect(state().errorMessage, isNull);
+    expect(state().error, isNull);
   });
 }

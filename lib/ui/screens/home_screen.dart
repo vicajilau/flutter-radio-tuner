@@ -13,6 +13,7 @@ import '../widgets/favorites_deck.dart';
 import '../widgets/history_tile.dart';
 import '../widgets/genre_selector.dart';
 import '../widgets/explore_stations.dart';
+import '../extensions/browser_error_l10n.dart';
 
 /// Main landing screen of the application containing the dashboard,
 /// search bar, popular genres, recently played list, and stations list.
@@ -283,12 +284,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         builder: (context, ref, child) {
                           final data = ref.watch(
                             browserProvider.select(
-                              (s) => (s.errorMessage, s.stations.isNotEmpty),
+                              (s) => (s.error, s.stations.isNotEmpty),
                             ),
                           );
-                          final errorMessage = data.$1;
+                          final error = data.$1;
                           final hasStations = data.$2;
-                          if (errorMessage == null || !hasStations) {
+                          if (error == null || !hasStations) {
                             return const SizedBox.shrink();
                           }
                           return Padding(
@@ -313,7 +314,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      errorMessage,
+                                      error.message(context.l10n),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 13,
