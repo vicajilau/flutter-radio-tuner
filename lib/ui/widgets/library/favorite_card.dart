@@ -1,23 +1,21 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
 import '../../../providers/playback_provider.dart';
-import '../../../core/theme/app_theme.dart';
 import '../common/playback_badge.dart';
 import '../common/station_logo.dart';
 
-/// Grid item / card widget displaying a favorited radio station.
-/// Renders the station favicon, name, country, and responds to tap actions
-/// to trigger instant audio playback.
+/// Card of a favorite station, with its logo and name. Tapping it plays it.
 class FavoriteCard extends ConsumerWidget {
-  final Station station;
-
   const FavoriteCard({super.key, required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool isCurrent = ref.watch(
+    final isCurrent = ref.watch(
       playbackProvider.select(
         (p) => p.currentStation?.stationuuid == station.stationuuid,
       ),

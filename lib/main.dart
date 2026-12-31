@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/services/audio_initializer.dart';
 import 'core/services/hive_service.dart';
 import 'core/theme/app_theme.dart';
+import 'l10n/app_localizations.dart';
 import 'ui/screens/splash_screen.dart';
 
 void main() async {
@@ -14,9 +14,7 @@ void main() async {
   runApp(const ProviderScope(child: RadioApp()));
 }
 
-/// The main entry point class of the application (RadioApp).
-/// Configures the dependency injection tree, initializes state providers,
-/// and defines the visual theme and the initial screen of the app.
+/// The app: its themes, its languages and the first screen.
 class RadioApp extends StatelessWidget {
   const RadioApp({super.key});
 

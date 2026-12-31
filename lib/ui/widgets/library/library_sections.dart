@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../extensions/context_l10n.dart';
 import '../../../providers/browser_provider.dart';
+import '../../extensions/context_l10n.dart';
+import '../common/section_header.dart';
 import 'favorites_deck.dart';
 import 'history_tile.dart';
-import '../common/section_header.dart';
 
 /// The user's own stations: favorites and recently played ones.
 ///

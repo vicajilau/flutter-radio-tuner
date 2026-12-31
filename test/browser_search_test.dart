@@ -1,20 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_repository.dart';
 
 /// Lets each test decide when, and how, every search request completes.
 class _FakeRepository extends FakeRepository {
-  final requests = <String, Completer<List<Station>>>{};
-
   _FakeRepository() {
     popular = [_station('popular')];
   }
+
+  final requests = <String, Completer<List<Station>>>{};
 
   @override
   Future<List<Station>> searchStations({
@@ -72,7 +72,7 @@ void main() {
 
   test('keeps loading while the newest search is pending', () async {
     final older = browser.search(query: 'ja');
-    browser.search(query: 'jazz');
+    unawaited(browser.search(query: 'jazz'));
 
     repository.requests['ja']!.complete([_station('ja')]);
     await older;

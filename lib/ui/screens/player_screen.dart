@@ -1,27 +1,25 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../models/station_model.dart';
-import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../providers/playback_provider.dart';
 import '../extensions/context_l10n.dart';
-import '../widgets/common/landscape.dart';
 import '../widgets/common/app_annotated_region.dart';
+import '../widgets/common/landscape.dart';
 import '../widgets/player/now_playing_titles.dart';
-import '../widgets/player/visualizer.dart';
 import '../widgets/player/playback_error_banner.dart';
 import '../widgets/player/player_controls.dart';
 import '../widgets/player/player_header.dart';
 import '../widgets/player/sleep_timer_status.dart';
 import '../widgets/player/station_artwork.dart';
 import '../widgets/player/stream_details.dart';
+import '../widgets/player/visualizer.dart';
 import '../widgets/player/volume_control.dart';
 
-/// Detailed audio player screen displaying album art/station favicon,
-/// buffering loaders, real-time waveform visualizer, sleep timer trigger,
-/// volume slider, and sharing capabilities.
+/// Full screen player: the logo and what is playing, with the volume, the sleep
+/// timer and the playback controls.
 class PlayerScreen extends ConsumerWidget {
   const PlayerScreen({super.key});
 
@@ -29,7 +27,7 @@ class PlayerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final radioState = ref.watch(playbackProvider);
 
-    final Station? station = radioState.currentStation;
+    final station = radioState.currentStation;
 
     // Fallback if no station is playing (shouldn't normally be reachable)
     if (station == null) {

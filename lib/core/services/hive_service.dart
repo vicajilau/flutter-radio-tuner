@@ -29,12 +29,6 @@ class HiveService {
     return Hive.box<String>(favoritesBoxName).values.toList();
   }
 
-  /// Checks if a station exists in favorites.
-  bool favoritesContainKey(String key) {
-    if (!Hive.isBoxOpen(favoritesBoxName)) return false;
-    return Hive.box<String>(favoritesBoxName).containsKey(key);
-  }
-
   /// Puts a station into the favorites box.
   Future<void> putFavorite(String key, String value) async {
     if (!Hive.isBoxOpen(favoritesBoxName)) return;
@@ -67,12 +61,6 @@ class HiveService {
     await Hive.box<String>(historyBoxName).put(key, value);
   }
 
-  /// Deletes a value from the history box.
-  Future<void> deleteHistoryValue(String key) async {
-    if (!Hive.isBoxOpen(historyBoxName)) return;
-    await Hive.box<String>(historyBoxName).delete(key);
-  }
-
   // --- Cache Box Operations ---
 
   /// Gets a value from the cache box.
@@ -86,22 +74,4 @@ class HiveService {
     if (!Hive.isBoxOpen(cacheBoxName)) return;
     await Hive.box<String>(cacheBoxName).put(key, value);
   }
-
-  // --- Settings ---
-
-  static const String _countryKey = 'selected_country';
-
-  /// The country chosen as filter, as code and name. Null for all of them.
-  ({String code, String name})? getSelectedCountry() {
-    final value = getCacheValue(_countryKey);
-    if (value == null || value.length < 3) return null;
-    return (code: value.substring(0, 2), name: value.substring(3));
-  }
-
-  /// Stores the country filter. Null removes it.
-  Future<void> putSelectedCountry(({String code, String name})? country) =>
-      putCacheValue(
-        _countryKey,
-        country == null ? '' : '${country.code}:${country.name}',
-      );
 }

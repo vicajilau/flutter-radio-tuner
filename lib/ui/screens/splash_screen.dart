@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../providers/browser_provider.dart';
 import '../../core/theme/illustration.dart';
+import '../../providers/browser_provider.dart';
 import '../widgets/splash/loading_pill.dart';
 import '../widgets/splash/splash_scene.dart';
 import '../widgets/splash/splash_title.dart';
@@ -69,16 +69,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _leave() async {
-    // Give the splash screen animations time to run, and wait for RadioProvider initialization
+    // Give the splash screen animations time to run, and wait for the first stations to load
     await Future.wait([
-      Future.delayed(const Duration(milliseconds: 2200)),
+      Future<void>.delayed(const Duration(milliseconds: 2200)),
       _waitForInitialization(),
     ]);
     if (!mounted) return;
 
     setState(() => _buildHome = true);
     // Time for the home screen to be drawn and to load its pictures.
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
     await _exit.forward();
@@ -88,9 +88,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _waitForInitialization() async {
     if (ref.read(browserProvider).isInitialized) return;
     // Wait until initialized or times out
-    int elapsed = 0;
+    var elapsed = 0;
     while (!ref.read(browserProvider).isInitialized && elapsed < 8000) {
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       elapsed += 100;
     }
   }

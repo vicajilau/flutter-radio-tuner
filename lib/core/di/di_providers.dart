@@ -1,11 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../repositories/station_repository.dart';
 import '../services/api_service.dart';
 import '../services/favorites_service.dart';
 import '../services/history_service.dart';
 import '../services/hive_service.dart';
-import '../repositories/station_repository.dart';
 import '../services/reconnect_policy.dart';
+import '../services/settings_service.dart';
+import '../services/system_volume.dart';
 
 part 'di_providers.g.dart';
 
@@ -33,6 +35,12 @@ HistoryService historyService(Ref ref) {
   return HiveHistoryService(ref.watch(hiveServiceProvider));
 }
 
+/// Provider exposing the [SettingsService] implementation.
+@Riverpod(keepAlive: true)
+SettingsService settingsService(Ref ref) {
+  return HiveSettingsService(ref.watch(hiveServiceProvider));
+}
+
 /// Provider exposing the [StationRepository] implementation.
 /// Resolves its dependent services using Riverpod's `ref.watch`.
 @Riverpod(keepAlive: true)
@@ -41,6 +49,7 @@ StationRepository stationRepository(Ref ref) {
     ref.watch(apiServiceProvider),
     ref.watch(favoritesServiceProvider),
     ref.watch(historyServiceProvider),
+    ref.watch(settingsServiceProvider),
   );
 }
 
@@ -48,4 +57,10 @@ StationRepository stationRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 ReconnectPolicy reconnectPolicy(Ref ref) {
   return const ReconnectPolicy();
+}
+
+/// Provider exposing the volume of the device.
+@Riverpod(keepAlive: true)
+SystemVolume systemVolume(Ref ref) {
+  return SystemVolume();
 }

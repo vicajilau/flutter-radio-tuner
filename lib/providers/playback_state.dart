@@ -7,13 +7,21 @@ enum PlaybackError {
 
   /// The audio stream URL failed to load (offline or invalid node).
   streamOffline,
-
-  /// General playback engine or volume service exception.
-  playbackError,
 }
 
 /// Immutable state representing the active audio player session.
 class PlaybackState {
+  PlaybackState({
+    this.currentStation,
+    this.isPlaying = false,
+    this.isBuffering = false,
+    this.volume = 0.8,
+    this.previousVolume = 0.8,
+    this.error,
+    this.sleepTimeLeftSeconds = 0,
+    this.currentTrackTitle,
+  });
+
   /// The station currently loaded in the player. Null if no station is loaded.
   final Station? currentStation;
 
@@ -38,17 +46,6 @@ class PlaybackState {
   /// The current song title and artist retrieved in real-time from the stream (ICY metadata).
   final String? currentTrackTitle;
 
-  PlaybackState({
-    this.currentStation,
-    this.isPlaying = false,
-    this.isBuffering = false,
-    this.volume = 0.8,
-    this.previousVolume = 0.8,
-    this.error,
-    this.sleepTimeLeftSeconds = 0,
-    this.currentTrackTitle,
-  });
-
   /// Check whether the player is currently muted (volume is exactly 0).
   bool get isMuted => volume == 0.0;
 
@@ -60,8 +57,8 @@ class PlaybackState {
     if (sleepTimeLeftSeconds <= 0) {
       return '';
     }
-    final int minutes = sleepTimeLeftSeconds ~/ 60;
-    final int seconds = sleepTimeLeftSeconds % 60;
+    final minutes = sleepTimeLeftSeconds ~/ 60;
+    final seconds = sleepTimeLeftSeconds % 60;
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 

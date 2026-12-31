@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../providers/playback_provider.dart';
+import '../../extensions/context_l10n.dart';
 import '../../extensions/playback_error_l10n.dart';
 
 /// Tells why the station cannot be heard.
 class PlaybackErrorBanner extends StatelessWidget {
-  final PlaybackError error;
-
   const PlaybackErrorBanner({super.key, required this.error});
+
+  final PlaybackError error;
 
   @override
   Widget build(BuildContext context) {

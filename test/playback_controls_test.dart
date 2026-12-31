@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:las_fuesas/providers/playback_provider.dart';
+
+import 'support/fake_platforms.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('mutes and goes back to the volume it had', () async {
+    final (:container, audio: _, connectivity: _) = await startPlayback();
+    final playback = container.read(playbackProvider.notifier);
+    playback.setVolume(0.4);
+
+    playback.toggleMute();
+    expect(container.read(playbackProvider).isMuted, isTrue);
+
+    playback.toggleMute();
+    expect(container.read(playbackProvider).volume, 0.4);
+  });
+
+  test('pauses and plays again', () async {
+    final (:container, audio: _, connectivity: _) = await startPlayback();
+    final playback = container.read(playbackProvider.notifier);
+
+    playback.togglePlay();
+    await settle();
+    expect(container.read(playbackProvider).isPlaying, isFalse);
+
+    playback.togglePlay();
+    await settle();
+    expect(container.read(playbackProvider).isPlaying, isTrue);
+  });
+
+  test('stopping leaves no station', () async {
+    final (:container, audio: _, connectivity: _) = await startPlayback();
+
+    await container.read(playbackProvider.notifier).stopRadio();
+
+    expect(container.read(playbackProvider).currentStation, isNull);
+  });
+
+  test('the sleep timer pauses the radio and keeps the volume', () async {
+    final (:container, audio: _, connectivity: _) = await startPlayback();
+    final playback = container.read(playbackProvider.notifier);
+
+    playback.startSleepTimer(const Duration(seconds: 1));
+    expect(container.read(playbackProvider).sleepTimeFormatted, '00:01');
+    // The countdown and then the fade out.
+    await Future<void>.delayed(const Duration(seconds: 3));
+
+    final state = container.read(playbackProvider);
+    expect(state.isPlaying, isFalse);
+    expect(state.isSleepTimerActive, isFalse);
+    expect(state.volume, 1.0);
+  });
+}

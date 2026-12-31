@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../providers/favorites_provider.dart';
 import '../../extensions/context_l10n.dart';
+import '../common/section_header.dart';
 import 'favorite_card.dart';
 import 'jiggle_widget.dart';
-import '../common/section_header.dart';
 
 /// A widget that displays the list of user's favorite radio stations in a
 /// horizontal scrolling layout, supporting drag-and-drop reordering.
@@ -52,7 +52,7 @@ class _FavoritesDeckState extends ConsumerState<FavoritesDeck> {
               return AnimatedBuilder(
                 animation: animation,
                 builder: (context, child) {
-                  final double scale = 1.0 + (0.05 * animation.value);
+                  final scale = 1.0 + (0.05 * animation.value);
                   return Transform.scale(
                     scale: scale,
                     child: Material(color: Colors.transparent, child: child),

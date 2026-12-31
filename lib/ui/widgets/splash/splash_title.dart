@@ -5,9 +5,9 @@ import '../../../core/theme/illustration.dart';
 
 /// The app name as a cartoon sticker: rounded letters with a dark outline.
 class SplashTitle extends StatelessWidget {
-  final String text;
-
   const SplashTitle(this.text, {super.key});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {

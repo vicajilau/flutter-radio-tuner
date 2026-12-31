@@ -18,15 +18,15 @@ Station _station(String name) =>
     Station.fromJson({'stationuuid': name, 'name': name});
 
 class _FakeRepository extends FakeRepository {
-  final searches = <(String?, String?, String?)>[];
-
-  /// Makes searches within a country find nothing.
-  bool emptyInCountries = false;
-
   _FakeRepository() {
     popular = [_station('worldwide')];
     countries = const [Country(name: 'Germany', code: 'DE'), _spain];
   }
+
+  final searches = <(String?, String?, String?)>[];
+
+  /// Makes searches within a country find nothing.
+  bool emptyInCountries = false;
 
   @override
   Future<List<Station>> searchStations({

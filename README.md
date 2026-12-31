@@ -16,16 +16,18 @@ A Flutter app for Android and iOS to discover and listen to live radio stations 
 
 ## 📻 Features
 
-*   Popular stations, genre filters and search by name.
-*   Favorites with drag-and-drop reordering, and a recently played list.
+*   Popular stations, search by name, and filters by genre and country.
+*   Favorites with drag-and-drop reordering.
+*   Recently played stations. Hold one to remove it or to mark it as favorite.
 *   Background playback with notification and lock screen controls.
 *   Current song title, when the station sends it.
 *   Sleep timer (5 to 60 minutes) that fades the volume out.
 *   Recovery after network drops and stream failures.
-*   Light and dark themes, in English and Spanish.
+*   An illustrated design, by day in the light theme and by night in the dark one.
+*   English and Spanish.
 
 ### Data Fetching
-On boot the app asks `https://all.api.radio-browser.info/json/servers` for the available mirrors and picks one at random, rotating to the next one if a request fails. If the list cannot be fetched, it uses a built-in set of mirrors. Popular stations and genres are cached on the device, so the last results show up right away.
+On boot the app asks `https://all.api.radio-browser.info/json/servers` for the available mirrors and picks one at random, rotating to the next one if a request fails. If the list cannot be fetched, it uses a built-in set of mirrors. Popular stations, genres and countries are cached on the device, so the last results show up right away, and an old copy is used when no mirror answers.
 
 ---
 
@@ -40,7 +42,7 @@ On boot the app asks `https://all.api.radio-browser.info/json/servers` for the a
 | [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) | State management and dependency injection |
 | [dio](https://pub.dev/packages/dio) | Requests to the Radio Browser API |
 | [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Detecting network loss and recovery |
-| [hive_ce](https://pub.dev/packages/hive_ce) | Favorites, history and API cache |
+| [hive_ce](https://pub.dev/packages/hive_ce) | Favorites, history, settings and API cache |
 | [material_ui](https://pub.dev/packages/material_ui) | Material widgets |
 | [google_fonts](https://pub.dev/packages/google_fonts) | Fredoka and Nunito typefaces |
 | [shimmer](https://pub.dev/packages/shimmer) | Loading placeholders |
@@ -52,7 +54,7 @@ On boot the app asks `https://all.api.radio-browser.info/json/servers` for the a
 
 ## 📂 Project Architecture
 
-The app follows the repository pattern, with services injected through Riverpod providers:
+The app follows the repository pattern, with services injected through Riverpod providers. Widgets talk to providers, providers to the repository and the platform services, and only the services know about HTTP and storage.
 
 ```
 lib/
@@ -60,11 +62,11 @@ lib/
 ├── core/
 │   ├── di/             # Riverpod providers for services and repositories
 │   ├── repositories/   # Station repository (API and local data)
-│   ├── services/       # API, audio setup, storage and reconnect policy
+│   ├── services/       # API, mirrors and cache, storage, audio, volume and timers
 │   └── theme/          # Colors, typography and the illustration
 ├── l10n/               # Translations (ARB files and generated code)
-├── models/             # Station model
-├── providers/          # Playback, browsing and favorites state
+├── models/             # Station, country and the JSON type
+├── providers/          # Playback, browsing and favorites, with their states
 └── ui/
     ├── extensions/     # Translations of errors, countries and BuildContext
     ├── screens/        # Splash, home and player
@@ -102,6 +104,10 @@ dart format .
 flutter analyze
 flutter test
 ```
+
+CI runs the same three, and builds the Android app. The analyzer is set to its strict modes, and `dynamic` is not used: values of unknown type, such as decoded JSON, are `Object?` and checked before use.
+
+Tests replace the platform plugins with the fakes in `test/support/`, so they need no device.
 
 The Riverpod code (`*.g.dart`) is not committed. Run `build_runner` again after changing a `@riverpod` provider, and `gen-l10n` after changing the translations:
 

@@ -1,25 +1,25 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
 import '../../../providers/playback_provider.dart';
-import '../../../core/theme/app_theme.dart';
-import '../common/surface_card.dart';
 import '../common/playback_badge.dart';
-import 'recent_station_sheet.dart';
 import '../common/station_logo.dart';
+import '../common/surface_card.dart';
+import 'recent_station_sheet.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
 /// Tapping it resumes playback; holding it shows what else can be done.
 class HistoryTile extends ConsumerWidget {
-  final Station station;
-
   const HistoryTile({super.key, required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool isCurrent = ref.watch(
+    final isCurrent = ref.watch(
       playbackProvider.select(
         (p) => p.currentStation?.stationuuid == station.stationuuid,
       ),
@@ -74,7 +74,7 @@ class HistoryTile extends ConsumerWidget {
 
   void _showOptions(BuildContext context) {
     HapticFeedback.mediumImpact();
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => RecentStationSheet(station: station),

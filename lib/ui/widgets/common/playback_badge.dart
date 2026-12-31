@@ -6,16 +6,16 @@ import '../../../providers/playback_provider.dart';
 /// Shows on top of a station logo whether that station is loading, playing or
 /// paused. Other stations are left as they are.
 class PlaybackBadge extends ConsumerWidget {
-  final String stationuuid;
-  final BorderRadius borderRadius;
-  final Widget child;
-
   const PlaybackBadge({
     super.key,
     required this.stationuuid,
     required this.borderRadius,
     required this.child,
   });
+
+  final String stationuuid;
+  final BorderRadius borderRadius;
+  final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,8 +67,8 @@ class PlaybackBadge extends ConsumerWidget {
 }
 
 class _AnimatedMiniVisualizer extends StatefulWidget {
-  final Color color;
   const _AnimatedMiniVisualizer({required this.color});
+  final Color color;
 
   @override
   State<_AnimatedMiniVisualizer> createState() =>
@@ -104,10 +104,10 @@ class _AnimatedMiniVisualizerState extends State<_AnimatedMiniVisualizer>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List.generate(4, (index) {
-            final double value = (index % 2 == 0)
+            final value = (index % 2 == 0)
                 ? _controller.value
                 : 1.0 - _controller.value;
-            final double h = 4 + (_heights[index] - 4) * value;
+            final h = 4 + (_heights[index] - 4) * value;
 
             return Container(
               width: 3.5,

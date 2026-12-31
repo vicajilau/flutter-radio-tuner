@@ -5,9 +5,9 @@ import '../../../models/station_model.dart';
 
 /// Codec and quality of the stream.
 class StreamDetails extends StatelessWidget {
-  final Station station;
-
   const StreamDetails({super.key, required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context) {

@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 /// A wrapper widget that animates its child with a subtle, continuous oscillation
 /// (jiggling) simulating the iOS App Library edit mode.
 class JiggleWidget extends StatefulWidget {
+  const JiggleWidget({super.key, required this.child, required this.animate});
+
   final Widget child;
   final bool animate;
-
-  const JiggleWidget({super.key, required this.child, required this.animate});
 
   @override
   State<JiggleWidget> createState() => _JiggleWidgetState();
@@ -38,7 +38,7 @@ class _JiggleWidgetState extends State<JiggleWidget>
 
   void _startJiggling() {
     // Introduce an organic, desynchronized start delay so that cards do not wiggle in lockstep
-    final int delayMs = (widget.child.hashCode % 80);
+    final delayMs = (widget.child.hashCode % 80);
     Future.delayed(Duration(milliseconds: delayMs), () {
       if (mounted && widget.animate) {
         _controller.repeat(reverse: true);

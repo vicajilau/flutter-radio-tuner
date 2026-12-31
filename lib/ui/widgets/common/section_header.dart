@@ -4,9 +4,9 @@ import '../../../core/theme/app_theme.dart';
 
 /// Heading of a home screen section.
 class SectionHeader extends StatelessWidget {
-  final String title;
-
   const SectionHeader(this.title, {super.key});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {

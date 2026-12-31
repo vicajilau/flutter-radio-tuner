@@ -1,19 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
 import '../../../providers/browser_provider.dart';
 import '../../../providers/favorites_provider.dart';
-import '../common/surface_card.dart';
+import '../../extensions/context_l10n.dart';
 import '../common/sheet_handle.dart';
+import '../common/surface_card.dart';
 
 /// What can be done with a recently played station.
 class RecentStationSheet extends ConsumerWidget {
-  final Station station;
-
   const RecentStationSheet({super.key, required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,11 +72,11 @@ class RecentStationSheet extends ConsumerWidget {
 
 /// Row of the sheet, which closes once it is chosen.
 class _Option extends StatelessWidget {
+  const _Option({required this.icon, required this.label, required this.onTap});
+
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-
-  const _Option({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

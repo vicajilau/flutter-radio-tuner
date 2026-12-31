@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../core/default_tags.dart';
 import '../core/di/di_providers.dart';
+import '../core/repositories/station_repository.dart';
 import '../models/country.dart';
 import '../models/station_model.dart';
-import '../core/services/hive_service.dart';
-import '../core/repositories/station_repository.dart';
+import 'browser_state.dart';
 import 'history_revision_provider.dart';
+
+export 'browser_state.dart';
 
 part 'browser_provider.g.dart';
 
@@ -20,7 +23,7 @@ part 'browser_provider.g.dart';
 /// and displaying radio stations from the repository (Single Responsibility Principle).
 ///
 /// **Key Responsibilities:**
-/// 1. Queries the [StationRepository] for popular stations, category tags, and countries.
+/// 1. Queries the [StationRepository] for popular stations, searches and category tags.
 /// 2. Manages search queries and tag filtering logic in the exploration section.
 /// 3. Maintains the loaded list of historical stations locally logged.
 /// 4. Exposes state flags such as initialization status, active loadings, or API error messages.
@@ -31,102 +34,10 @@ part 'browser_provider.g.dart';
 /// from triggering rebuilds of the active audio player screen or player controls.
 /// ============================================================================
 
-/// Failures the browser can report. The UI provides the translated message.
-enum BrowserError {
-  /// The initial station data could not be loaded.
-  loadFailed,
-
-  /// The search request failed.
-  searchFailed,
-
-  /// Fresh data could not be fetched, so the cached one is still shown.
-  refreshFailed,
-}
-
-/// Immutable state containing loaded list data and active search filters.
-class BrowserState {
-  /// The current list of search results or recommended popular stations.
-  final List<Station> stations;
-
-  /// Cached list of top popular stations resolved at startup.
-  final List<Station> popularStations;
-
-  /// List of recently played stations fetched from local storage.
-  final List<Station> historyStations;
-
-  /// Loaded list of popular category tags (e.g. Pop, Rock, Jazz).
-  final List<String> tags;
-
-  /// True if initial station discovery, countries, and tags are loaded successfully.
-  final bool isInitialized;
-
-  /// True if an active API query or filter is fetching data in the background.
-  final bool isLoadingData;
-
-  /// The active category tag filter. Empty string if no tag is selected.
-  final String selectedTag;
-
-  /// The active text search query. Empty string if no text is queried.
-  final String searchQuery;
-
-  /// The country filter. Null to show stations from anywhere.
-  final Country? country;
-
-  /// Failure of the last load, search or refresh. Null if it succeeded.
-  final BrowserError? error;
-
-  /// True while a search or a genre filter is applied.
-  bool get isFiltering => searchQuery.isNotEmpty || selectedTag.isNotEmpty;
-
-  BrowserState({
-    this.stations = const [],
-    this.popularStations = const [],
-    this.historyStations = const [],
-    this.tags = const [],
-    this.isInitialized = false,
-    this.isLoadingData = false,
-    this.selectedTag = '',
-    this.searchQuery = '',
-    this.country,
-    this.error,
-  });
-
-  /// Create a copy of the state with modified fields.
-  /// Nullable [error] utilizes a generator function `Value? Function()?`
-  /// to support explicitly resetting the error back to null.
-  BrowserState copyWith({
-    List<Station>? stations,
-    List<Station>? popularStations,
-    List<Station>? historyStations,
-    List<String>? tags,
-    bool? isInitialized,
-    bool? isLoadingData,
-    String? selectedTag,
-    String? searchQuery,
-    Country? Function()? country,
-    BrowserError? Function()? error,
-  }) {
-    return BrowserState(
-      stations: stations ?? this.stations,
-      popularStations: popularStations ?? this.popularStations,
-      historyStations: historyStations ?? this.historyStations,
-      tags: tags ?? this.tags,
-      isInitialized: isInitialized ?? this.isInitialized,
-      isLoadingData: isLoadingData ?? this.isLoadingData,
-      selectedTag: selectedTag ?? this.selectedTag,
-      searchQuery: searchQuery ?? this.searchQuery,
-      country: country != null ? country() : this.country,
-      error: error != null ? error() : this.error,
-    );
-  }
-}
-
 /// Notifier managing station searches, category listing, caching, and history lists.
 @Riverpod(keepAlive: true)
 class Browser extends _$Browser {
   late final StationRepository _repository;
-
-  late final HiveService _hiveService;
 
   /// Identifies the latest search, so that late responses from older ones are
   /// discarded.
@@ -136,21 +47,13 @@ class Browser extends _$Browser {
   BrowserState build() {
     // Resolve the station repository singleton via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
-    _hiveService = ref.watch(hiveServiceProvider);
 
     ref.listen(historyRevisionProvider, (_, _) => loadHistory());
 
     // Defer initial data load so it runs after the provider is fully built
-    Future.microtask(() {
-      _initData();
-    });
+    Future.microtask(_initData);
 
-    final stored = _hiveService.getSelectedCountry();
-    return BrowserState(
-      country: stored == null
-          ? null
-          : Country(code: stored.code, name: stored.name),
-    );
+    return BrowserState(country: _repository.getSelectedCountry());
   }
 
   /// Initial setup fetching popular stations, tags, and local history.
@@ -165,19 +68,8 @@ class Browser extends _$Browser {
         // Render cached data immediately so user sees it instantly!
         state = state.copyWith(
           popularStations: cachedPopular,
-          tags: cachedTags.isNotEmpty
-              ? cachedTags
-              : [
-                  'Pop',
-                  'Rock',
-                  'Jazz',
-                  'Classical',
-                  'News',
-                  'Dance',
-                  'Metal',
-                  'Lounge',
-                ],
-          stations: state.country == null ? List.from(cachedPopular) : [],
+          tags: cachedTags.isNotEmpty ? cachedTags : defaultTags,
+          stations: state.country == null ? List.of(cachedPopular) : [],
           historyStations: history,
           isInitialized: true,
           isLoadingData: true, // Mark that we are still updating in background
@@ -191,30 +83,19 @@ class Browser extends _$Browser {
 
     // 2. Fetch fresh data from network in background
     try {
-      // Connect to the API server and establish connectivity checks
+      // Find out which API servers are active.
       await _repository.initialize();
 
-      // Fetch popular stations (will use Dio memory caching internally)
+      // The API service answers from its cache while it is fresh.
       final popular = await _repository.getPopularStations();
 
       // Fetch popular tags (with static fallback in case of server failure)
-      List<String> tagsList = [];
+      var tagsList = <String>[];
       try {
         tagsList = await _repository.getPopularTags();
       } catch (e) {
         debugPrint('Error fetching tags: $e');
-        tagsList = state.tags.isNotEmpty
-            ? state.tags
-            : [
-                'Pop',
-                'Rock',
-                'Jazz',
-                'Classical',
-                'News',
-                'Dance',
-                'Metal',
-                'Lounge',
-              ];
+        tagsList = state.tags.isNotEmpty ? state.tags : defaultTags;
       }
 
       // Load local history log
@@ -223,7 +104,7 @@ class Browser extends _$Browser {
       state = state.copyWith(
         popularStations: popular,
         tags: tagsList,
-        stations: List.from(popular),
+        stations: List.of(popular),
         isInitialized: true,
         isLoadingData: false,
         error: () => null, // Clear any previous error
@@ -248,26 +129,6 @@ class Browser extends _$Browser {
   /// Retry initialization if the startup API query fails.
   Future<void> retryInitialization() async {
     await _initData();
-  }
-
-  /// Fetch popular stations from the API server.
-  Future<void> fetchPopularStations() async {
-    try {
-      final popular = await _repository.getPopularStations();
-      state = state.copyWith(popularStations: popular);
-    } catch (e) {
-      debugPrint('Error fetching popular stations: $e');
-    }
-  }
-
-  /// Fetch popular tags from the API server.
-  Future<void> fetchTags() async {
-    try {
-      final tagsList = await _repository.getPopularTags();
-      state = state.copyWith(tags: tagsList);
-    } catch (e) {
-      debugPrint('Error fetching tags: $e');
-    }
   }
 
   /// Load recently played stations list from local disk.
@@ -304,7 +165,7 @@ class Browser extends _$Browser {
       // 2. Fetch fresh popular stations and tags with forceRefresh = true
       final popular = await _repository.getPopularStations(forceRefresh: true);
 
-      List<String> tagsList = [];
+      var tagsList = <String>[];
       try {
         tagsList = await _repository.getPopularTags(forceRefresh: true);
       } catch (e) {
@@ -315,7 +176,7 @@ class Browser extends _$Browser {
       state = state.copyWith(
         popularStations: popular,
         tags: tagsList,
-        stations: List.from(popular),
+        stations: List.of(popular),
         isInitialized: true,
         isLoadingData: false,
         error: () => null,
@@ -338,8 +199,8 @@ class Browser extends _$Browser {
     final search = ++_latestSearch;
     state = state.copyWith(isLoadingData: true, error: () => null);
 
-    String currentQuery = state.searchQuery;
-    String currentTag = state.selectedTag;
+    var currentQuery = state.searchQuery;
+    var currentTag = state.selectedTag;
 
     if (query != null) {
       currentQuery = query;
@@ -356,10 +217,10 @@ class Browser extends _$Browser {
     state = state.copyWith(searchQuery: currentQuery, selectedTag: currentTag);
 
     try {
-      List<Station> results = [];
+      var results = <Station>[];
       final country = state.country;
       if (currentQuery.isEmpty && currentTag.isEmpty && country == null) {
-        results = List.from(state.popularStations);
+        results = List.of(state.popularStations);
       } else {
         results = await _repository.searchStations(
           query: currentQuery.isNotEmpty ? currentQuery : null,
@@ -384,9 +245,7 @@ class Browser extends _$Browser {
   /// remembered.
   Future<void> selectCountry(Country? country) async {
     state = state.copyWith(country: () => country);
-    await _hiveService.putSelectedCountry(
-      country == null ? null : (code: country.code, name: country.name),
-    );
+    await _repository.saveSelectedCountry(country);
     await search();
   }
 

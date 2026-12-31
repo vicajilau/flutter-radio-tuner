@@ -1,21 +1,21 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
-import 'package:flutter_volume_controller/flutter_volume_controller.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:just_audio/just_audio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
+import '../core/repositories/station_repository.dart';
 import '../core/services/reconnect_policy.dart';
+import '../core/services/sleep_timer.dart';
+import '../core/services/station_audio_source.dart';
+import '../core/services/system_volume.dart';
 import '../models/station_model.dart';
 import 'history_revision_provider.dart';
 import 'playback_state.dart';
-import '../core/repositories/station_repository.dart';
 
 export 'playback_state.dart';
 
@@ -47,8 +47,8 @@ class Playback extends _$Playback {
   final AudioPlayer _player = AudioPlayer();
   late final StationRepository _repository;
 
-  Timer? _sleepTimer;
-  Timer? _countdownTimer;
+  final SleepTimer _sleepTimer = SleepTimer();
+  late final SystemVolume _systemVolume;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   final List<StreamSubscription<Object?>> _playerSubscriptions = [];
 
@@ -82,14 +82,12 @@ class Playback extends _$Playback {
   /// Notifies when the user returns to the app.
   AppLifecycleListener? _lifecycleListener;
 
-  /// Exposed getter to access the raw [AudioPlayer] if direct controller hooks are needed.
-  AudioPlayer get player => _player;
-
   @override
   PlaybackState build() {
     // Resolve repository dependency via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
     _reconnectPolicy = ref.watch(reconnectPolicyProvider);
+    _systemVolume = ref.watch(systemVolumeProvider);
 
     // Dispose listeners, streams, and player hardware resources when provider is destroyed
     ref.onDispose(() {
@@ -97,8 +95,8 @@ class Playback extends _$Playback {
       for (final subscription in _playerSubscriptions) {
         subscription.cancel();
       }
-      _sleepTimer?.cancel();
-      _countdownTimer?.cancel();
+      _sleepTimer.cancel();
+      _systemVolume.stopFollowing();
       _stableTimer?.cancel();
       _lifecycleListener?.dispose();
       _player.dispose();
@@ -109,7 +107,7 @@ class Playback extends _$Playback {
     Future.microtask(() {
       _initPlayerListeners();
       _initConnectivityListener();
-      _initVolumeController();
+      unawaited(_followSystemVolume());
       // The system can cut the network to the app without reporting the change
       // when it is restored, so it is checked again on return.
       _lifecycleListener = AppLifecycleListener(onResume: _retryIfOffline);
@@ -123,68 +121,69 @@ class Playback extends _$Playback {
     // The player can be paused or resumed from outside the app (notification,
     // lock screen, incoming call, unplugged headphones), so the user intent has
     // to follow it. The current value is skipped as it is not a change.
-    final playingSubscription = _player.playingStream.skip(1).listen((playing) {
-      if (!playing && _pausingForNetwork) {
-        _pausingForNetwork = false;
-        return;
-      }
-      _userWantsToPlay = playing;
-    });
-
-    final stateSubscription = _player.playerStateStream.listen((playerState) {
-      final processingState = playerState.processingState;
-      final isCompleted = processingState == ProcessingState.completed;
-
-      state = state.copyWith(
-        isPlaying: playerState.playing && !isCompleted,
-        isBuffering:
-            processingState == ProcessingState.buffering ||
-            processingState == ProcessingState.loading,
-        error: isCompleted ? () => null : null,
-      );
-
-      _trackStability(
-        playerState.playing && processingState == ProcessingState.ready,
-      );
-
-      // A live stream never ends on its own, so the connection was dropped.
-      if (isCompleted) {
-        _recoverStream();
-      }
-    });
-
-    // Failures while the station is playing, such as the server going away.
-    final errorSubscription = _player.errorStream.listen((error) {
-      debugPrint('Player error: ${error.message}');
-      _recoverStream();
-    });
-
-    // Listen to ICY Metadata changes to extract current song and artist titles dynamically
-    final metadataSubscription = _player.icyMetadataStream.listen(
-      (icyMetadata) {
-        final title = icyMetadata?.info?.title;
-        debugPrint('Received ICY Metadata: $title');
-        state = state.copyWith(currentTrackTitle: () => title);
-      },
-      onError: (Object e) {
-        debugPrint('ICY Metadata stream error: $e');
-      },
+    _playerSubscriptions.add(
+      _player.playingStream.skip(1).listen((playing) {
+        if (!playing && _pausingForNetwork) {
+          _pausingForNetwork = false;
+          return;
+        }
+        _userWantsToPlay = playing;
+      }),
     );
 
-    _playerSubscriptions.addAll([
-      playingSubscription,
-      stateSubscription,
-      errorSubscription,
-      metadataSubscription,
-    ]);
+    _playerSubscriptions.add(
+      _player.playerStateStream.listen((playerState) {
+        final processingState = playerState.processingState;
+        final isCompleted = processingState == ProcessingState.completed;
 
-    _player.setVolume(state.volume);
+        state = state.copyWith(
+          isPlaying: playerState.playing && !isCompleted,
+          isBuffering:
+              processingState == ProcessingState.buffering ||
+              processingState == ProcessingState.loading,
+          error: isCompleted ? () => null : null,
+        );
+
+        _trackStability(
+          playerState.playing && processingState == ProcessingState.ready,
+        );
+
+        // A live stream never ends on its own, so the connection was dropped.
+        if (isCompleted) {
+          unawaited(_recoverStream());
+        }
+      }),
+    );
+
+    // Failures while the station is playing, such as the server going away.
+    _playerSubscriptions.add(
+      _player.errorStream.listen((error) {
+        debugPrint('Player error: ${error.message}');
+        unawaited(_recoverStream());
+      }),
+    );
+
+    // Listen to ICY Metadata changes to extract current song and artist titles dynamically
+    _playerSubscriptions.add(
+      _player.icyMetadataStream.listen(
+        (icyMetadata) {
+          final title = icyMetadata?.info?.title;
+          debugPrint('Received ICY Metadata: $title');
+          state = state.copyWith(currentTrackTitle: () => title);
+        },
+        onError: (Object e) {
+          debugPrint('ICY Metadata stream error: $e');
+        },
+      ),
+    );
+
+    unawaited(_player.setVolume(state.volume));
   }
 
   /// Reloads the station if it was left waiting for a connection.
   void _retryIfOffline() {
     if (_userWantsToPlay && state.error == PlaybackError.noInternet) {
-      playStation(state.currentStation!, forceReload: true);
+      unawaited(playStation(state.currentStation!, forceReload: true));
     }
   }
 
@@ -227,7 +226,7 @@ class Playback extends _$Playback {
     _reconnects++;
     _recoveringSession = session;
     state = state.copyWith(isBuffering: true);
-    await Future.delayed(_reconnectPolicy.delay);
+    await Future<void>.delayed(_reconnectPolicy.delay);
     if (!ref.mounted) return;
     _recoveringSession = null;
 
@@ -282,36 +281,10 @@ class Playback extends _$Playback {
     );
   }
 
-  /// The system volume is left alone in tests, where there is none.
-  bool get _isTest =>
-      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
-
-  /// Initialize system volume and sync it with our player instance.
-  Future<void> _initVolumeController() async {
-    if (_isTest) {
-      state = state.copyWith(volume: 1.0);
-      return;
-    }
-
-    try {
-      // Hide the OS volume bar overlay since we display a custom volume slider in UI
-      await FlutterVolumeController.updateShowSystemUI(false);
-
-      final double? systemVolume = await FlutterVolumeController.getVolume();
-      if (systemVolume != null) {
-        state = state.copyWith(volume: systemVolume);
-        _player.setVolume(systemVolume);
-      }
-
-      // Keep app volume and system volume perfectly synced
-      FlutterVolumeController.addListener((vol) {
-        state = state.copyWith(volume: vol);
-        _player.setVolume(vol);
-      });
-    } catch (e) {
-      debugPrint('Failed to initialize volume controller: $e');
-    }
-  }
+  Future<void> _followSystemVolume() => _systemVolume.follow((volume) {
+    state = state.copyWith(volume: volume);
+    unawaited(_player.setVolume(volume));
+  });
 
   /// Play a selected radio station.
   ///
@@ -350,7 +323,7 @@ class Playback extends _$Playback {
 
     _userWantsToPlay = true;
     _activePlayCount++;
-    final int myPlaySession = _activePlayCount;
+    final myPlaySession = _activePlayCount;
     _loadingSession = myPlaySession;
 
     await _player.setVolume(state.volume);
@@ -363,9 +336,9 @@ class Playback extends _$Playback {
     );
 
     // Not awaited, so that saving does not delay playback.
-    _saveToHistory(station);
+    unawaited(_saveToHistory(station));
 
-    int retries = 0;
+    var retries = 0;
     while (retries < 3) {
       if (!_userWantsToPlay || myPlaySession != _activePlayCount) {
         return;
@@ -378,41 +351,25 @@ class Playback extends _$Playback {
 
         await _player.setVolume(state.volume);
 
-        final String streamUrl = station.urlResolved.isNotEmpty
-            ? station.urlResolved
-            : station.url;
+        final source = stationAudioSource(station);
 
         debugPrint(
-          'Loading live radio stream (Attempt ${retries + 1}): $streamUrl',
+          'Loading live radio stream (Attempt ${retries + 1}): ${station.name}',
         );
 
         if (myPlaySession != _activePlayCount) {
           return;
         }
 
-        // Set audio source with metadata matching background capabilities
-        await _player.setAudioSource(
-          AudioSource.uri(
-            Uri.parse(streamUrl),
-            tag: MediaItem(
-              id: station.stationuuid,
-              album: station.country.isNotEmpty
-                  ? station.country
-                  : 'Las Fuesas',
-              title: station.name,
-              artUri: station.favicon.isNotEmpty
-                  ? Uri.tryParse(station.favicon)
-                  : null,
-            ),
-          ),
-        );
+        await _player.setAudioSource(source);
 
         if (!_userWantsToPlay || myPlaySession != _activePlayCount) {
           return;
         }
         _loadingSession = null;
-        _player.play();
-        return; // Success!
+        // Completes when playback ends, so it is not awaited.
+        unawaited(_player.play());
+        return;
       } catch (e) {
         debugPrint('Error playing stream (Attempt ${retries + 1}): $e');
         retries++;
@@ -433,7 +390,7 @@ class Playback extends _$Playback {
         }
         state = state.copyWith(isBuffering: true, error: () => null);
         debugPrint('Retrying stream in 2 seconds...');
-        await Future.delayed(const Duration(seconds: 2));
+        await Future<void>.delayed(const Duration(seconds: 2));
       }
     }
   }
@@ -452,14 +409,14 @@ class Playback extends _$Playback {
 
     if (state.error != null) {
       // Loading again also checks whether the connection is back.
-      playStation(state.currentStation!, forceReload: true);
+      unawaited(playStation(state.currentStation!, forceReload: true));
     } else if (state.isPlaying) {
       _userWantsToPlay = false;
       _activePlayCount++; // Invalidate any running retry loops
-      _player.pause();
+      unawaited(_player.pause());
     } else {
       _userWantsToPlay = true;
-      _player.play();
+      unawaited(_player.play());
     }
   }
 
@@ -482,16 +439,8 @@ class Playback extends _$Playback {
   void setVolume(double val) {
     final volume = val.clamp(0.0, 1.0);
     state = state.copyWith(volume: volume);
-
-    if (!_isTest) {
-      try {
-        FlutterVolumeController.setVolume(volume);
-      } catch (e) {
-        debugPrint('Failed to set system volume: $e');
-      }
-    }
-
-    _player.setVolume(volume);
+    unawaited(_systemVolume.set(volume));
+    unawaited(_player.setVolume(volume));
   }
 
   /// Mute or restore volume levels.
@@ -504,58 +453,38 @@ class Playback extends _$Playback {
     }
   }
 
-  /// Start a sleep timer to pause playback after a duration.
-  ///
-  /// Spawns a periodic timer to update the countdown in UI and schedules
-  /// a fading process that smoothly lowers the volume before pausing the player.
+  /// Stops the radio after [duration], lowering the volume little by little.
   void startSleepTimer(Duration duration) {
-    cancelSleepTimer();
+    _sleepTimer.start(
+      duration,
+      onTick: (seconds) =>
+          state = state.copyWith(sleepTimeLeftSeconds: seconds),
+      onExpired: () => unawaited(_fallAsleep()),
+    );
+  }
 
-    state = state.copyWith(sleepTimeLeftSeconds: duration.inSeconds);
+  Future<void> _fallAsleep() async {
+    debugPrint('Sleep timer triggered. Stopping playback.');
+    _userWantsToPlay = false;
+    _activePlayCount++; // Invalidate any running retry loops
 
-    // Periodic timer to tick down seconds in UI
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (state.sleepTimeLeftSeconds > 0) {
-        state = state.copyWith(
-          sleepTimeLeftSeconds: state.sleepTimeLeftSeconds - 1,
-        );
-      } else {
-        timer.cancel();
-      }
-    });
+    const steps = 10;
+    final initialVolume = _player.volume;
+    for (var step = 1; step <= steps; step++) {
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await _player.setVolume(
+        (initialVolume * (1 - step / steps)).clamp(0.0, 1.0),
+      );
+    }
 
-    // Sleep trigger timer
-    _sleepTimer = Timer(duration, () async {
-      debugPrint('Sleep timer triggered. Stopping playback.');
-      _userWantsToPlay = false;
-      _activePlayCount++; // Invalidate any running retry loops
-
-      // Fade-out volume control
-      const int steps = 10;
-      final double initialPlayerVolume = _player.volume;
-      final double stepVolume = initialPlayerVolume / steps;
-
-      for (int i = 1; i <= steps; i++) {
-        await Future.delayed(const Duration(milliseconds: 150));
-        await _player.setVolume(
-          (initialPlayerVolume - (stepVolume * i)).clamp(0.0, 1.0),
-        );
-      }
-
-      _player.pause();
-
-      // Restore initial volume level for when player starts next time
-      await _player.setVolume(initialPlayerVolume);
-      cancelSleepTimer();
-    });
+    unawaited(_player.pause());
+    // The next playback starts at the volume it had.
+    await _player.setVolume(initialVolume);
   }
 
   /// Cancel any active sleep timers and reset countdown seconds.
   void cancelSleepTimer() {
-    _sleepTimer?.cancel();
-    _sleepTimer = null;
-    _countdownTimer?.cancel();
-    _countdownTimer = null;
+    _sleepTimer.cancel();
     state = state.copyWith(sleepTimeLeftSeconds: 0);
   }
 }

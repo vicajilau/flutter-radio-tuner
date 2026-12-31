@@ -10,6 +10,7 @@ class FakeRepository implements StationRepository {
   var popular = <Station>[];
   var tags = <String>[];
   var countries = <Country>[];
+  Country? selectedCountry;
 
   @override
   Future<void> initialize() async {}
@@ -42,12 +43,8 @@ class FakeRepository implements StationRepository {
   Future<List<Station>> getFavorites() async => List.of(favorites);
 
   @override
-  Future<bool> isFavorite(String stationuuid) async =>
-      favorites.any((s) => s.stationuuid == stationuuid);
-
-  @override
   Future<void> addFavorite(Station station) async {
-    if (!await isFavorite(station.stationuuid)) favorites.add(station);
+    if (!favorites.contains(station)) favorites.add(station);
   }
 
   @override
@@ -70,4 +67,11 @@ class FakeRepository implements StationRepository {
   @override
   Future<void> saveHistory(List<Station> stations) async =>
       history = List.of(stations);
+
+  @override
+  Country? getSelectedCountry() => selectedCountry;
+
+  @override
+  Future<void> saveSelectedCountry(Country? country) async =>
+      selectedCountry = country;
 }

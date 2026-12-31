@@ -1,20 +1,20 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
 import '../../../providers/favorites_provider.dart';
 import '../../../providers/playback_provider.dart';
+import '../../extensions/context_l10n.dart';
 import 'sleep_timer_sheet.dart';
 
 /// Buttons to play, stop, mark as favorite, open the web page of the station
 /// and set the sleep timer.
 class PlayerControls extends ConsumerWidget {
-  final Station station;
-
   const PlayerControls({super.key, required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,7 +103,7 @@ class PlayerControls extends ConsumerWidget {
               size: 26,
             ),
             onPressed: () {
-              showModalBottomSheet(
+              showModalBottomSheet<void>(
                 context: context,
                 backgroundColor: Colors.transparent,
                 builder: (context) => const SleepTimerSheet(),
@@ -118,16 +118,16 @@ class PlayerControls extends ConsumerWidget {
 
 /// Opens the web page of the station in the browser.
 class _WebsiteButton extends StatelessWidget {
-  final Station station;
-
   const _WebsiteButton({required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       icon: Icon(Icons.language, color: context.colors.textSecondary, size: 26),
       onPressed: () async {
-        final String urlString = station.homepage.trim();
+        final urlString = station.homepage.trim();
         if (urlString.isEmpty) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -140,7 +140,7 @@ class _WebsiteButton extends StatelessWidget {
           return;
         }
 
-        final Uri? uri = Uri.tryParse(urlString);
+        final uri = Uri.tryParse(urlString);
         if (uri == null ||
             !uri.hasScheme ||
             (uri.scheme != 'http' && uri.scheme != 'https')) {

@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../models/station_model.dart';
 import '../../../providers/favorites_provider.dart';
 import '../../../providers/playback_provider.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../extensions/country_l10n.dart';
 import '../common/playback_badge.dart';
 import '../common/station_logo.dart';
@@ -13,18 +13,18 @@ import '../common/station_logo.dart';
 /// Renders favicon, title, country, tags, votes count,
 /// favorite toggle button, and the playback state on the logo.
 class StationTile extends ConsumerWidget {
-  final Station station;
-
   const StationTile({super.key, required this.station});
+
+  final Station station;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool isCurrent = ref.watch(
+    final isCurrent = ref.watch(
       playbackProvider.select(
         (p) => p.currentStation?.stationuuid == station.stationuuid,
       ),
     );
-    final bool isFavorited = ref.watch(
+    final isFavorited = ref.watch(
       favoritesProvider.select(
         (s) => s.favorites.any((f) => f.stationuuid == station.stationuuid),
       ),

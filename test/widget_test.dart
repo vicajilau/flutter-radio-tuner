@@ -1,12 +1,13 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/models/station_model.dart';
+import 'package:las_fuesas/providers/browser_provider.dart';
 import 'package:las_fuesas/providers/favorites_provider.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
-import 'package:las_fuesas/providers/browser_provider.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
 
 import 'support/fake_repository.dart';
+import 'support/fake_system_volume.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -81,16 +82,14 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(favoritesProvider.notifier);
 
       // Wait for future microtask loading favorites
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       while (container.read(favoritesProvider).isLoading) {
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
       }
 
       expect(notifier.isFavorite(station.stationuuid), isFalse);
@@ -144,14 +143,12 @@ void main() {
       final container = ProviderContainer(
         overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(favoritesProvider.notifier);
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
       while (container.read(favoritesProvider).isLoading) {
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
       }
 
       expect(container.read(favoritesProvider).favorites, [station1, station2]);
@@ -168,17 +165,18 @@ void main() {
     test('Should initialize with default volume', () async {
       final mockRepo = FakeRepository();
       final container = ProviderContainer(
-        overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
+        overrides: [
+          stationRepositoryProvider.overrideWithValue(mockRepo),
+          systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
+        ],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(playbackProvider.notifier);
 
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
-      // Default volume is 1.0 in test environments
+      // The volume of the device is taken over.
       expect(container.read(playbackProvider).volume, 1.0);
       expect(container.read(playbackProvider).isMuted, isFalse);
 
@@ -189,15 +187,16 @@ void main() {
     test('Should set and clear sleep timer state correctly', () async {
       final mockRepo = FakeRepository();
       final container = ProviderContainer(
-        overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
+        overrides: [
+          stationRepositoryProvider.overrideWithValue(mockRepo),
+          systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
+        ],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
       final notifier = container.read(playbackProvider.notifier);
 
-      await Future.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
       expect(container.read(playbackProvider).isSleepTimerActive, isFalse);
 
@@ -232,15 +231,16 @@ void main() {
       );
       mockRepo.popular = [station];
       final container = ProviderContainer(
-        overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
+        overrides: [
+          stationRepositoryProvider.overrideWithValue(mockRepo),
+          systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
+        ],
       );
-      addTearDown(() {
-        container.dispose();
-      });
+      addTearDown(container.dispose);
 
-      int elapsed = 0;
+      var elapsed = 0;
       while (!container.read(browserProvider).isInitialized && elapsed < 1000) {
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         elapsed += 10;
       }
 

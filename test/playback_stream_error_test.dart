@@ -18,7 +18,7 @@ void main() {
 
   PlaybackState state() => container.read(playbackProvider);
   Future<void> waitForRetry() =>
-      Future.delayed(const Duration(milliseconds: 250));
+      Future<void>.delayed(const Duration(milliseconds: 250));
 
   setUp(() async {
     final playback = await startPlayback(policy: _policy);
@@ -56,7 +56,7 @@ void main() {
 
   test('counts attempts anew after playing steadily', () async {
     for (var i = 0; i < 5; i++) {
-      await Future.delayed(const Duration(milliseconds: 600));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
       audio.players.last.failStream();
       await waitForRetry();
     }
@@ -67,7 +67,7 @@ void main() {
 
   test('does not reload if paused while waiting to retry', () async {
     audio.players.last.failStream();
-    await Future.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
     container.read(playbackProvider.notifier).togglePlay();
     await waitForRetry();
 

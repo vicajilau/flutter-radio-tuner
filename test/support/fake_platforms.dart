@@ -2,16 +2,17 @@ import 'dart:async';
 
 import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
 import 'package:flutter/services.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
-import 'package:las_fuesas/models/station_model.dart';
-import 'package:las_fuesas/providers/playback_provider.dart';
-import 'package:las_fuesas/core/services/reconnect_policy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio_platform_interface/just_audio_platform_interface.dart';
+import 'package:las_fuesas/core/di/di_providers.dart';
+import 'package:las_fuesas/core/services/reconnect_policy.dart';
+import 'package:las_fuesas/models/station_model.dart';
+import 'package:las_fuesas/providers/playback_provider.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'fake_repository.dart';
+import 'fake_system_volume.dart';
 
 class FakeConnectivity extends ConnectivityPlatform
     with MockPlatformInterfaceMixin {
@@ -147,7 +148,7 @@ final testStation = Station.fromJson({
   'url': 'https://stream.test/live',
 });
 
-Future<void> settle() => Future.delayed(const Duration(milliseconds: 50));
+Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 50));
 
 /// Replaces the audio and connectivity platforms and starts playing
 /// [testStation].
@@ -181,6 +182,7 @@ startPlayback({ReconnectPolicy policy = const ReconnectPolicy()}) async {
     overrides: [
       stationRepositoryProvider.overrideWithValue(FakeRepository()),
       reconnectPolicyProvider.overrideWithValue(policy),
+      systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
     ],
   );
   addTearDown(container.dispose);

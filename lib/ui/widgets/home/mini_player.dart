@@ -1,14 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../providers/favorites_provider.dart';
 import '../../../providers/playback_provider.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../extensions/context_l10n.dart';
-import '../../screens/player_screen.dart';
-import '../common/surface_card.dart';
-import '../common/station_logo.dart';
 import '../../extensions/playback_error_l10n.dart';
+import '../../screens/player_screen.dart';
+import '../common/station_logo.dart';
+import '../common/surface_card.dart';
 
 /// Persistent mini player widget displayed at the bottom of the home screen.
 /// Provides access to quick playback controls (play/pause, favorite toggle)
@@ -29,19 +29,19 @@ class MiniPlayer extends ConsumerWidget {
     final isFavorited = favoritesState.favorites.any(
       (s) => s.stationuuid == currentStation.stationuuid,
     );
-    final bool isPortrait =
+    final isPortrait =
         MediaQuery.orientationOf(context) == Orientation.portrait;
 
     final error = radioState.error;
-    final bool hasError = error != null;
-    final String displayTitle = error != null
+    final hasError = error != null;
+    final displayTitle = error != null
         ? error.message(context.l10n)
         : ((radioState.currentTrackTitle != null &&
                   radioState.currentTrackTitle!.isNotEmpty)
               ? radioState.currentTrackTitle!
               : currentStation.name);
 
-    final String displaySubtitle = hasError
+    final displaySubtitle = hasError
         ? (radioState.error == PlaybackError.noInternet
               ? context.l10n.reconnecting
               : context.l10n.paused)
@@ -62,7 +62,7 @@ class MiniPlayer extends ConsumerWidget {
           onTap: () {
             Navigator.push(
               context,
-              PageRouteBuilder(
+              PageRouteBuilder<void>(
                 pageBuilder: (context, animation, secondaryAnimation) =>
                     const PlayerScreen(),
                 transitionsBuilder:
@@ -70,7 +70,7 @@ class MiniPlayer extends ConsumerWidget {
                       const begin = Offset(0.0, 1.0);
                       const end = Offset.zero;
                       const curve = Curves.easeOutCubic;
-                      var tween = Tween(
+                      final tween = Tween(
                         begin: begin,
                         end: end,
                       ).chain(CurveTween(curve: curve));

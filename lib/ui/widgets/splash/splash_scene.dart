@@ -9,13 +9,13 @@ import '../common/landscape.dart';
 /// than the screen, and its sky carries on into the background above it.
 /// On the way out it shrinks into the header of the home screen.
 class SplashScene extends StatelessWidget {
+  const SplashScene({super.key, required this.exit, required this.scale});
+
   /// Progress of the way out.
   final Animation<double> exit;
 
   /// Zoom of the picture while the screen appears.
   final Animation<double> scale;
-
-  const SplashScene({super.key, required this.exit, required this.scale});
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: _scene);

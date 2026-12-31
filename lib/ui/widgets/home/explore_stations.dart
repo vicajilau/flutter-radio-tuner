@@ -1,20 +1,20 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../providers/browser_provider.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../extensions/context_l10n.dart';
-import 'station_tile.dart';
-import 'station_shimmer.dart';
+import '../../../providers/browser_provider.dart';
 import '../../extensions/browser_error_l10n.dart';
+import '../../extensions/context_l10n.dart';
+import 'station_shimmer.dart';
+import 'station_tile.dart';
 
 /// Renders the section title of the explore area.
 /// Automatically adjusts between "Recommended Stations" and "Search Results"
 /// depending on whether active filters or queries are present.
 class ExploreSectionTitle extends StatelessWidget {
-  final VoidCallback onReset;
-
   const ExploreSectionTitle({super.key, required this.onReset});
+
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +65,9 @@ class ExploreSectionTitle extends StatelessWidget {
 /// Listens selectively to `isLoadingData`, `stations`, `error`, `searchQuery` and `selectedTag`
 /// so that it only rebuilds when search states actually change.
 class ExploreStationsList extends ConsumerWidget {
-  final VoidCallback onReset;
-
   const ExploreStationsList({super.key, required this.onReset});
+
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -179,15 +179,15 @@ class ExploreStationsList extends ConsumerWidget {
 
 /// The main action offered when there are no stations to show.
 class _PrimaryButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
   const _PrimaryButton({
     required this.icon,
     required this.label,
     required this.onTap,
   });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
