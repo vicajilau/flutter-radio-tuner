@@ -5,12 +5,24 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/illustration.dart';
 import '../common/landscape.dart';
 import '../home/status_bar_scrim.dart';
+import 'antenna_signal.dart';
+import 'crickets.dart';
+import 'frogs.dart';
+import 'night_sky.dart';
 
 /// The illustration. On a tall screen it sits at the bottom, a bit wider
 /// than the screen, and its sky carries on into the background above it.
 /// On the way out it shrinks into the header of the home screen.
 class SplashScene extends StatelessWidget {
-  const SplashScene({super.key, required this.exit, required this.scale});
+  const SplashScene({
+    super.key,
+    required this.exit,
+    required this.scale,
+    required this.clock,
+  });
+
+  /// Turns over and over, to move what is drawn on the picture.
+  final Animation<double> clock;
 
   /// Progress of the way out.
   final Animation<double> exit;
@@ -48,6 +60,13 @@ class SplashScene extends StatelessWidget {
 
         return Stack(
           children: [
+            if (Theme.of(context).brightness == Brightness.dark)
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 1 - t,
+                  child: NightSky(clock: clock),
+                ),
+              ),
             Positioned.fromRect(
               rect: Rect.lerp(start, end, t)!,
               child: ScaleTransition(
@@ -74,6 +93,12 @@ class SplashScene extends StatelessWidget {
                         fit: BoxFit.cover,
                         alignment: alignment,
                       ),
+                      AntennaSignal(clock: clock, alignment: alignment),
+                      // Frogs by day, crickets by night.
+                      if (Theme.of(context).brightness == Brightness.light)
+                        Frogs(clock: clock, alignment: alignment)
+                      else
+                        Crickets(clock: clock, alignment: alignment),
                       // The tower fades away, leaving the village alone.
                       if (t > 0)
                         Opacity(

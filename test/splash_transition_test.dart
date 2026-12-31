@@ -35,7 +35,9 @@ void main() {
       ),
     );
 
-    // The home screen is built first, still covered and without its header.
+    // Built with the first frame, still covered and without its header, so
+    // that building it does not freeze the loading animation later.
+    expect(find.byType(HomeScreen), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pump();
     expect(picture('splash'), findsOneWidget);

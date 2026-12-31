@@ -14,7 +14,7 @@ abstract final class Illustration {
   /// The color of the sky at the top of each picture. The native launch
   /// screens use it too.
   static Color sky(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF0E1836) : const Color(0xFF47ACE2);
+      _isDark(context) ? const Color(0xFF080E20) : const Color(0xFF47ACE2);
 
   /// The outline of the drawings.
   static const ink = Color(0xFF17406B);

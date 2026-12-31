@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/illustration.dart';
 import '../../providers/browser_provider.dart';
+import '../widgets/splash/crickets.dart';
+import '../widgets/splash/frogs.dart';
 import '../widgets/splash/loading_pill.dart';
 import '../widgets/splash/splash_scene.dart';
 import '../widgets/splash/splash_title.dart';
@@ -23,8 +25,9 @@ class SplashScreen extends ConsumerStatefulWidget {
 
 /// Animation and initialization logic state for [SplashScreen].
 ///
-/// The home screen is built underneath before leaving: building it takes long
-/// enough to swallow an animation that runs at the same time.
+/// The home screen is built underneath from the start. Building it blocks the
+/// screen for a moment: with the first frame still held, the still launch screen
+/// of the system covers it, while later it would freeze the spinner.
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entrance = AnimationController(
@@ -35,6 +38,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     vsync: this,
     duration: const Duration(milliseconds: 1400),
   );
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+  );
   late final Animation<double> _titleScale = Tween<double>(
     begin: 0.4,
     end: 1.0,
@@ -44,7 +51,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     end: 1.0,
   ).animate(CurvedAnimation(parent: _entrance, curve: Curves.easeOutCubic));
 
-  bool _buildHome = false;
   bool _done = false;
   bool _precached = false;
 
@@ -58,6 +64,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Nothing moves on its own if the device asks for no animations.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _clock.stop();
+    } else if (!_clock.isAnimating) {
+      unawaited(_clock.repeat());
+    }
     if (_precached) return;
     _precached = true;
 
@@ -68,6 +80,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       context,
     ).whenComplete(binding.allowFirstFrame);
     precacheImage(AssetImage(Illustration.landscape(context)), context);
+    for (final animal in const [
+      Frogs.sitting,
+      Frogs.jumping,
+      Crickets.resting,
+      Crickets.singing,
+    ]) {
+      precacheImage(AssetImage(animal), context);
+    }
   }
 
   Future<void> _leave() async {
@@ -78,13 +98,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     ]);
     if (!mounted) return;
 
-    setState(() => _buildHome = true);
-    // Time for the home screen to be drawn and to load its pictures.
+    // Time for the home screen to draw what just arrived and load its pictures.
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
     await _exit.forward();
-    if (mounted) setState(() => _done = true);
+    if (!mounted) return;
+    _clock.stop();
+    setState(() => _done = true);
   }
 
   /// Until the first stations are loaded, or too long has passed.
@@ -106,6 +127,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   void dispose() {
     _entrance.dispose();
     _exit.dispose();
+    _clock.dispose();
     super.dispose();
   }
 
@@ -114,7 +136,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (_buildHome) HomeScreen(showHeader: _done),
+        // Screen readers only get what can be seen.
+        ExcludeSemantics(
+          excluding: !_done,
+          child: HomeScreen(showHeader: _done),
+        ),
         if (!_done) _splash(context),
       ],
     );
@@ -144,7 +170,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 opacity: ReverseAnimation(sky),
                 child: ColoredBox(color: Illustration.sky(context)),
               ),
-              SplashScene(exit: _exit, scale: _sceneScale),
+              SplashScene(exit: _exit, scale: _sceneScale, clock: _clock),
               FadeTransition(
                 opacity: ReverseAnimation(content),
                 child: SafeArea(
