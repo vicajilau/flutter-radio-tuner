@@ -80,7 +80,7 @@ class _VisualizerState extends State<Visualizer>
 }
 
 /// Custom painter that draws multiple layered, glowing sine waves
-/// representing dynamic frequency audio levels.
+/// representing changing audio levels.
 class WaveformPainter extends CustomPainter {
   WaveformPainter({
     required this.animationValue,

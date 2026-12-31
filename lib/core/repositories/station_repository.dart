@@ -3,6 +3,7 @@ import '../../models/station_model.dart';
 import '../services/api_service.dart';
 import '../services/favorites_service.dart';
 import '../services/history_service.dart';
+import '../services/settings_service.dart';
 
 /// Interface for the radio station repository.
 /// Defines the data access contract for fetching popular stations,
@@ -26,6 +27,8 @@ abstract class StationRepository {
   Future<void> saveHistory(List<Station> stations);
   Future<List<Station>> getCachedPopularStations();
   Future<List<String>> getCachedPopularTags();
+  Country? getSelectedCountry();
+  Future<void> saveSelectedCountry(Country? country);
 }
 
 /// Concrete implementation of [StationRepository].
@@ -36,11 +39,13 @@ class StationRepositoryImpl implements StationRepository {
     this._apiService,
     this._favoritesService,
     this._historyService,
+    this._settingsService,
   );
 
   final ApiService _apiService;
   final FavoritesService _favoritesService;
   final HistoryService _historyService;
+  final SettingsService _settingsService;
 
   @override
   Future<void> initialize() async {
@@ -125,4 +130,11 @@ class StationRepositoryImpl implements StationRepository {
   Future<List<String>> getCachedPopularTags() async {
     return _apiService.getCachedTopTags(limit: 15);
   }
+
+  @override
+  Country? getSelectedCountry() => _settingsService.getSelectedCountry();
+
+  @override
+  Future<void> saveSelectedCountry(Country? country) =>
+      _settingsService.saveSelectedCountry(country);
 }

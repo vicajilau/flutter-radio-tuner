@@ -10,6 +10,7 @@ class FakeRepository implements StationRepository {
   var popular = <Station>[];
   var tags = <String>[];
   var countries = <Country>[];
+  Country? selectedCountry;
 
   @override
   Future<void> initialize() async {}
@@ -66,4 +67,11 @@ class FakeRepository implements StationRepository {
   @override
   Future<void> saveHistory(List<Station> stations) async =>
       history = List.of(stations);
+
+  @override
+  Country? getSelectedCountry() => selectedCountry;
+
+  @override
+  Future<void> saveSelectedCountry(Country? country) async =>
+      selectedCountry = country;
 }
