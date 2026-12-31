@@ -202,5 +202,6 @@
   },
   "wholeWorld": "Worldwide",
   "searchCountry": "Search country",
-  "countriesUnavailable": "Could not load the list of countries"
+  "countriesUnavailable": "Could not load the list of countries",
+  "searchWorldwide": "Search worldwide"
 }

@@ -170,4 +170,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get countriesUnavailable =>
       'No se ha podido cargar la lista de países';
+
+  @override
+  String get searchWorldwide => 'Buscar en todo el mundo';
 }

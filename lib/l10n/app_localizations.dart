@@ -382,6 +382,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the list of countries'**
   String get countriesUnavailable;
+
+  /// No description provided for @searchWorldwide.
+  ///
+  /// In en, this message translates to:
+  /// **'Search worldwide'**
+  String get searchWorldwide;
 }
 
 class _AppLocalizationsDelegate

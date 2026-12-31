@@ -79,6 +79,9 @@ class ExploreStationsList extends ConsumerWidget {
     final error = ref.watch(browserProvider.select((p) => p.error));
     final searchQuery = ref.watch(browserProvider.select((p) => p.searchQuery));
     final selectedTag = ref.watch(browserProvider.select((p) => p.selectedTag));
+    final hasCountry = ref.watch(
+      browserProvider.select((p) => p.country != null),
+    );
 
     if (isLoadingData) {
       return const SliverToBoxAdapter(
@@ -207,6 +210,16 @@ class ExploreStationsList extends ConsumerWidget {
                       ),
                     ),
                   ),
+                // What is missing may just be outside the chosen country.
+                if (error == null && hasCountry) ...[
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: () =>
+                        ref.read(browserProvider.notifier).selectCountry(null),
+                    icon: const Icon(Icons.public, size: 18),
+                    label: Text(context.l10n.searchWorldwide),
+                  ),
+                ],
               ],
             ),
           ),

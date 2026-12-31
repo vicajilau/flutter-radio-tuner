@@ -75,5 +75,6 @@
   "streamOffline": "No se puede reproducir esta emisora. La transmisión podría estar fuera de línea.",
   "wholeWorld": "Todo el mundo",
   "searchCountry": "Buscar país",
-  "countriesUnavailable": "No se ha podido cargar la lista de países"
+  "countriesUnavailable": "No se ha podido cargar la lista de países",
+  "searchWorldwide": "Buscar en todo el mundo"
 }

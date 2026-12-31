@@ -8,6 +8,7 @@ import 'package:las_fuesas/models/country.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
 import 'package:las_fuesas/ui/widgets/country_picker.dart';
+import 'package:las_fuesas/ui/widgets/explore_stations.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _spain = Country(name: 'Spain', code: 'ES');
@@ -17,6 +18,9 @@ Station _station(String name) =>
 
 class _FakeRepository extends Fake implements StationRepository {
   final searches = <(String?, String?, String?)>[];
+
+  /// Makes searches within a country find nothing.
+  bool emptyInCountries = false;
 
   @override
   Future<void> initialize() async {}
@@ -43,7 +47,9 @@ class _FakeRepository extends Fake implements StationRepository {
     String? countryCode,
   }) async {
     searches.add((query, tag, countryCode));
-    return [_station('filtered')];
+    return emptyInCountries && countryCode != null
+        ? []
+        : [_station('filtered')];
   }
 }
 
@@ -114,5 +120,39 @@ void main() {
     expect(state().country, _spain);
     expect(find.text('🇪🇸 Spain'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('offers to search worldwide when the country has nothing', (
+    tester,
+  ) async {
+    repository.emptyInCountries = true;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: CustomScrollView(
+              slivers: [ExploreStationsList(onReset: () {})],
+            ),
+          ),
+        ),
+      ),
+    );
+    state();
+    await tester.pumpAndSettle();
+    await browser().selectCountry(_spain);
+    await browser().search(query: 'bbc');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Buscar en todo el mundo'));
+    await tester.pump();
+
+    expect(state().country, isNull);
+    expect(state().searchQuery, 'bbc');
+    expect(repository.searches.last, ('bbc', null, null));
   });
 }
