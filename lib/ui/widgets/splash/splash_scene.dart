@@ -6,6 +6,7 @@ import '../../../core/theme/illustration.dart';
 import '../common/landscape.dart';
 import '../home/status_bar_scrim.dart';
 import 'antenna_signal.dart';
+import 'crickets.dart';
 import 'frogs.dart';
 import 'night_sky.dart';
 
@@ -93,9 +94,11 @@ class SplashScene extends StatelessWidget {
                         alignment: alignment,
                       ),
                       AntennaSignal(clock: clock, alignment: alignment),
-                      // They only come out by day.
+                      // Frogs by day, crickets by night.
                       if (Theme.of(context).brightness == Brightness.light)
-                        Frogs(clock: clock, alignment: alignment),
+                        Frogs(clock: clock, alignment: alignment)
+                      else
+                        Crickets(clock: clock, alignment: alignment),
                       // The tower fades away, leaving the village alone.
                       if (t > 0)
                         Opacity(

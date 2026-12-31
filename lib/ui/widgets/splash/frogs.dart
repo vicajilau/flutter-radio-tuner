@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'picture_rect.dart';
+
 /// Two frogs that hop about at the bottom of the illustration.
 class Frogs extends StatelessWidget {
   const Frogs({super.key, required this.clock, required this.alignment});
@@ -33,12 +35,7 @@ class Frogs extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final size = constraints.biggest;
-      // The picture is square and covers the whole space.
-      final picture = alignment.inscribe(
-        Size.square(size.longestSide),
-        Offset.zero & size,
-      );
+      final picture = pictureRect(constraints.biggest, alignment);
       return AnimatedBuilder(
         animation: clock,
         builder: (context, _) => Stack(

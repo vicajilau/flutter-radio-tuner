@@ -88,6 +88,8 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/cricket_rest.png
+    - assets/cricket_sing.png
     - assets/frog_jump.png
     - assets/frog_sit.png
     - assets/landscape.jpg

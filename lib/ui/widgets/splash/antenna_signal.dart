@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'picture_rect.dart';
+
 /// The antenna of the illustration on air: its light beats and the waves light
 /// up one after another, outwards.
 ///
@@ -38,9 +40,8 @@ class _SignalPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The square picture covers the box, as BoxFit.cover does.
-    final side = size.longestSide;
-    final picture = alignment.inscribe(Size.square(side), Offset.zero & size);
+    final picture = pictureRect(size, alignment);
+    final side = picture.width;
     final center = picture.topLeft + _light * side;
     final beat = (clock.value * _beats) % 1;
 
