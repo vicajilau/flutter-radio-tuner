@@ -6,7 +6,6 @@ import '../../../core/theme/illustration.dart';
 import '../common/landscape.dart';
 import '../home/status_bar_scrim.dart';
 import 'antenna_signal.dart';
-import 'frogs.dart';
 import 'night_sky.dart';
 
 /// The illustration. On a tall screen it sits at the bottom, a bit wider
@@ -93,8 +92,6 @@ class SplashScene extends StatelessWidget {
                         alignment: alignment,
                       ),
                       AntennaSignal(clock: clock, alignment: alignment),
-                      if (Theme.of(context).brightness == Brightness.light)
-                        Frogs(clock: clock, alignment: alignment),
                       // The tower fades away, leaving the village alone.
                       if (t > 0)
                         Opacity(
