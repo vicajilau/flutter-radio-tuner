@@ -80,9 +80,7 @@ void main() {
       );
 
       final mockRepo = FakeRepository();
-      final container = ProviderContainer(
-        overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
-      );
+      final container = ProviderContainer(overrides: dataOverrides(mockRepo));
       addTearDown(container.dispose);
 
       final notifier = container.read(favoritesProvider.notifier);
@@ -141,9 +139,7 @@ void main() {
       final mockRepo = FakeRepository();
       mockRepo.favorites = [station1, station2];
 
-      final container = ProviderContainer(
-        overrides: [stationRepositoryProvider.overrideWithValue(mockRepo)],
-      );
+      final container = ProviderContainer(overrides: dataOverrides(mockRepo));
       addTearDown(container.dispose);
 
       final notifier = container.read(favoritesProvider.notifier);
@@ -167,7 +163,7 @@ void main() {
       final mockRepo = FakeRepository();
       final container = ProviderContainer(
         overrides: [
-          stationRepositoryProvider.overrideWithValue(mockRepo),
+          ...dataOverrides(mockRepo),
           systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
         ],
       );
@@ -189,7 +185,7 @@ void main() {
       final mockRepo = FakeRepository();
       final container = ProviderContainer(
         overrides: [
-          stationRepositoryProvider.overrideWithValue(mockRepo),
+          ...dataOverrides(mockRepo),
           systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
         ],
       );
@@ -233,7 +229,7 @@ void main() {
       mockRepo.popular = [station];
       final container = ProviderContainer(
         overrides: [
-          stationRepositoryProvider.overrideWithValue(mockRepo),
+          ...dataOverrides(mockRepo),
           systemVolumeProvider.overrideWithValue(FakeSystemVolume()),
         ],
       );

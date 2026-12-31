@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/default_tags.dart';
 import '../core/di/di_providers.dart';
 import '../core/repositories/station_repository.dart';
+import '../core/services/settings_service.dart';
 import '../models/country.dart';
 import '../models/station_model.dart';
 import 'browser_state.dart';
@@ -36,6 +37,7 @@ part 'browser_provider.g.dart';
 @Riverpod(keepAlive: true)
 class Browser extends _$Browser {
   late final StationRepository _repository;
+  late final SettingsService _settings;
 
   /// Identifies the latest search, so that late responses from older ones are
   /// discarded.
@@ -45,11 +47,12 @@ class Browser extends _$Browser {
   BrowserState build() {
     // Resolve the station repository singleton via Riverpod DI
     _repository = ref.watch(stationRepositoryProvider);
+    _settings = ref.watch(settingsServiceProvider);
 
     // Defer initial data load so it runs after the provider is fully built
     Future.microtask(_initData);
 
-    return BrowserState(country: _repository.getSelectedCountry());
+    return BrowserState(country: _settings.getSelectedCountry());
   }
 
   /// Initial setup fetching popular stations, tags, and local history.
@@ -219,7 +222,7 @@ class Browser extends _$Browser {
   /// remembered.
   Future<void> selectCountry(Country? country) async {
     state = state.copyWith(country: () => country);
-    await _repository.saveSelectedCountry(country);
+    await _settings.saveSelectedCountry(country);
     await search();
   }
 

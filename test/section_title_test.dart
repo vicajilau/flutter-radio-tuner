@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:las_fuesas/core/di/di_providers.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
@@ -18,9 +17,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final container = ProviderContainer(
-      overrides: [
-        stationRepositoryProvider.overrideWithValue(FakeRepository()),
-      ],
+      overrides: [...dataOverrides(FakeRepository())],
     );
     addTearDown(container.dispose);
 

@@ -56,15 +56,15 @@ On boot the app asks `https://all.api.radio-browser.info/json/servers` for the a
 
 ## 📂 Project Architecture
 
-The app follows the repository pattern, with services injected through Riverpod providers. Widgets talk to providers, providers to the repository and the platform services, and only the services know about HTTP and storage.
+The app follows the repository pattern, with services injected through Riverpod providers. Widgets talk to providers, providers to the station repository and the services, and only the services know about HTTP and storage. The radio and the night sounds never talk to each other: an audio coordinator decides who sounds, and what the system shows.
 
 ```
 lib/
 ├── main.dart           # Initialization and app entry point
 ├── core/
 │   ├── di/             # Riverpod providers for services and repositories
-│   ├── repositories/   # Station repository (API and local data)
-│   ├── services/       # API, mirrors and cache, storage, radio and night audio, volume, network and timers
+│   ├── repositories/   # Stations, tags and countries from the directory
+│   ├── services/       # API, mirrors and cache, storage, audio coordinator, night sounds, volume, network and timers
 │   └── theme/          # Colors, typography and the illustration
 ├── l10n/               # Translations (ARB files and generated code)
 ├── models/             # Station, country, night sounds, saved mixes and the JSON type

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
-import '../core/repositories/station_repository.dart';
+import '../core/services/history_service.dart';
 import '../models/station_model.dart';
 
 part 'history_provider.g.dart';
@@ -10,11 +10,11 @@ part 'history_provider.g.dart';
 /// The recently played stations, latest first.
 @Riverpod(keepAlive: true)
 class History extends _$History {
-  late final StationRepository _repository;
+  late final HistoryService _service;
 
   @override
   List<Station> build() {
-    _repository = ref.watch(stationRepositoryProvider);
+    _service = ref.watch(historyServiceProvider);
     Future.microtask(_load);
     return const [];
   }
@@ -22,7 +22,7 @@ class History extends _$History {
   /// Records that [station] has been played.
   Future<void> add(Station station) async {
     try {
-      await _repository.addHistory(station);
+      await _service.addHistory(station);
     } catch (e) {
       debugPrint('Error saving history: $e');
     }
@@ -35,7 +35,7 @@ class History extends _$History {
         if (other != station) other,
     ];
     try {
-      await _repository.saveHistory(state);
+      await _service.saveHistory(state);
     } catch (e) {
       debugPrint('Error saving history: $e');
     }
@@ -43,7 +43,7 @@ class History extends _$History {
 
   Future<void> _load() async {
     try {
-      final history = await _repository.getHistory();
+      final history = await _service.getHistory();
       if (ref.mounted) state = history;
     } catch (e) {
       debugPrint('Error fetching history: $e');

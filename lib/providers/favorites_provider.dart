@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/di/di_providers.dart';
-import '../core/repositories/station_repository.dart';
+import '../core/services/favorites_service.dart';
 import '../models/station_model.dart';
 
 part 'favorites_provider.g.dart';
@@ -22,24 +22,24 @@ class FavoritesState {
 }
 
 /// Notifier that manages the user's favorite radio stations.
-/// Persists favorite selections across app launches using [StationRepository].
+/// Persists favorite selections across app launches using [FavoritesService].
 @Riverpod(keepAlive: true)
 class Favorites extends _$Favorites {
-  late final StationRepository _repository;
+  late final FavoritesService _service;
 
   @override
   FavoritesState build() {
-    _repository = ref.watch(stationRepositoryProvider);
+    _service = ref.watch(favoritesServiceProvider);
     // Load favorites from local storage
     Future.microtask(loadFavorites);
     return const FavoritesState(favorites: [], isLoading: true);
   }
 
-  /// Load favorites from repository.
+  /// Load favorites from storage.
   Future<void> loadFavorites() async {
     state = state.copyWith(isLoading: true);
     try {
-      final favoritesList = await _repository.getFavorites();
+      final favoritesList = await _service.getFavorites();
       state = state.copyWith(favorites: favoritesList, isLoading: false);
     } catch (_) {
       state = state.copyWith(favorites: [], isLoading: false);
@@ -59,11 +59,11 @@ class Favorites extends _$Favorites {
           .where((s) => s.stationuuid != station.stationuuid)
           .toList();
       state = state.copyWith(favorites: updatedList);
-      await _repository.removeFavorite(station.stationuuid);
+      await _service.removeFavorite(station.stationuuid);
     } else {
       final updatedList = [...state.favorites, station];
       state = state.copyWith(favorites: updatedList);
-      await _repository.addFavorite(station);
+      await _service.addFavorite(station);
     }
   }
 
@@ -74,6 +74,6 @@ class Favorites extends _$Favorites {
     currentList.insert(newIndex, movedStation);
 
     state = state.copyWith(favorites: currentList);
-    await _repository.saveFavorites(currentList);
+    await _service.saveFavorites(currentList);
   }
 }

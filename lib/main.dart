@@ -11,10 +11,10 @@ import 'ui/screens/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HiveService().initialize();
-  final audioHandler = await AudioInitializer.initialize();
+  final audioCoordinator = await AudioInitializer.initialize();
   runApp(
     ProviderScope(
-      overrides: [radioAudioHandlerProvider.overrideWithValue(audioHandler)],
+      overrides: [audioCoordinatorProvider.overrideWithValue(audioCoordinator)],
       child: const RadioApp(),
     ),
   );

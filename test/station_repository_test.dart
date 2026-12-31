@@ -1,9 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/core/repositories/station_repository.dart';
 import 'package:las_fuesas/core/services/api_service.dart';
-import 'package:las_fuesas/core/services/favorites_service.dart';
-import 'package:las_fuesas/core/services/history_service.dart';
-import 'package:las_fuesas/core/services/settings_service.dart';
 import 'package:las_fuesas/models/country.dart';
 
 class _Api extends Fake implements ApiService {
@@ -15,20 +12,9 @@ class _Api extends Fake implements ApiService {
   ];
 }
 
-class _Favorites extends Fake implements FavoritesService {}
-
-class _History extends Fake implements HistoryService {}
-
-class _Settings extends Fake implements SettingsService {}
-
 void main() {
   test('offers only the countries with a valid code', () async {
-    final repository = StationRepositoryImpl(
-      _Api(),
-      _Favorites(),
-      _History(),
-      _Settings(),
-    );
+    final repository = StationRepositoryImpl(_Api());
 
     expect((await repository.getCountries()).map((c) => c.code), ['ES']);
   });

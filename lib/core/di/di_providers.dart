@@ -4,10 +4,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../models/night_sound.dart';
 import '../repositories/station_repository.dart';
 import '../services/api_service.dart';
+import '../services/audio_coordinator.dart';
 import '../services/favorites_service.dart';
 import '../services/history_service.dart';
 import '../services/hive_service.dart';
-import '../services/radio_audio_handler.dart';
 import '../services/reconnect_policy.dart';
 import '../services/settings_service.dart';
 import '../services/system_volume.dart';
@@ -48,12 +48,7 @@ SettingsService settingsService(Ref ref) {
 /// Resolves its dependent services using Riverpod's `ref.watch`.
 @Riverpod(keepAlive: true)
 StationRepository stationRepository(Ref ref) {
-  return StationRepositoryImpl(
-    ref.watch(apiServiceProvider),
-    ref.watch(favoritesServiceProvider),
-    ref.watch(historyServiceProvider),
-    ref.watch(settingsServiceProvider),
-  );
+  return StationRepositoryImpl(ref.watch(apiServiceProvider));
 }
 
 /// Provider exposing how playback reconnects after a stream failure.
@@ -62,11 +57,11 @@ ReconnectPolicy reconnectPolicy(Ref ref) {
   return const ReconnectPolicy();
 }
 
-/// Provider exposing what the system sees of the radio. The app overrides it
-/// with the one registered with the system on startup.
+/// Provider exposing who sounds, and what the system sees of it. The app
+/// overrides it with the one registered with the system on startup.
 @Riverpod(keepAlive: true)
-RadioAudioHandler radioAudioHandler(Ref ref) {
-  return RadioAudioHandler();
+AudioCoordinator audioCoordinator(Ref ref) {
+  return AudioCoordinator();
 }
 
 /// Provider exposing the volume of the device.
