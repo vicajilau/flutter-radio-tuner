@@ -203,8 +203,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Expanded(
                                     child: Text(
                                       error.message(context.l10n),
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: context.colors.textPrimary,
                                         fontSize: 13,
                                       ),
                                     ),
