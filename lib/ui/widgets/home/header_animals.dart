@@ -37,9 +37,12 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     (Offset(0.78, 0.9), true),
   ];
 
-  /// Times the "z" go up after falling asleep. Then everything stays still, so
-  /// that an app left open does not keep drawing.
+  /// Times the "z" go up after falling asleep. Then they are gone and
+  /// everything stays still, so that an app left open does not keep drawing.
   static const _snores = 3;
+
+  /// What a turn of the clock lasts. Snoring takes several in one go.
+  static const _turn = Duration(seconds: 6);
 
   /// Length of the song of a frog, as a fraction of a turn of the clock, the
   /// croaks in it and how much of each the throat stays full.
@@ -47,15 +50,23 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   static const _croaks = 3;
   static const _puffed = 0.65;
 
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  );
+  late final AnimationController _clock = AnimationController(vsync: this);
   _Mood _mood = _Mood.asleep;
+
+  // Nothing moves while nobody can see it.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onHide: () => _look(isAppShown: false),
+    onShow: () => _look(isAppShown: true),
+  );
+  ScrollPosition? _scroll;
+  double _headerHeight = 0;
+  bool _isAppShown = true;
+  bool _isScrolledAway = false;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle; // Starts listening.
     _mood = _moodOf(ref.read(playbackProvider));
     ref.listenManual(playbackProvider.select(_moodOf), (_, mood) {
       setState(() => _mood = mood);
@@ -66,11 +77,16 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _headerHeight = Landscape.headerHeight(context);
+    _scroll?.removeListener(_onScroll);
+    _scroll = Scrollable.maybeOf(context)?.position?..addListener(_onScroll);
     _animate();
   }
 
   @override
   void dispose() {
+    _scroll?.removeListener(_onScroll);
+    _lifecycle.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -80,18 +96,36 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     return state.isPlaying ? _Mood.playing : _Mood.asleep;
   }
 
+  /// The header is the first thing of the list, so it is out of sight once
+  /// that much has been scrolled.
+  void _onScroll() => _look(isScrolledAway: _scroll!.pixels >= _headerHeight);
+
+  void _look({bool? isAppShown, bool? isScrolledAway}) {
+    final wasSeen = _isAppShown && !_isScrolledAway;
+    _isAppShown = isAppShown ?? _isAppShown;
+    _isScrolledAway = isScrolledAway ?? _isScrolledAway;
+    // Only on a change, not to start over with every step of the scroll.
+    if ((_isAppShown && !_isScrolledAway) != wasSeen) _animate();
+  }
+
+  /// Turns gone by since the clock started.
+  double get _turns =>
+      _clock.value * _clock.duration!.inMicroseconds / _turn.inMicroseconds;
+
   void _animate() {
     _clock
       ..stop()
+      ..duration = _mood == _Mood.asleep ? _turn * _snores : _turn
       ..value = 0;
     // Nothing moves on its own if the device asks for no animations.
     if (MediaQuery.disableAnimationsOf(context)) return;
+    if (!_isAppShown || _isScrolledAway) return;
 
     switch (_mood) {
       case _Mood.playing:
         unawaited(_clock.repeat());
       case _Mood.asleep:
-        unawaited(_clock.repeat(count: _snores));
+        unawaited(_clock.forward());
       case _Mood.waiting:
         break;
     }
@@ -147,7 +181,7 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
     final swell = isCroaking ? math.sin(math.pi * croak / _puffed) * 0.05 : 0.0;
     final breath = _mood == _Mood.waiting
         ? 0.0
-        : math.sin(2 * math.pi * (2 * _clock.value + phase)) * 0.02;
+        : math.sin(2 * math.pi * (2 * _turns + phase)) * 0.02;
     final side = looksLeft ? -1 : 1;
     // The other drawings are wider than the one sitting. The throat grows to
     // the front, so the back of the frog stays where it was.
@@ -182,7 +216,8 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
           ),
         ),
       ),
-      if (isAsleep) ..._snoring(ground, width, side, phase),
+      if (isAsleep && _clock.isAnimating)
+        ..._snoring(ground, width, side, phase),
       if (isSinging)
         _note(
           ground: ground,
@@ -232,7 +267,8 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
           ),
         ),
       ),
-      if (isAsleep) ..._snoring(ground, width, side, phase),
+      if (isAsleep && _clock.isAnimating)
+        ..._snoring(ground, width, side, phase),
       if (isPlaying)
         _note(
           ground: ground,
@@ -246,27 +282,36 @@ class _HeaderAnimalsState extends ConsumerState<HeaderAnimals>
   }
 
   /// Two "z" going up from the head of a sleeper that looks to [side].
-  List<Widget> _snoring(Offset ground, double width, int side, double phase) =>
-      [
-        for (var z = 0; z < 2; z++)
-          RisingMark(
-            from: ground + Offset(side * 0.45 * width, -width * 0.6),
-            progress: (2 * _clock.value + 0.3 + 0.4 * z + phase / 5) % 1,
-            rise: width * 0.6,
-            drift: side * 0.3 * width,
-            size: width * 0.3,
-            child: Text(
-              'z',
-              style: TextStyle(
-                fontSize: width * 0.32,
-                height: 1,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                shadows: const [Shadow(color: Illustration.ink, blurRadius: 4)],
-              ),
+  ///
+  /// Each one rises twice in a turn. No new ones start near the end, so the
+  /// last ones fade away on their way up instead of vanishing.
+  List<Widget> _snoring(Offset ground, double width, int side, double phase) {
+    double progress(int z) {
+      final rises = 2 * _turns - 0.4 * z - phase / 5;
+      return rises > 0 && rises < 2 * _snores - 1 ? rises % 1 : 0;
+    }
+
+    return [
+      for (var z = 0; z < 2; z++)
+        RisingMark(
+          from: ground + Offset(side * 0.45 * width, -width * 0.6),
+          progress: progress(z),
+          rise: width * 0.6,
+          drift: side * 0.3 * width,
+          size: width * 0.3,
+          child: Text(
+            'z',
+            style: TextStyle(
+              fontSize: width * 0.32,
+              height: 1,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              shadows: const [Shadow(color: Illustration.ink, blurRadius: 4)],
             ),
           ),
-      ];
+        ),
+    ];
+  }
 
   /// A note out of the mouth of a singer that looks to [side].
   Widget _note({
