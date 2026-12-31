@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
-import '../../models/station_model.dart';
-import '../extensions/country_l10n.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../models/station_model.dart';
+import '../../extensions/country_l10n.dart';
 
 /// What is playing: the song and its artist when the station sends them, with
 /// the station below. Otherwise, the station itself.

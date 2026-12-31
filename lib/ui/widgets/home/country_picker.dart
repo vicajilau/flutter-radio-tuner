@@ -3,13 +3,13 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/di/di_providers.dart';
-import '../../core/extensions/context_l10n.dart';
-import '../../core/theme/app_theme.dart';
-import '../../models/country.dart';
-import '../../providers/browser_provider.dart';
-import '../extensions/country_l10n.dart';
-import 'surface_card.dart';
+import '../../../core/di/di_providers.dart';
+import '../../extensions/context_l10n.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../models/country.dart';
+import '../../../providers/browser_provider.dart';
+import '../../extensions/country_l10n.dart';
+import '../common/surface_card.dart';
 
 /// Chip showing the country filter, which opens the list to change it.
 class CountryChip extends ConsumerWidget {

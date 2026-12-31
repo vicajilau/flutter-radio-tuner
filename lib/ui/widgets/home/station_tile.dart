@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/station_model.dart';
-import '../../providers/favorites_provider.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import '../extensions/country_l10n.dart';
-import 'playback_badge.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/favorites_provider.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../extensions/country_l10n.dart';
+import '../common/playback_badge.dart';
+import '../common/station_logo.dart';
 
 /// List tile widget representing a radio station in list views.
 /// Renders favicon, title, country, tags, votes count,
@@ -57,25 +58,15 @@ class StationTile extends ConsumerWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      station.favicon,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Center(
-                          child: Text(
-                            station.name.isNotEmpty
-                                ? station.name[0].toUpperCase()
-                                : 'R',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: isCurrent
-                                  ? context.colors.primary
-                                  : context.colors.textSecondary,
-                            ),
-                          ),
-                        );
-                      },
+                    child: StationLogo(
+                      station: station,
+                      placeholder: InitialPlaceholder(
+                        station: station,
+                        fontSize: 22,
+                        color: isCurrent
+                            ? context.colors.primary
+                            : context.colors.textSecondary,
+                      ),
                     ),
                   ),
                 ),

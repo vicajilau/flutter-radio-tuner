@@ -1,7 +1,7 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/extensions/context_l10n.dart';
+import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/illustration.dart';
 

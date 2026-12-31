@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/extensions/context_l10n.dart';
+import '../../extensions/context_l10n.dart';
 import '../../../core/theme/app_theme.dart';
-import '../surface_card.dart';
+import '../common/surface_card.dart';
 
 /// Top of the player: the button that closes it and the live label.
 class PlayerHeader extends StatelessWidget {

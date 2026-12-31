@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/extensions/context_l10n.dart';
-import '../../core/theme/app_theme.dart';
-import '../../models/station_model.dart';
-import '../../providers/browser_provider.dart';
-import '../../providers/favorites_provider.dart';
-import 'surface_card.dart';
+import '../../extensions/context_l10n.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/browser_provider.dart';
+import '../../../providers/favorites_provider.dart';
+import '../common/surface_card.dart';
+import '../common/sheet_handle.dart';
 
 /// What can be done with a recently played station.
 class RecentStationSheet extends ConsumerWidget {
@@ -33,14 +34,7 @@ class RecentStationSheet extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.textPrimary.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              const SheetHandle(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
                 child: Text(

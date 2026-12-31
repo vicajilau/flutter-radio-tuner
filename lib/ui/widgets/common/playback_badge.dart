@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../providers/playback_provider.dart';
+import '../../../providers/playback_provider.dart';
 
 /// Shows on top of a station logo whether that station is loading, playing or
 /// paused. Other stations are left as they are.

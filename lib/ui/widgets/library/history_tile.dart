@@ -2,12 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/station_model.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import 'surface_card.dart';
-import 'playback_badge.dart';
+import '../../../models/station_model.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../common/surface_card.dart';
+import '../common/playback_badge.dart';
 import 'recent_station_sheet.dart';
+import '../common/station_logo.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
 /// Tapping it resumes playback; holding it shows what else can be done.
@@ -18,7 +19,6 @@ class HistoryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    debugPrint("Building HistoryTile");
     final bool isCurrent = ref.watch(
       playbackProvider.select(
         (p) => p.currentStation?.stationuuid == station.stationuuid,
@@ -44,27 +44,10 @@ class HistoryTile extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    station.favicon,
-                    width: 32,
-                    height: 32,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        width: 32,
-                        height: 32,
-                        color: context.colors.surfaceLight,
-                        child: Center(
-                          child: Icon(
-                            Icons.radio,
-                            size: 16,
-                            color: context.colors.textSecondary.withValues(
-                              alpha: 0.6,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                  child: StationLogo(
+                    station: station,
+                    size: 32,
+                    placeholder: const RadioPlaceholder(iconSize: 16),
                   ),
                 ),
               ),

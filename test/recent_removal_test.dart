@@ -5,40 +5,19 @@ import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/browser_provider.dart';
-import 'package:las_fuesas/ui/widgets/library_sections.dart';
+import 'package:las_fuesas/ui/widgets/library/library_sections.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/fake_platforms.dart';
+import 'support/fake_repository.dart';
 
 Station _station(String name) =>
     Station.fromJson({'stationuuid': name, 'name': name});
 
-class _Repository extends FakeRepository {
-  @override
-  Future<List<Station>> getFavorites() async => List.of(favorites);
-
-  final favorites = <Station>[];
-
-  @override
-  Future<void> addFavorite(Station station) async => favorites.add(station);
-
-  @override
-  Future<void> removeFavorite(String stationuuid) async =>
-      favorites.removeWhere((s) => s.stationuuid == stationuuid);
-
-  @override
-  Future<void> saveHistory(List<Station> stations) async {
-    history
-      ..clear()
-      ..addAll(stations);
-  }
-}
-
 void main() {
-  late _Repository repository;
+  late FakeRepository repository;
 
   Future<void> pumpLibrary(WidgetTester tester) async {
-    repository = _Repository()
+    repository = FakeRepository()
       ..history.addAll([_station('One'), _station('Two'), _station('Three')]);
     final container = ProviderContainer(
       overrides: [stationRepositoryProvider.overrideWithValue(repository)],

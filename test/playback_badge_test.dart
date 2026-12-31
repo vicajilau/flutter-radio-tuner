@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
-import 'package:las_fuesas/ui/widgets/playback_badge.dart';
+import 'package:las_fuesas/ui/widgets/common/playback_badge.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _FakePlayback extends Playback {

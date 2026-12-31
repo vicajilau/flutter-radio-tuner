@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:las_fuesas/core/di/di_providers.dart';
-import 'package:las_fuesas/core/repositories/station_repository.dart';
 import 'package:las_fuesas/core/theme/app_theme.dart';
 import 'package:las_fuesas/l10n/app_localizations.dart';
 import 'package:las_fuesas/models/station_model.dart';
 import 'package:las_fuesas/providers/playback_provider.dart';
 import 'package:las_fuesas/ui/screens/player_screen.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_repository.dart';
 
 final _station = Station.fromJson({
   'stationuuid': 'abc',
@@ -17,11 +18,6 @@ final _station = Station.fromJson({
   'codec': 'MP3',
   'bitrate': 192,
 });
-
-class _FakeRepository extends Fake implements StationRepository {
-  @override
-  Future<List<Station>> getFavorites() async => [];
-}
 
 class _FakePlayback extends Playback {
   _FakePlayback(this.initial);
@@ -44,7 +40,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          stationRepositoryProvider.overrideWithValue(_FakeRepository()),
+          stationRepositoryProvider.overrideWithValue(FakeRepository()),
           playbackProvider.overrideWith(
             () => _FakePlayback(
               PlaybackState(currentStation: _station, currentTrackTitle: track),

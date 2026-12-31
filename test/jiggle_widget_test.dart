@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:las_fuesas/ui/widgets/jiggle_widget.dart';
+import 'package:las_fuesas/ui/widgets/library/jiggle_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

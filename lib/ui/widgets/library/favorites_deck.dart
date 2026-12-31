@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/favorites_provider.dart';
-import '../../core/extensions/context_l10n.dart';
+import '../../../providers/favorites_provider.dart';
+import '../../extensions/context_l10n.dart';
 import 'favorite_card.dart';
 import 'jiggle_widget.dart';
-import 'section_header.dart';
+import '../common/section_header.dart';
 
 /// A widget that displays the list of user's favorite radio stations in a
 /// horizontal scrolling layout, supporting drag-and-drop reordering.
@@ -22,7 +22,6 @@ class _FavoritesDeckState extends ConsumerState<FavoritesDeck> {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint("Building FavoritesDeck");
     final favorites = ref.watch(favoritesProvider.select((s) => s.favorites));
 
     if (favorites.isEmpty) {

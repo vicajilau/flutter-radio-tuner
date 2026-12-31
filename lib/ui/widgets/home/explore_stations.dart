@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/browser_provider.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/extensions/context_l10n.dart';
+import '../../../providers/browser_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../extensions/context_l10n.dart';
 import 'station_tile.dart';
 import 'station_shimmer.dart';
-import '../extensions/browser_error_l10n.dart';
+import '../../extensions/browser_error_l10n.dart';
 
 /// Renders the section title of the explore area.
 /// Automatically adjusts between "Recommended Stations" and "Search Results"
@@ -18,7 +18,6 @@ class ExploreSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint("Building ExploreSectionTitle");
     return SliverToBoxAdapter(
       child: Consumer(
         builder: (context, ref, child) {

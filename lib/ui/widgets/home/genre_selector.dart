@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/browser_provider.dart';
-import '../../core/theme/app_theme.dart';
+import '../../../providers/browser_provider.dart';
+import '../../../core/theme/app_theme.dart';
 import 'country_picker.dart';
-import 'surface_card.dart';
+import '../common/surface_card.dart';
 
 /// Horizontal list widget for browsing and filtering radio stations by popular genres.
 /// Displays interactive chips indicating selection states.
@@ -13,7 +13,6 @@ class GenreSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    debugPrint("Building GenreSelector");
     final tags = ref.watch(browserProvider.select((p) => p.tags));
     final selectedTag = ref.watch(browserProvider.select((p) => p.selectedTag));
 

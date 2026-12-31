@@ -119,120 +119,78 @@ class AppTheme {
     textMuted: Color(0xFF8A9AAE),
   );
 
-  static ThemeData get darkTheme {
-    return ThemeData.dark().copyWith(
-      scaffoldBackgroundColor: darkColors.background,
-      colorScheme: ColorScheme.dark(
-        primary: darkColors.primary,
-        secondary: darkColors.secondary,
-        surface: darkColors.surface,
-      ),
-      cardTheme: CardThemeData(
-        color: darkColors.surface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      extensions: [darkColors],
-      textTheme: TextTheme(
-        displayLarge: GoogleFonts.fredoka(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: darkColors.textPrimary,
-          letterSpacing: 0,
-        ),
-        headlineMedium: GoogleFonts.fredoka(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          color: darkColors.textPrimary,
-          letterSpacing: 0,
-        ),
-        titleLarge: GoogleFonts.fredoka(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: darkColors.textPrimary,
-        ),
-        titleMedium: GoogleFonts.nunito(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: darkColors.textPrimary,
-        ),
-        bodyLarge: GoogleFonts.nunito(
-          fontSize: 15,
-          fontWeight: FontWeight.normal,
-          color: darkColors.textPrimary,
-          height: 1.4,
-        ),
-        bodyMedium: GoogleFonts.nunito(
-          fontSize: 13,
-          fontWeight: FontWeight.normal,
-          color: darkColors.textSecondary,
-        ),
-        labelLarge: GoogleFonts.nunito(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: darkColors.textMuted,
-        ),
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-      ),
-    );
-  }
+  static ThemeData get darkTheme => _theme(
+    ThemeData.dark(),
+    darkColors,
+    ColorScheme.dark(
+      primary: darkColors.primary,
+      secondary: darkColors.secondary,
+      surface: darkColors.surface,
+    ),
+  );
 
-  static ThemeData get lightTheme {
-    return ThemeData.light().copyWith(
-      scaffoldBackgroundColor: lightColors.background,
-      colorScheme: ColorScheme.light(
-        primary: lightColors.primary,
-        secondary: lightColors.secondary,
-        surface: lightColors.surface,
-      ),
+  static ThemeData get lightTheme => _theme(
+    ThemeData.light(),
+    lightColors,
+    ColorScheme.light(
+      primary: lightColors.primary,
+      secondary: lightColors.secondary,
+      surface: lightColors.surface,
+    ),
+  );
+
+  static ThemeData _theme(
+    ThemeData base,
+    AppColors colors,
+    ColorScheme colorScheme,
+  ) {
+    return base.copyWith(
+      scaffoldBackgroundColor: colors.background,
+      colorScheme: colorScheme,
       cardTheme: CardThemeData(
-        color: lightColors.surface,
+        color: colors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      extensions: [lightColors],
+      extensions: [colors],
       textTheme: TextTheme(
         displayLarge: GoogleFonts.fredoka(
           fontSize: 32,
           fontWeight: FontWeight.bold,
-          color: lightColors.textPrimary,
+          color: colors.textPrimary,
           letterSpacing: 0,
         ),
         headlineMedium: GoogleFonts.fredoka(
           fontSize: 24,
           fontWeight: FontWeight.w600,
-          color: lightColors.textPrimary,
+          color: colors.textPrimary,
           letterSpacing: 0,
         ),
         titleLarge: GoogleFonts.fredoka(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: lightColors.textPrimary,
+          color: colors.textPrimary,
         ),
         titleMedium: GoogleFonts.nunito(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: lightColors.textPrimary,
+          color: colors.textPrimary,
         ),
         bodyLarge: GoogleFonts.nunito(
           fontSize: 15,
           fontWeight: FontWeight.normal,
-          color: lightColors.textPrimary,
+          color: colors.textPrimary,
           height: 1.4,
         ),
         bodyMedium: GoogleFonts.nunito(
           fontSize: 13,
           fontWeight: FontWeight.normal,
-          color: lightColors.textSecondary,
+          color: colors.textSecondary,
         ),
         labelLarge: GoogleFonts.nunito(
           fontSize: 12,
           fontWeight: FontWeight.bold,
-          color: lightColors.textMuted,
+          color: colors.textMuted,
         ),
       ),
       appBarTheme: const AppBarTheme(

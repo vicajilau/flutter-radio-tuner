@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/favorites_provider.dart';
-import '../../providers/playback_provider.dart';
-import '../../core/theme/app_theme.dart';
-import '../../core/extensions/context_l10n.dart';
-import '../screens/player_screen.dart';
-import 'surface_card.dart';
+import '../../../providers/favorites_provider.dart';
+import '../../../providers/playback_provider.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../extensions/context_l10n.dart';
+import '../../screens/player_screen.dart';
+import '../common/surface_card.dart';
+import '../common/station_logo.dart';
+import '../../extensions/playback_error_l10n.dart';
 
 /// Persistent mini player widget displayed at the bottom of the home screen.
 /// Provides access to quick playback controls (play/pause, favorite toggle)
@@ -30,13 +32,10 @@ class MiniPlayer extends ConsumerWidget {
     final bool isPortrait =
         MediaQuery.orientationOf(context) == Orientation.portrait;
 
-    final bool hasError = radioState.error != null;
-    final String displayTitle = hasError
-        ? (radioState.error == PlaybackError.noInternet
-              ? context.l10n.noInternet
-              : (radioState.error == PlaybackError.streamOffline
-                    ? context.l10n.streamOffline
-                    : context.l10n.connectionError))
+    final error = radioState.error;
+    final bool hasError = error != null;
+    final String displayTitle = error != null
+        ? error.message(context.l10n)
         : ((radioState.currentTrackTitle != null &&
                   radioState.currentTrackTitle!.isNotEmpty)
               ? radioState.currentTrackTitle!
@@ -109,23 +108,9 @@ class MiniPlayer extends ConsumerWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(11),
-                      child: Image.network(
-                        currentStation.favicon,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            color: context.colors.surfaceLight,
-                            child: Center(
-                              child: Icon(
-                                Icons.radio,
-                                size: 20,
-                                color: context.colors.textSecondary.withValues(
-                                  alpha: 0.6,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                      child: StationLogo(
+                        station: currentStation,
+                        placeholder: const RadioPlaceholder(iconSize: 20),
                       ),
                     ),
                   ),

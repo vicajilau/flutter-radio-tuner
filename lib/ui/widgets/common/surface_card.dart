@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Opaque rounded surface with a soft shadow, the base of chips and panels.
 class SurfaceCard extends StatelessWidget {
