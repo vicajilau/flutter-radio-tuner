@@ -5,6 +5,7 @@ import '../../models/station_model.dart';
 import '../../providers/playback_provider.dart';
 import '../../core/theme/app_theme.dart';
 import 'glass_container.dart';
+import 'playback_badge.dart';
 
 /// List item / card widget displaying a recently played radio station in a compact format.
 /// Features a leading logo, station title, codec info, and handles tap to resume playback.
@@ -38,29 +39,33 @@ class HistoryTile extends ConsumerWidget {
               : null,
           child: Row(
             children: [
-              ClipRRect(
+              PlaybackBadge(
+                stationuuid: station.stationuuid,
                 borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  station.favicon,
-                  width: 36,
-                  height: 36,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: 36,
-                      height: 36,
-                      color: context.colors.surfaceLight,
-                      child: Center(
-                        child: Icon(
-                          Icons.radio,
-                          size: 16,
-                          color: context.colors.textSecondary.withValues(
-                            alpha: 0.6,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    station.favicon,
+                    width: 36,
+                    height: 36,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: 36,
+                        height: 36,
+                        color: context.colors.surfaceLight,
+                        child: Center(
+                          child: Icon(
+                            Icons.radio,
+                            size: 16,
+                            color: context.colors.textSecondary.withValues(
+                              alpha: 0.6,
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
