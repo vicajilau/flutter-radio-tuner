@@ -25,6 +25,12 @@ A free app without ads, written in Flutter. It runs on Android; the iOS project 
 
 ---
 
+## 📲 Install
+
+Download the APK from the [latest release](https://github.com/vicajilau/flutter-radio-tuner/releases/latest). To get updates on their own, add `https://vicajilau.github.io/flutter-radio-tuner/fdroid/repo` as a repository in F-Droid (or Droid-ify), or follow the releases with [Obtainium](https://github.com/ImranR98/Obtainium).
+
+---
+
 ## 📻 Radio
 
 *   Popular stations, search by name, and filters by genre and country, from the community-driven [Radio Browser](https://www.radio-browser.info) directory.
@@ -107,6 +113,12 @@ Release builds are signed with your own key. Without it they fall back to the de
     ```bash
     flutter build appbundle
     ```
+
+### Publishing a release
+
+Pushing a tag such as `v1.0.0`, equal to the version in `pubspec.yaml`, builds the signed APK, publishes it in a GitHub release and rebuilds the F-Droid repository on GitHub Pages. The notes come from `fastlane/metadata/android/en-US/changelogs/<build number>.txt`.
+
+The workflow needs four repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore in base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
 
 ### Architecture
 
