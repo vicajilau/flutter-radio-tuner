@@ -1,6 +1,6 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_fonts.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/illustration.dart';
 import '../../extensions/context_l10n.dart';
@@ -32,7 +32,8 @@ class LoadingPill extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             context.l10n.resolvingNodes,
-            style: GoogleFonts.fredoka(
+            style: TextStyle(
+              fontFamily: AppFonts.display,
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Illustration.ink,

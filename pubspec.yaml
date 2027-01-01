@@ -37,7 +37,6 @@ dependencies:
   dio: ^5.12.0
   just_audio: ^0.10.6
   shimmer: ^4.0.0
-  google_fonts: ^9.0.0
   url_launcher: ^6.3.3
   audio_service: ^0.18.19
   audio_session: ^0.2.4
@@ -118,6 +117,17 @@ flutter:
     - assets/storm_cloud_lit.png
     - assets/splash.jpg
     - assets/splash_night.jpg
+    # The fonts are under the SIL Open Font License, which travels with them.
+    - assets/fonts/Fredoka-OFL.txt
+    - assets/fonts/Nunito-OFL.txt
+
+  fonts:
+    - family: Fredoka
+      fonts:
+        - asset: assets/fonts/Fredoka.ttf
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
