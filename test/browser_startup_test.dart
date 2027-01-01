@@ -28,6 +28,7 @@ class _SlowRepository extends FakeRepository {
     String? query,
     String? tag,
     String? countryCode,
+    int offset = 0,
   }) async => [_station('found $query')];
 }
 

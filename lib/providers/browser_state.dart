@@ -13,6 +13,21 @@ enum BrowserError {
   refreshFailed,
 }
 
+/// What there is after the end of the list.
+enum NextPage {
+  /// Nothing else.
+  none,
+
+  /// More stations, not asked for yet.
+  ready,
+
+  /// They are on their way.
+  loading,
+
+  /// They could not be fetched, and wait to be asked for again.
+  failed,
+}
+
 /// Immutable state containing loaded list data and active search filters.
 class BrowserState {
   BrowserState({
@@ -25,6 +40,7 @@ class BrowserState {
     this.searchQuery = '',
     this.country,
     this.error,
+    this.nextPage = NextPage.none,
   });
 
   /// The current list of search results or recommended popular stations.
@@ -54,6 +70,9 @@ class BrowserState {
   /// Failure of the last load, search or refresh. Null if it succeeded.
   final BrowserError? error;
 
+  /// Whether there are more stations than the ones in [stations].
+  final NextPage nextPage;
+
   /// True while a search or a genre filter is applied.
   bool get isFiltering => searchQuery.isNotEmpty || selectedTag.isNotEmpty;
 
@@ -70,6 +89,7 @@ class BrowserState {
     String? searchQuery,
     Country? Function()? country,
     BrowserError? Function()? error,
+    NextPage? nextPage,
   }) {
     return BrowserState(
       stations: stations ?? this.stations,
@@ -81,6 +101,7 @@ class BrowserState {
       searchQuery: searchQuery ?? this.searchQuery,
       country: country != null ? country() : this.country,
       error: error != null ? error() : this.error,
+      nextPage: nextPage ?? this.nextPage,
     );
   }
 }

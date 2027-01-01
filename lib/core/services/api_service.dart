@@ -18,6 +18,7 @@ abstract class ApiService {
     String? countryCode,
     String? tag,
     int limit,
+    int offset,
   });
   Future<List<String>> getTopTags({int limit, bool forceRefresh});
   Future<List<Country>> getTopCountries({int limit});
@@ -78,6 +79,7 @@ class DioApiService implements ApiService {
     String? countryCode,
     String? tag,
     int limit = 50,
+    int offset = 0,
   }) {
     // Searches are not cached, to keep their results current.
     final trimmedName = name?.trim() ?? '';
@@ -88,6 +90,7 @@ class DioApiService implements ApiService {
       (items) => items.map(_decodeStation).toList(),
       query: {
         'limit': limit,
+        if (offset > 0) 'offset': offset,
         'hidebroken': 'true',
         'order': 'clickcount',
         'reverse': 'true',

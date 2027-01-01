@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../providers/browser_provider.dart';
 import '../../extensions/browser_error_l10n.dart';
 import '../../extensions/context_l10n.dart';
+import 'next_page_footer.dart';
 import 'station_shimmer.dart';
 import 'station_tile.dart';
 
@@ -167,10 +168,13 @@ class ExploreStationsList extends ConsumerWidget {
           100 + MediaQuery.paddingOf(context).bottom,
         ), // Extra space for mini player
         sliver: SliverList(
-          delegate: SliverChildBuilderDelegate((context, index) {
-            final station = stations[index];
-            return StationTile(station: station);
-          }, childCount: stations.length),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => index < stations.length
+                ? StationTile(station: stations[index])
+                // New after each page, so that it asks again if still in sight.
+                : NextPageFooter(key: ValueKey(stations.length)),
+            childCount: stations.length + 1,
+          ),
         ),
       );
     }

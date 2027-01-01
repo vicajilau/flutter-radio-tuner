@@ -20,6 +20,7 @@ class _FakeRepository extends FakeRepository {
     String? query,
     String? tag,
     String? countryCode,
+    int offset = 0,
   }) => (requests[query!] = Completer()).future;
 }
 

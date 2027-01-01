@@ -192,6 +192,22 @@
   "@aboutWish": {
     "description": "Closing words of the information screen"
   },
+  "loadingMoreStations": "Loading more stations...",
+  "@loadingMoreStations": {
+    "description": "At the end of the station list while the next ones arrive"
+  },
+  "loadMoreFailed": "Could not load more stations",
+  "@loadMoreFailed": {
+    "description": "At the end of the station list when the next ones failed"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button to ask again for what failed to load"
+  },
+  "noMoreStations": "There are no more stations",
+  "@noMoreStations": {
+    "description": "At the end of the station list when it is complete"
+  },
   "privacyPolicy": "Privacy policy",
   "@privacyPolicy": {
     "description": "Link to the privacy policy in the information of the app"

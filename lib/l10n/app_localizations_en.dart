@@ -153,6 +153,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'May it keep you company: by day with the radio, and by night with the sounds of the countryside.';
 
   @override
+  String get loadingMoreStations => 'Loading more stations...';
+
+  @override
+  String get loadMoreFailed => 'Could not load more stations';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noMoreStations => 'There are no more stations';
+
+  @override
   String get privacyPolicy => 'Privacy policy';
 
   @override

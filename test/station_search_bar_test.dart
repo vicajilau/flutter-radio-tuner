@@ -16,6 +16,7 @@ class _Repository extends FakeRepository {
     String? query,
     String? tag,
     String? countryCode,
+    int offset = 0,
   }) async {
     searches.add(query);
     return [];
