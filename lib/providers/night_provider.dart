@@ -152,6 +152,7 @@ class Night extends _$Night implements SystemControls {
     unawaited(ref.read(settingsServiceProvider).saveNightTimer(timer));
     _cancelTimer();
     _followTimer();
+    _report();
   }
 
   @override
@@ -204,6 +205,9 @@ class Night extends _$Night implements SystemControls {
         onTick: (seconds) {
           state = state.copyWith(secondsLeft: seconds);
           _player.fade = math.min(1, seconds / fadeSeconds);
+          // The countdown goes on while paused, and the system only moves its
+          // progress bar forward by itself while playing.
+          if (state.isPaused) _report();
         },
         onExpired: () {
           ref.read(audioCoordinatorProvider).keepRadioQuiet();
@@ -228,11 +232,24 @@ class Night extends _$Night implements SystemControls {
     _cancelTimer();
   }
 
-  void _report() => ref
-      .read(audioCoordinatorProvider)
-      .report(
-        MediaItem(id: 'night', title: _title, album: 'Las Fuesas'),
-        isActive: state.sounds.isNotEmpty,
-        isPlaying: state.isSounding,
-      );
+  /// Tells the system what is heard, with the countdown as its progress.
+  void _report() {
+    final isCounting = state.secondsLeft > 0;
+    ref
+        .read(audioCoordinatorProvider)
+        .report(
+          MediaItem(
+            id: 'night',
+            title: _title,
+            album: 'Las Fuesas',
+            artUri: ref.read(nightArtworkProvider),
+            duration: isCounting ? state.timer : null,
+          ),
+          isActive: state.sounds.isNotEmpty,
+          isPlaying: state.isSounding,
+          position: isCounting
+              ? state.timer - Duration(seconds: state.secondsLeft)
+              : Duration.zero,
+        );
+  }
 }

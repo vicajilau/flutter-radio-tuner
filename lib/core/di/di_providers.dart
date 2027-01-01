@@ -70,6 +70,13 @@ SystemVolume systemVolume(Ref ref) {
   return SystemVolume();
 }
 
+/// Provider exposing the picture the system shows for the night, if there is
+/// one. The app overrides it with the one it saves on startup.
+@Riverpod(keepAlive: true)
+Uri? nightArtwork(Ref ref) {
+  return null;
+}
+
 /// Provider exposing where each sound of the night comes from.
 @Riverpod(keepAlive: true)
 AudioSource Function(NightSound) nightSoundSource(Ref ref) {

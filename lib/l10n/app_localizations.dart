@@ -329,6 +329,36 @@ abstract class AppLocalizations {
   /// **'Retry Connection'**
   String get retryConnection;
 
+  /// Tooltip of the button that opens the information of the app
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// Under the name of the app in its information screen
+  ///
+  /// In en, this message translates to:
+  /// **'A village in Soria, Spain'**
+  String get aboutPlace;
+
+  /// Where the name of the app comes from
+  ///
+  /// In en, this message translates to:
+  /// **'A village of stone houses, given to herding and livestock, where there is still no phone signal today. The family of the person who made this app were shepherds there, and this radio carries its name as a small tribute to them.'**
+  String get aboutStory;
+
+  /// Closing words of the information screen
+  ///
+  /// In en, this message translates to:
+  /// **'May it keep you company: by day with the radio, and by night with the sounds of the countryside.'**
+  String get aboutWish;
+
+  /// Link to the privacy policy in the information of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
   /// Reset search text button
   ///
   /// In en, this message translates to:

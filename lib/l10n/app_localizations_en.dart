@@ -139,6 +139,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryConnection => 'Retry Connection';
 
   @override
+  String get about => 'About';
+
+  @override
+  String get aboutPlace => 'A village in Soria, Spain';
+
+  @override
+  String get aboutStory =>
+      'A village of stone houses, given to herding and livestock, where there is still no phone signal today. The family of the person who made this app were shepherds there, and this radio carries its name as a small tribute to them.';
+
+  @override
+  String get aboutWish =>
+      'May it keep you company: by day with the radio, and by night with the sounds of the countryside.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
   String get reset => 'Reset';
 
   @override
