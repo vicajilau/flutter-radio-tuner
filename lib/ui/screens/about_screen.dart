@@ -90,7 +90,7 @@ class AboutScreen extends StatelessWidget {
             ),
             Positioned(
               top: top + 12,
-              left: 12,
+              left: MediaQuery.paddingOf(context).left + 12,
               child: SurfaceCard(
                 borderRadius: BorderRadius.circular(24),
                 child: BackButton(color: context.colors.textPrimary),

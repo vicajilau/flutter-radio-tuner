@@ -2,6 +2,12 @@ import '../../models/country.dart';
 import '../../models/station_model.dart';
 import '../services/api_service.dart';
 
+/// How many stations the popular list starts with.
+const popularPageSize = 20;
+
+/// How many stations each search, and each page after the first, brings.
+const searchPageSize = 60;
+
 /// Interface for the radio station repository.
 /// Defines the data access contract for fetching popular stations,
 /// searches, tags and countries.
@@ -13,6 +19,7 @@ abstract class StationRepository {
     String? query,
     String? tag,
     String? countryCode,
+    int offset,
   });
   Future<List<Country>> getCountries();
   Future<List<Station>> getCachedPopularStations();
@@ -32,7 +39,10 @@ class StationRepositoryImpl implements StationRepository {
 
   @override
   Future<List<Station>> getPopularStations({bool forceRefresh = false}) async {
-    return _apiService.getTopStations(limit: 20, forceRefresh: forceRefresh);
+    return _apiService.getTopStations(
+      limit: popularPageSize,
+      forceRefresh: forceRefresh,
+    );
   }
 
   @override
@@ -45,12 +55,14 @@ class StationRepositoryImpl implements StationRepository {
     String? query,
     String? tag,
     String? countryCode,
+    int offset = 0,
   }) async {
     return _apiService.searchStations(
       name: query,
       tag: tag,
       countryCode: countryCode,
-      limit: 60,
+      limit: searchPageSize,
+      offset: offset,
     );
   }
 
@@ -66,7 +78,7 @@ class StationRepositoryImpl implements StationRepository {
 
   @override
   Future<List<Station>> getCachedPopularStations() async {
-    return _apiService.getCachedTopStations(limit: 20);
+    return _apiService.getCachedTopStations(limit: popularPageSize);
   }
 
   @override

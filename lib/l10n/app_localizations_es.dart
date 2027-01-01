@@ -157,6 +157,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Que te acompañe: de día con la radio, y de noche con los sonidos del campo.';
 
   @override
+  String get loadingMoreStations => 'Cargando más emisoras...';
+
+  @override
+  String get loadMoreFailed => 'No se han podido cargar más emisoras';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get noMoreStations => 'No hay más emisoras';
+
+  @override
   String get privacyPolicy => 'Política de privacidad';
 
   @override

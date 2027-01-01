@@ -353,6 +353,30 @@ abstract class AppLocalizations {
   /// **'May it keep you company: by day with the radio, and by night with the sounds of the countryside.'**
   String get aboutWish;
 
+  /// At the end of the station list while the next ones arrive
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more stations...'**
+  String get loadingMoreStations;
+
+  /// At the end of the station list when the next ones failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more stations'**
+  String get loadMoreFailed;
+
+  /// Button to ask again for what failed to load
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// At the end of the station list when it is complete
+  ///
+  /// In en, this message translates to:
+  /// **'There are no more stations'**
+  String get noMoreStations;
+
   /// Link to the privacy policy in the information of the app
   ///
   /// In en, this message translates to:

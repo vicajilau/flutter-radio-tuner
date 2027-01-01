@@ -43,6 +43,10 @@ class Browser extends _$Browser {
   /// discarded.
   int _latestSearch = 0;
 
+  /// Stations the server has given for the list shown, repeated ones included,
+  /// which is where the next page starts.
+  int _received = 0;
+
   @override
   BrowserState build() {
     // Resolve the station repository singleton via Riverpod DI
@@ -64,8 +68,14 @@ class Browser extends _$Browser {
 
       if (cachedPopular.isNotEmpty || cachedTags.isNotEmpty) {
         // Render cached data immediately so user sees it instantly!
+        if (!state.isFiltering && state.country == null) {
+          _received = cachedPopular.length;
+        }
         state = state.copyWith(
           popularStations: cachedPopular,
+          nextPage: state.isFiltering || state.country != null
+              ? null
+              : _after(cachedPopular, popularPageSize),
           tags: cachedTags.isNotEmpty ? cachedTags : defaultTags,
           // What was searched meanwhile stays.
           stations: state.isFiltering
@@ -101,7 +111,11 @@ class Browser extends _$Browser {
       // whether it is still loading.
       final isSearching = state.isFiltering;
       final hasCountry = state.country != null;
+      if (!isSearching && !hasCountry) _received = popular.length;
       state = state.copyWith(
+        nextPage: isSearching || hasCountry
+            ? null
+            : _after(popular, popularPageSize),
         popularStations: popular,
         tags: tagsList,
         stations: isSearching || hasCountry ? null : List.of(popular),
@@ -150,7 +164,9 @@ class Browser extends _$Browser {
         tagsList = state.tags;
       }
 
+      _received = popular.length;
       state = state.copyWith(
+        nextPage: _after(popular, popularPageSize),
         popularStations: popular,
         tags: tagsList,
         stations: List.of(popular),
@@ -174,7 +190,11 @@ class Browser extends _$Browser {
   /// If filters are completely empty, falls back to the popular stations list.
   Future<void> search({String? query, String? tag}) async {
     final search = ++_latestSearch;
-    state = state.copyWith(isLoadingData: true, error: () => null);
+    state = state.copyWith(
+      isLoadingData: true,
+      error: () => null,
+      nextPage: NextPage.none,
+    );
 
     var currentQuery = state.searchQuery;
     var currentTag = state.selectedTag;
@@ -194,19 +214,18 @@ class Browser extends _$Browser {
     state = state.copyWith(searchQuery: currentQuery, selectedTag: currentTag);
 
     try {
-      var results = <Station>[];
-      final country = state.country;
-      if (currentQuery.isEmpty && currentTag.isEmpty && country == null) {
-        results = List.of(state.popularStations);
-      } else {
-        results = await _repository.searchStations(
-          query: currentQuery.isNotEmpty ? currentQuery : null,
-          tag: currentTag.isNotEmpty ? currentTag : null,
-          countryCode: country?.code,
-        );
-      }
+      final isPopular =
+          currentQuery.isEmpty && currentTag.isEmpty && state.country == null;
+      final results = isPopular
+          ? List.of(state.popularStations)
+          : await _fetch();
       if (search != _latestSearch) return;
-      state = state.copyWith(stations: results, isLoadingData: false);
+      _received = results.length;
+      state = state.copyWith(
+        stations: results,
+        isLoadingData: false,
+        nextPage: _after(results, isPopular ? popularPageSize : searchPageSize),
+      );
     } catch (e) {
       debugPrint('Search error: $e');
       if (search != _latestSearch) return;
@@ -214,9 +233,57 @@ class Browser extends _$Browser {
         error: () => BrowserError.searchFailed,
         stations: [],
         isLoadingData: false,
+        nextPage: NextPage.none,
       );
     }
   }
+
+  /// Adds the next stations to the end of the list, if there are more and they
+  /// are not on their way already.
+  Future<void> loadMore() async {
+    if (state.nextPage case NextPage.none || NextPage.loading) return;
+    final search = _latestSearch;
+    final shown = state.stations;
+    // The list may be replaced while waiting, which makes the answer useless.
+    bool isOutdated() =>
+        search != _latestSearch || !identical(shown, state.stations);
+
+    state = state.copyWith(nextPage: NextPage.loading);
+    try {
+      final known = {for (final station in shown) station.stationuuid};
+      var added = <Station>[];
+      var next = NextPage.ready;
+      // A page may bring nothing but stations already shown, as the ranking
+      // moves between requests.
+      while (added.isEmpty && next == NextPage.ready) {
+        final page = await _fetch(offset: _received);
+        if (isOutdated()) return;
+        _received += page.length;
+        added = [
+          for (final station in page)
+            if (known.add(station.stationuuid)) station,
+        ];
+        next = _after(page, searchPageSize);
+      }
+      state = state.copyWith(stations: [...shown, ...added], nextPage: next);
+    } catch (e) {
+      debugPrint('Error loading more stations: $e');
+      if (isOutdated()) return;
+      state = state.copyWith(nextPage: NextPage.failed);
+    }
+  }
+
+  /// Stations that match the filters, from [offset] on.
+  Future<List<Station>> _fetch({int offset = 0}) => _repository.searchStations(
+    query: state.searchQuery.isNotEmpty ? state.searchQuery : null,
+    tag: state.selectedTag.isNotEmpty ? state.selectedTag : null,
+    countryCode: state.country?.code,
+    offset: offset,
+  );
+
+  /// A page that is not full is the last one.
+  static NextPage _after(List<Station> page, int pageSize) =>
+      page.length < pageSize ? NextPage.none : NextPage.ready;
 
   /// Shows stations of [country] only, or from anywhere if null. The choice is
   /// remembered.
