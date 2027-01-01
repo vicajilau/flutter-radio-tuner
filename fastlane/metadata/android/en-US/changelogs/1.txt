@@ -1,0 +1,5 @@
+First release.
+
+- Radio stations from all over the world, with favorites, recently played, search by genre and country, and a sleep timer.
+- A night screen to fall asleep to: rain, thunder, campfire, stream, wind, frogs, crickets and owls, with your own saved mixes.
+- Illustrated by day and by night. English and Spanish.
