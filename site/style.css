@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; --bg: #f6f8fb; --text: #1b2740; --muted: #5a667d; --accent: #2f6fa8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f151f; --text: #eef2f8; --muted: #9aa6bb; --accent: #7cc0ea; }
+}
+body { margin: 0 auto; max-width: 46rem; padding: 2rem 1.25rem 4rem; background: var(--bg); color: var(--text); font: 1.05rem/1.6 system-ui, sans-serif; }
+h1, h2 { line-height: 1.2; }
+h2 { margin-top: 2.25rem; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.icon { width: 120px; border-radius: 24px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; }
+.shots img { width: 100%; border-radius: 12px; }
+code { overflow-wrap: anywhere; }
