@@ -143,6 +143,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retryConnection => 'Reintentar conexión';
 
   @override
+  String get about => 'Acerca de';
+
+  @override
+  String get aboutPlace => 'Un pueblo de Soria';
+
+  @override
+  String get aboutStory =>
+      'Un pueblo de casas de piedra, dedicado al pastoreo y la ganadería, donde a día de hoy sigue sin haber cobertura. Allí eran pastores los de la familia de quien ha creado esta app, y esta radio lleva su nombre como un pequeño homenaje a ellos.';
+
+  @override
+  String get aboutWish =>
+      'Que te acompañe: de día con la radio, y de noche con los sonidos del campo.';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
   String get reset => 'Restablecer';
 
   @override

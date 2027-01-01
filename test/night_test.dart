@@ -33,6 +33,7 @@ void main() {
     final playback = await startPlayback(
       overrides: [
         settingsServiceProvider.overrideWithValue(settings),
+        nightArtworkProvider.overrideWithValue(Uri.file('/night.jpg')),
         nightSoundSourceProvider.overrideWithValue(
           (sound) =>
               AudioSource.uri(Uri.parse('https://night.test/${sound.name}')),
@@ -43,6 +44,30 @@ void main() {
     audio = playback.audio;
     await night().enter(title: 'Night');
     await settle();
+  });
+
+  test('shows the picture of the night to the system', () async {
+    night().toggle(NightSound.rain);
+    await settle();
+
+    final item = container.read(audioCoordinatorProvider).mediaItem.value;
+    expect(item?.artUri, Uri.file('/night.jpg'));
+  });
+
+  test('shows the countdown to the system as progress', () async {
+    service.MediaItem? item() =>
+        container.read(audioCoordinatorProvider).mediaItem.value;
+
+    night().toggle(NightSound.rain);
+    await settle();
+    expect(item()?.duration, Night.defaultTimer);
+    expect(seen().updatePosition, Duration.zero);
+
+    night().setTimer(const Duration(minutes: 15));
+    expect(item()?.duration, const Duration(minutes: 15));
+
+    night().setTimer(null);
+    expect(item()?.duration, isNull);
   });
 
   test('silences the radio, and brings it back on leaving', () async {

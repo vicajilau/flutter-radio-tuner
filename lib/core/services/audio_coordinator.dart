@@ -77,14 +77,20 @@ class AudioCoordinator extends BaseAudioHandler {
   }
 
   /// Shows the system that the borrower is playing [item], or has nothing to
-  /// play if not [isActive].
+  /// play if not [isActive]. If [item] has a duration, [position] is how far
+  /// into it things are.
   void report(
     MediaItem item, {
     required bool isActive,
     required bool isPlaying,
+    Duration position = Duration.zero,
   }) {
     if (_borrower == null) return;
-    if (mediaItem.value?.id != item.id) mediaItem.add(item);
+    final shown = mediaItem.value;
+    // Items are equal by their id alone, so the duration is compared too.
+    if (shown?.id != item.id || shown?.duration != item.duration) {
+      mediaItem.add(item);
+    }
     playbackState.add(
       PlaybackState(
         controls: [
@@ -96,6 +102,7 @@ class AudioCoordinator extends BaseAudioHandler {
             ? AudioProcessingState.ready
             : AudioProcessingState.idle,
         playing: isActive && isPlaying,
+        updatePosition: position,
       ),
     );
   }

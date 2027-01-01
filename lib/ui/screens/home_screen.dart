@@ -9,10 +9,12 @@ import '../widgets/home/browser_error_banner.dart';
 import '../widgets/home/explore_stations.dart';
 import '../widgets/home/genre_selector.dart';
 import '../widgets/home/header_animals.dart';
+import '../widgets/home/info_button.dart';
 import '../widgets/home/mini_player.dart';
 import '../widgets/home/night_entrance.dart';
 import '../widgets/home/station_search_bar.dart';
 import '../widgets/home/status_bar_scrim.dart';
+import '../widgets/home/stretchy_header.dart';
 import '../widgets/library/library_sections.dart';
 
 /// Main landing screen of the application containing the dashboard,
@@ -66,27 +68,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   slivers: [
                     // The village
-                    SliverToBoxAdapter(
-                      child: SizedBox(
-                        height: Landscape.headerHeight(context),
-                        child: NightEntrance(
-                          isShown: widget.showHeader,
-                          children: [
-                            Visibility.maintain(
-                              visible: widget.showHeader,
-                              child: const Landscape(
-                                alignment: Landscape.headerAlignment,
-                                fadeOut: true,
+                    StretchyHeader(
+                      height: Landscape.headerHeight(context),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          NightEntrance(
+                            isShown: widget.showHeader,
+                            children: [
+                              Visibility.maintain(
+                                visible: widget.showHeader,
+                                child: const Landscape(
+                                  alignment: Landscape.headerAlignment,
+                                  fadeOut: true,
+                                ),
                               ),
+                              // They show up once the picture has arrived.
+                              AnimatedOpacity(
+                                opacity: widget.showHeader ? 1 : 0,
+                                duration: const Duration(milliseconds: 500),
+                                child: const HeaderAnimals(),
+                              ),
+                            ],
+                          ),
+                          if (widget.showHeader)
+                            Positioned(
+                              // Its room to be tapped puts it level with
+                              // the moon.
+                              top: MediaQuery.paddingOf(context).top,
+                              left: 4,
+                              child: const InfoButton(),
                             ),
-                            // They show up once the picture has arrived.
-                            AnimatedOpacity(
-                              opacity: widget.showHeader ? 1 : 0,
-                              duration: const Duration(milliseconds: 500),
-                              child: const HeaderAnimals(),
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
                     ),
 

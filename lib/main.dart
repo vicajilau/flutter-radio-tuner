@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/di/di_providers.dart';
 import 'core/services/audio_initializer.dart';
 import 'core/services/hive_service.dart';
+import 'core/services/night_artwork.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/screens/splash_screen.dart';
@@ -12,9 +13,13 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HiveService().initialize();
   final audioCoordinator = await AudioInitializer.initialize();
+  final nightArtwork = await saveNightArtwork();
   runApp(
     ProviderScope(
-      overrides: [audioCoordinatorProvider.overrideWithValue(audioCoordinator)],
+      overrides: [
+        audioCoordinatorProvider.overrideWithValue(audioCoordinator),
+        nightArtworkProvider.overrideWithValue(nightArtwork),
+      ],
       child: const RadioApp(),
     ),
   );
