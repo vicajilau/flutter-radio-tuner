@@ -10,7 +10,28 @@
 
 <p align="center">
   <a href="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/ci.yml">
-    <img src="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/ci.yml/badge.svg" alt="Flutter CI" />
+    <img src="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/ci.yml/badge.svg?branch=main" alt="Flutter CI" />
+  </a>
+  <a href="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/release.yml">
+    <img src="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/release.yml/badge.svg" alt="Release" />
+  </a>
+  <a href="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/pages.yml">
+    <img src="https://github.com/vicajilau/flutter-radio-tuner/actions/workflows/pages.yml/badge.svg" alt="Website" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/vicajilau/flutter-radio-tuner/releases/latest">
+    <img src="https://img.shields.io/github/v/release/vicajilau/flutter-radio-tuner?label=version" alt="Latest release" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/vicajilau/flutter-radio-tuner" alt="License" />
+  </a>
+  <a href="https://vicajilau.github.io/flutter-radio-tuner/">
+    <img src="https://img.shields.io/badge/website-online-2ea44f" alt="Website of the app" />
+  </a>
+  <a href="https://vicajilau.github.io/flutter-radio-tuner/privacy.html">
+    <img src="https://img.shields.io/badge/privacy-no%20ads%20or%20accounts-blue" alt="Privacy policy" />
   </a>
 </p>
 
