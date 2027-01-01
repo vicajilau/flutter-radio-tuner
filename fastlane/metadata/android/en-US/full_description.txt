@@ -1,0 +1,18 @@
+Radio stations from all over the world, and the sounds of a night in the countryside to fall asleep to.
+
+RADIO
+• Popular stations, search by name, and filters by genre and country.
+• Favorites you can drag into your order, and the stations played recently.
+• Keeps playing in the background, with controls in the notification and on the lock screen.
+• A sleep timer that fades the volume out.
+• Gets back on its own after the network drops.
+
+NIGHT
+• Rain, thunder, campfire, stream, wind, frogs, crickets and owls, in any combination.
+• The landscape is the control: touch the fire, the river or the owls.
+• A volume for each sound.
+• Save your mixes, with their volumes and timer.
+
+Illustrated by day and by night, with frogs and crickets that sing while the radio plays.
+
+Free, open source and without ads or accounts.

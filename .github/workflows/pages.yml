@@ -1,0 +1,86 @@
+name: Website
+
+# Publishes the website and the F-Droid repository together: a Pages deployment
+# replaces the whole site, so they cannot be deployed apart. It runs when the
+# site changes on main, after a release (called from release.yml) and on demand.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'site/**'
+      - 'scripts/build-fdroid-repo.sh'
+      - '.github/workflows/pages.yml'
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two deployments at once would race for the same site.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the website
+        run: |
+          mkdir public
+          cp -r site/. public/
+          cp .github/assets/app_icon.png public/
+          cp -r .github/assets/screenshots public/
+
+      # The repository is rebuilt from scratch every time, from the apps attached
+      # to the releases.
+      - name: Fetch the apps of every release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p apks
+          for tag in $(gh release list --json tagName --jq '.[].tagName'); do
+            gh release download "$tag" --pattern '*.apk' --dir apks --skip-existing || true
+          done
+          ls -l apks
+
+      - uses: actions/setup-java@v6
+        if: hashFiles('apks/*.apk') != ''
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Build the F-Droid repository
+        if: hashFiles('apks/*.apk') != ''
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          FDROID_KEY_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          FDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fdroid-venv"
+          "$RUNNER_TEMP/fdroid-venv/bin/pip" install --quiet fdroidserver
+          export PATH="$RUNNER_TEMP/fdroid-venv/bin:$PATH"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          export FDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+          ./scripts/build-fdroid-repo.sh apks public/fdroid
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

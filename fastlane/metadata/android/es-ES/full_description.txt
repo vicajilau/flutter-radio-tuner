@@ -1,0 +1,18 @@
+Emisoras de radio de todo el mundo y los sonidos de una noche en el campo para quedarte dormido.
+
+RADIO
+• Emisoras populares, búsqueda por nombre y filtros por género y país.
+• Favoritas que puedes ordenar arrastrando, y las escuchadas hace poco.
+• Sigue sonando en segundo plano, con controles en la notificación y en la pantalla de bloqueo.
+• Temporizador de apagado que baja el volumen poco a poco.
+• Se reconecta sola cuando se cae la red.
+
+NOCHE
+• Lluvia, truenos, hoguera, arroyo, viento, ranas, grillos y búhos, combinados como quieras.
+• El paisaje es el mando: toca el fuego, el río o los búhos.
+• Un volumen para cada sonido.
+• Guarda tus mezclas, con sus volúmenes y su temporizador.
+
+Ilustrada de día y de noche, con ranas y grillos que cantan mientras suena la radio.
+
+Gratis, de código abierto y sin anuncios ni cuentas.

@@ -101,61 +101,12 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" android/key.properties
 
-  fdroid:
-    name: F-Droid repository
+  website:
+    name: Website and F-Droid repository
     needs: release
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
       id-token: write
-    # Two deployments at once would race for the same site.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      # The repository is rebuilt from scratch every time, from the apps attached
-      # to the releases.
-      - name: Fetch the apps of every release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p apks
-          for tag in $(gh release list --json tagName --jq '.[].tagName'); do
-            gh release download "$tag" --pattern '*.apk' --dir apks --skip-existing || true
-          done
-          ls -l apks
-
-      - name: Build the repository
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          FDROID_KEY_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          FDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          FDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          python3 -m venv "$RUNNER_TEMP/fdroid-venv"
-          "$RUNNER_TEMP/fdroid-venv/bin/pip" install --quiet fdroidserver
-          export PATH="$RUNNER_TEMP/fdroid-venv/bin:$PATH"
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-          export FDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
-          ./scripts/build-fdroid-repo.sh apks public/fdroid
-          rm -f "$RUNNER_TEMP/release.jks"
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: public
-
-      - name: Publish to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit
