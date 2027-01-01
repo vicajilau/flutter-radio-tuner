@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'app_fonts.dart';
 
 /// Context extension for quick access to theme extension colors and system UI overlay styles.
 extension ThemeContext on BuildContext {
@@ -154,40 +155,47 @@ class AppTheme {
       ),
       extensions: [colors],
       textTheme: TextTheme(
-        displayLarge: GoogleFonts.fredoka(
+        displayLarge: TextStyle(
+          fontFamily: AppFonts.display,
           fontSize: 32,
           fontWeight: FontWeight.bold,
           color: colors.textPrimary,
           letterSpacing: 0,
         ),
-        headlineMedium: GoogleFonts.fredoka(
+        headlineMedium: TextStyle(
+          fontFamily: AppFonts.display,
           fontSize: 24,
           fontWeight: FontWeight.w600,
           color: colors.textPrimary,
           letterSpacing: 0,
         ),
-        titleLarge: GoogleFonts.fredoka(
+        titleLarge: TextStyle(
+          fontFamily: AppFonts.display,
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: colors.textPrimary,
         ),
-        titleMedium: GoogleFonts.nunito(
+        titleMedium: TextStyle(
+          fontFamily: AppFonts.body,
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: colors.textPrimary,
         ),
-        bodyLarge: GoogleFonts.nunito(
+        bodyLarge: TextStyle(
+          fontFamily: AppFonts.body,
           fontSize: 15,
           fontWeight: FontWeight.normal,
           color: colors.textPrimary,
           height: 1.4,
         ),
-        bodyMedium: GoogleFonts.nunito(
+        bodyMedium: TextStyle(
+          fontFamily: AppFonts.body,
           fontSize: 13,
           fontWeight: FontWeight.normal,
           color: colors.textSecondary,
         ),
-        labelLarge: GoogleFonts.nunito(
+        labelLarge: TextStyle(
+          fontFamily: AppFonts.body,
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: colors.textMuted,

@@ -165,4 +165,7 @@ The recordings are from [Freesound](https://freesound.org), all under [Creative 
 
 ## 📄 License
 
-This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+*   **Code:** [GNU General Public License v3.0](LICENSE).
+*   **Illustrations and app icon:** [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+*   **Sounds:** Creative Commons 0, see the credits above.
+*   **Fonts:** Fredoka and Nunito, under the [SIL Open Font License](https://openfontlicense.org).

@@ -1,6 +1,6 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_fonts.dart';
 import '../../../core/theme/illustration.dart';
 
 /// The app name as a cartoon sticker: rounded letters with a dark outline.
@@ -11,7 +11,8 @@ class SplashTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = GoogleFonts.fredoka(
+    const style = TextStyle(
+      fontFamily: AppFonts.display,
       fontSize: 52,
       fontWeight: FontWeight.w700,
     );
