@@ -16,8 +16,9 @@ class Landscape extends StatelessWidget {
   /// Blends the lower part into the background of the screen.
   final bool fadeOut;
 
-  /// How the header of the home screen frames the illustration.
-  static const headerAlignment = Alignment(0, 0.75);
+  /// How the header of the home screen frames the illustration. At 0.8 the
+  /// lowest rock of the animals stays inside however wide the screen is.
+  static const headerAlignment = Alignment(0, 0.8);
 
   static double headerHeight(BuildContext context) =>
       MediaQuery.paddingOf(context).top + 110;

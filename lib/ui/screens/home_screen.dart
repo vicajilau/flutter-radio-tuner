@@ -51,80 +51,84 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         body: Stack(
           children: [
             // Main Layout
-            SafeArea(
-              // The illustration reaches the top, and the list runs under the
-              // navigation bar instead of ending in a hard line.
-              top: false,
-              bottom: false,
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  await ref.read(browserProvider.notifier).refreshData();
-                },
-                color: context.colors.primary,
-                backgroundColor: context.colors.surface,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(
-                    parent: BouncingScrollPhysics(),
-                  ),
-                  slivers: [
-                    // The village
-                    StretchyHeader(
-                      height: Landscape.headerHeight(context),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          NightEntrance(
-                            isShown: widget.showHeader,
-                            children: [
-                              Visibility.maintain(
-                                visible: widget.showHeader,
-                                child: const Landscape(
-                                  alignment: Landscape.headerAlignment,
-                                  fadeOut: true,
-                                ),
-                              ),
-                              // They show up once the picture has arrived.
-                              AnimatedOpacity(
-                                opacity: widget.showHeader ? 1 : 0,
-                                duration: const Duration(milliseconds: 500),
-                                child: const HeaderAnimals(),
-                              ),
-                            ],
-                          ),
-                          if (widget.showHeader)
-                            Positioned(
-                              // Its room to be tapped puts it level with
-                              // the moon.
-                              top: MediaQuery.paddingOf(context).top,
-                              left: 4,
-                              child: const InfoButton(),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    SliverToBoxAdapter(
-                      child: StationSearchBar(
-                        controller: _searchController,
-                        onReset: _resetSearch,
-                      ),
-                    ),
-
-                    // Category Tabs (Tags)
-                    const SliverToBoxAdapter(child: GenreSelector()),
-
-                    // Favorites and recently played
-                    const SliverToBoxAdapter(child: LibrarySections()),
-
-                    const SliverToBoxAdapter(child: BrowserErrorBanner()),
-
-                    // Explore Section Title
-                    ExploreSectionTitle(onReset: _resetSearch),
-
-                    // Explore Station List (rebuilds granularly on search query/results change)
-                    ExploreStationsList(onReset: _resetSearch),
-                  ],
+            RefreshIndicator(
+              onRefresh: () async {
+                await ref.read(browserProvider.notifier).refreshData();
+              },
+              color: context.colors.primary,
+              backgroundColor: context.colors.surface,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
                 ),
+                slivers: [
+                  // The village
+                  StretchyHeader(
+                    height: Landscape.headerHeight(context),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        NightEntrance(
+                          isShown: widget.showHeader,
+                          children: [
+                            Visibility.maintain(
+                              visible: widget.showHeader,
+                              child: const Landscape(
+                                alignment: Landscape.headerAlignment,
+                                fadeOut: true,
+                              ),
+                            ),
+                            // They show up once the picture has arrived.
+                            AnimatedOpacity(
+                              opacity: widget.showHeader ? 1 : 0,
+                              duration: const Duration(milliseconds: 500),
+                              child: const HeaderAnimals(),
+                            ),
+                          ],
+                        ),
+                        if (widget.showHeader)
+                          Positioned(
+                            // Its room to be tapped puts it level with
+                            // the moon.
+                            top: MediaQuery.paddingOf(context).top,
+                            left: MediaQuery.paddingOf(context).left + 4,
+                            child: const InfoButton(),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  // The picture above goes from side to side; the rest keeps
+                  // clear of the camera and the buttons of the system.
+                  SliverSafeArea(
+                    top: false,
+                    bottom: false,
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: StationSearchBar(
+                            controller: _searchController,
+                            onReset: _resetSearch,
+                          ),
+                        ),
+
+                        // Category Tabs (Tags)
+                        const SliverToBoxAdapter(child: GenreSelector()),
+
+                        // Favorites and recently played
+                        const SliverToBoxAdapter(child: LibrarySections()),
+
+                        const SliverToBoxAdapter(child: BrowserErrorBanner()),
+
+                        // Explore Section Title
+                        ExploreSectionTitle(onReset: _resetSearch),
+
+                        // Explore Station List (rebuilds granularly on search query/results change)
+                        ExploreStationsList(onReset: _resetSearch),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
 

@@ -55,7 +55,7 @@ class _NightEntranceState extends ConsumerState<NightEntrance> {
             if (widget.isShown)
               Positioned(
                 top: MediaQuery.paddingOf(context).top + 8,
-                right: 12,
+                right: MediaQuery.paddingOf(context).right + 12,
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
                     color: Color(0x66080E20),
